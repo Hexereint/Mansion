@@ -4,13 +4,22 @@ export const NP = 7, NPS = 2;            // practical point lights, of which sha
 const v4 = n => Array.from({ length: n }, () => new THREE.Vector4());
 export const U = {
   uTex: { value: null }, uRough: { value: [] }, uBump: { value: [] }, uTime: { value: 0 }, uWind: { value: .5 }, uOut: { value: 1 }, uEye: { value: new THREE.Vector3() }, uHand: { value: new THREE.Color() },
+  uBeam: { value: new THREE.Vector4(.4, .95, .05, 0) },   // torch: half-angle of the pool, of the spill, strength of the spill, 1 = torch / 0 = headlamps
+  uBounceN: { value: new THREE.Vector4(0, 1, 0, -1) },    // facing of the surface the torch hits, w = slot of the bounce light
+  uFillC: { value: new THREE.Color(0) }, uFillP: { value: new THREE.Vector4(0, 0, 0, 5) }, uFillS: { value: new THREE.Vector4(-9, 0, -9, 0) }, // light left over in the room once it has bounced about: colour, centre + reach, (space, share) x 2
+  uWet: { value: 0 },
   uLP: { value: v4(NP) },                 // xyz world position, w = space id the lamp belongs to
   uPA: { value: v4(NP * 2) }, uPB: { value: v4(NP * 2) }, // two doorways per lamp: min+openness, max+space beyond
 };
+// How a real torch throws light: a hot centre, a corona with a visible rim, and a wide dim spill round it.
+export const PROFILE = `
+uniform vec4 uBeam;
+float torchProfile(float c){ if(uBeam.w<.5) return 1.; float th=acos(clamp(c,-1.,1.)), a=th/uBeam.x; float hot=exp(-a*a*4.2), cor=.36*(1.-smoothstep(.70,1.10,a))*(1.+.16*smoothstep(.74,.86,a)); float sp=1.-smoothstep(uBeam.x*.9,uBeam.y,th); return hot*.66+cor+uBeam.z*sp*sp; }
+`;
 const PARS = `
 #define NPL ${NP}
 varying vec3 vWPos; varying vec4 vTex2;
-uniform vec4 uLP[NPL]; uniform vec4 uPA[NPL*2]; uniform vec4 uPB[NPL*2]; uniform float uTime, uOut;
+uniform vec4 uLP[NPL]; uniform vec4 uPA[NPL*2]; uniform vec4 uPB[NPL*2]; uniform float uTime, uOut, uWet; uniform vec4 uBounceN, uFillP, uFillS; uniform vec3 uFillC;
 float skyMask(){ float sp=vTex2.z>0.?0.:vTex2.y; return sp>.5?0.:sp<-.5?uOut:1.; }
 float doorway(vec4 a, vec4 b, vec3 L, float sp){
   if(a.w<=0. || abs(b.w-sp)>.5) return 0.;
@@ -20,13 +29,15 @@ float doorway(vec4 a, vec4 b, vec3 L, float sp){
 }
 // A lamp lights its own room; it reaches the next one only through an open doorway.
 float lampMask(int i){ float sp=vTex2.z>0.?0.:vTex2.y; if(sp<0.||abs(sp-uLP[i].w)<.5) return 1.; return max(doorway(uPA[i*2],uPB[i*2],uLP[i].xyz,sp),doorway(uPA[i*2+1],uPB[i*2+1],uLP[i].xyz,sp)); }
+float roomFill1(float sp){ return sp<-.5?uOut:abs(sp-uFillS.x)<.5?uFillS.y:abs(sp-uFillS.z)<.5?uFillS.w:0.; }
+vec3 roomFill(vec3 n){ float sp=vTex2.z>0.?0.:vTex2.y; vec3 d=uFillP.xyz-vWPos; float r=dot(d,d)/(uFillP.w*uFillP.w); return uFillC*roomFill1(sp)*(.62+.38*dot(n,d)/(length(d)+.6))/(1.+r*r+r); }
 `;
 let patched = false;
 function patchChunks() {
   if (patched) return; patched = true;
   THREE.ShaderChunk.lights_pars_begin = THREE.ShaderChunk.lights_pars_begin.replace('light.color = pointLight.color;', 'light.color = pointLight.color * lightDistance * lightDistance / ( lightDistance * lightDistance + 1.3 );'); // bare bulbs do not scorch what is next to them
   // a torch held at arm's length should not burn out the nearest wall
-  THREE.ShaderChunk.lights_pars_begin = THREE.ShaderChunk.lights_pars_begin.replace('light.color = spotLight.color * spotAttenuation;', 'light.color = spotLight.color * spotAttenuation * lightDistance * lightDistance / ( lightDistance * lightDistance + 3.5 );');
+  THREE.ShaderChunk.lights_pars_begin = PROFILE + THREE.ShaderChunk.lights_pars_begin.replace('light.color = spotLight.color * spotAttenuation;', 'light.color = spotLight.color * spotAttenuation * torchProfile( angleCos ) * lightDistance * lightDistance / ( lightDistance * lightDistance + .8 );');
   THREE.ShaderChunk.lights_fragment_begin = THREE.ShaderChunk.lights_fragment_begin.replace('getSpotLightInfo( spotLight, geometryPosition, directLight );', `getSpotLightInfo( spotLight, geometryPosition, directLight );
   #ifdef IN_HAND
   directLight.color *= 0.;
@@ -34,6 +45,7 @@ function patchChunks() {
   THREE.ShaderChunk.lights_fragment_begin = THREE.ShaderChunk.lights_fragment_begin.replace('getPointLightInfo( pointLight, geometryPosition, directLight );', `getPointLightInfo( pointLight, geometryPosition, directLight );
   #ifdef ROOM_LAMPS
   directLight.color *= lampMask( UNROLLED_LOOP_INDEX );
+  if( abs( uBounceN.w - float( UNROLLED_LOOP_INDEX ) ) < .5 ) directLight.color *= .30 + .70 * max( 0., dot( uBounceN.xyz, - inverseTransformDirection( directLight.direction, viewMatrix ) ) ); // the lit patch glows away from its wall
   #endif`).replace('getDirectionalLightInfo( directionalLight, directLight );', `getDirectionalLightInfo( directionalLight, directLight );
   #ifdef ROOM_LAMPS
   directLight.color *= skyMask();
@@ -64,10 +76,12 @@ export function lit(params = {}, o = {}) {
         gH=tA.a; diffuseColor.rgb*=tA.rgb;`)
         .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         { vec3 sx=dFdx(-vViewPosition), sy=dFdy(-vViewPosition); vec2 dh=vec2(dFdx(gH),dFdy(gH))*uBump[int(vTex2.x+.5)]*${o.bump ?? '1.'}; float fd=length(vViewPosition); dh*=1./(1.+fd*.12); float ps=max(length(sx),length(sy)); dh=clamp(dh,-ps*.45,ps*.45); vec3 r1=cross(sy,normal), r2=cross(normal,sx); float det=dot(sx,r1); normal=normalize(abs(det)*normal-sign(det)*(dh.x*r1+dh.y*r2)); }`)
-        .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor=uRough[int(vTex2.x+.5)];')
+        .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+        roughnessFactor=clamp(uRough[int(vTex2.x+.5)]+(.42-gH)*.22,.08,1.); // worn high spots are smoother than the hollows
+        { float sp=vTex2.z>0.?0.:vTex2.y; if(sp<.5&&uWet>.01){ float up=smoothstep(.1,.85,inverseTransformDirection(normalize(vNormal),viewMatrix).y*(gl_FrontFacing?1.:-1.)), w=uWet*(.25+.75*up)*(sp<-.5?uOut:1.), pool=smoothstep(.62,.30,gH)*up; diffuseColor.rgb*=1.-w*.34; roughnessFactor=mix(roughnessFactor,mix(.46,.16,pool),w*.8); } }`)
         .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n '+(o.glow?'totalEmissiveRadiance*=diffuseColor.rgb;':'')+'totalEmissiveRadiance+=diffuseColor.rgb*vTex2.w;');
     }
-    if (o.frag) f = f.replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n' + o.frag);
+    f = f.replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n#ifndef IN_HAND\nreflectedLight.indirectDiffuse+=roomFill(inverseTransformDirection(geometryNormal,viewMatrix))*BRDF_Lambert(diffuseColor.rgb);\n#endif\n' + (o.frag || ''));
     if (o.leafy) f = f.replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n normal=normalize(vNormal+vec3(0.,0.,.6));'); // leaves catch light from either side
     if (o.diff) f = f.replace('#include <color_fragment>', '#include <color_fragment>\n' + o.diff);
     if (o.out) f = f.replace('#include <fog_fragment>', o.out + '\n#include <fog_fragment>');

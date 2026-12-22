@@ -12,7 +12,7 @@ r = await J(() => { const g = __game, S = g.S; S.charge = 0; let n = 0, lit = 0;
 r = await J(() => { const g = __game, P = g.player; const go = () => { T.stand(0, 17); P.yaw = 0; const z = P.p.z; g.S.charge = .1; T.hold('KeyW', 1.5); return z - P.p.z; }; const a = go(); g.input.k.add('KeyR'); const b = go(); g.input.k.delete('KeyR'); return [a, b]; }); check('slower while cranking', r[1] > .1 && r[1] < r[0] * .7, r);
 check('no phone, no matches', await J(() => { T.press('KeyT'); T.press('KeyQ'); return !__game.gear.phoneUp && !__game.gear.match; }));
 // the Rationalist: lantern, phone
-await start('rationalist'); r = await J(() => { const g = __game; g.S.torchOn = true; T.wait(.8); const a = g.gear.spot.angle, d = g.gear.spot.distance; T.press('KeyQ'); T.wait(1.2); return [a, g.gear.spot.angle, d, g.gear.spot.distance]; }); check('lantern is wider and shorter than the beam', r[1] > r[0] * 1.5 && r[3] < r[2] * .7, r.map(v => +v.toFixed(2)));
+await start('rationalist'); r = await J(() => { const g = __game; g.S.torchOn = true; T.wait(.8); const a = g.gear.pool, d = g.gear.spot.distance; T.press('KeyQ'); T.wait(1.2); return [a, g.gear.pool, d, g.gear.spot.distance]; }); check('lantern is wider and shorter than the beam', r[1] > r[0] * 1.5 && r[3] < r[2] * .7, r.map(v => +v.toFixed(2)));
 check('beam reach order is 25, 12, 5 m', ['rationalist', 'stranger', 'coward'].map(k => bal.characters[k].torch.reach).join() === '25,12,5');
 check('music plays offline', await J(() => { T.press('KeyM'); T.wait(.3); return __game.gear.track === 0; }));
 // the Coward: batteries, matches, wind

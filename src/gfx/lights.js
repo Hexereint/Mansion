@@ -27,6 +27,9 @@ export class Lamps {
       for (let k = 0; k < 2; k++) { const p = P[k], A = U.uPA.value[i * 2 + k], B = U.uPB.value[i * 2 + k]; if (p) { A.set(...p.min, p.open()); B.set(...p.max, p.space); } else A.w = 0; }
     });
   }
+  // glow in the air round each lamp the camera shares a space with
+  haze(lc, space, k, dt) { this.slots.forEach((q, i) => { const s = q.src, on = s && !s.soft && !s.moon && !s.candle && (s.space ?? 0) === space ? 1 : 0; q.h = damp(q.h || 0, on, 5, dt); const e = s ? q.l.intensity * k * q.h * (s.haze ?? 1) : 0; lc[i].set(q.l.color.r * e, q.l.color.g * e, q.l.color.b * e, Math.min(s?.range ?? 1, 7)); }); }
+  slotOf(s) { return this.slots.findIndex(q => q.src === s); }
   // rough light level at a point, used for fear reactions
   level(p, space) { let e = 0; for (const s of this.sources) { if (s.soft || s.level < .1 || (s.space ?? 0) !== space) continue; const d2 = (s.x - p.x) ** 2 + (s.y - p.y) ** 2 + (s.z - p.z) ** 2; if (d2 < s.range * s.range) e += s.power * s.level / (1 + d2); } return e; }
 }
