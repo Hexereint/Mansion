@@ -14,6 +14,8 @@ export class Geo {
     for (let c = 0; c < 4; c++) for (let k = 0; k < 3; k++) o[c * 3 + k] = m[k] * a[c * 3] + m[3 + k] * a[c * 3 + 1] + m[6 + k] * a[c * 3 + 2] + (c === 3 ? m[9 + k] : 0);
     this.st.push(o); this.m = o; return this;
   }
+  // place by axes instead of angles
+  frame(o, X, Y, Z) { const a = [...X, ...Y, ...Z, ...o], m = this.m, r = new Array(12); for (let c = 0; c < 4; c++) for (let k = 0; k < 3; k++) r[c * 3 + k] = m[k] * a[c * 3] + m[3 + k] * a[c * 3 + 1] + m[6 + k] * a[c * 3 + 2] + (c === 3 ? m[9 + k] : 0); this.st.push(r); this.m = r; return this; }
   pop() { this.st.pop(); this.m = this.st[this.st.length - 1]; return this; }
   at(x, y, z, ry, f, rx = 0, rz = 0, s = 1) { this.push(x, y, z, ry, rx, rz, s); f(this); return this.pop(); }
   v(x, y, z, nx, ny, nz, u, v) {

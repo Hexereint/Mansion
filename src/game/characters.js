@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { Geo, ring } from '../gfx/geo.js';
 import { MAT, lit } from '../gfx/material.js';
 import { rng, lerp } from '../core/util.js';
+import { hand } from '../gfx/hand.js';
 const css = h => '#' + h.toString(16).padStart(6, '0');
 const SPEC = {
   rationalist: { h: 1.80, skin: 0xcaa38a, sh: .205, chest: .165, waist: .145, hip: .15, limb: .92, coat: 0x5b5a48, coatT: 'fabric', trousers: 0x4a3a2c, hair: 0x2b1f17, shoe: 0x2a1a10 },
@@ -37,9 +38,6 @@ function head(id, S) {
   const hm = h.mesh(id === 'stranger' ? lit({ side: THREE.DoubleSide }, { array: true, ...{ pars: INK.pars, vert: INK.vert, fpars: INK.fpars, out: INK.out.replace('smoothstep(-.035,.02,vObj.z)', 'smoothstep(.02,.05,vObj.z)') } }) : MAT.dbl, { dynamic: true }); grp.add(hm);
   if (id === 'rationalist') { const q = new Geo(-1); q.mat('plain', 0x0c0c0c); for (const s of [-1, 1]) { const x = s * .031, y = .117, z = .094; for (const [a, b] of [[[-.025, -.015], [.025, -.015]], [[.025, -.015], [.025, .015]], [[.025, .015], [-.025, .015]], [[-.025, .015], [-.025, -.015]]]) q.tube([x + a[0], y + a[1], z - Math.abs(x + a[0]) * .16], [x + b[0], y + b[1], z - Math.abs(x + b[0]) * .16], .0024, .0024, 5); q.tube([s * .056, y + .008, .085], [s * .078, y + .004, .0], .002, .002, 4); } q.tube([-.006, .122, .097], [.006, .122, .097], .0022, .0022, 4); q.mat('metal', 0x9fb4b8, .02); grp.add(q.mesh(MAT.std, { dynamic: true })); }
   return grp;
-}
-export function hand(b, side, curl = .5, skin) { // palm down -y, fingers along -y, thumb toward +z
-  b.mat('plain', skin); b.loft([[0, .021, .026], [-.02, .02, .032], [-.055, .016, .04], [-.085, .013, .038]].reverse().map(([y, x, z]) => ring(0, y, 0, x, z, 8, 2.6))); for (let i = 0; i < 4; i++) { const z = .027 - i * .018, l = [.036, .041, .038, .030][i]; const a = curl * 1.5, c = curl * 2.9; const p0 = [0, -.082, z], p1 = [-side * Math.sin(a) * l, -.082 - Math.cos(a) * l, z * 1.02], p2 = [p1[0] - side * Math.sin(c) * l * .85, p1[1] - Math.cos(c) * l * .85, z]; b.tube(p0, p1, .0094, .0086, 6); b.ball(...p1, .0088, 6); b.tube(p1, p2, .0085, .007, 6, { caps: true }); } b.tube([0, -.026, .026], [-side * .014 - side * curl * .012, -.052, .050], .0115, .0095, 6); b.tube([-side * .014 - side * curl * .012, -.052, .050], [-side * .02 - side * curl * .026, -.08, .052 - curl * .012], .0092, .0072, 6, { caps: true });
 }
 export function buildCharacter(id) {
   const S = SPEC[id], fem = id === 'coward', K = S.h / 1.78, root = new THREE.Group(), J = {}; const j = (n, p, x, y, z) => { const g = new THREE.Group(); g.position.set(x, y, z); (p ? J[p] : root).add(g); J[n] = g; return g; }; const put = (n, f, mat) => { const b = new Geo(-1); f(b); if (!b.empty) J[n].add(b.mesh(mat || MAT.dbl, { dynamic: true })); };

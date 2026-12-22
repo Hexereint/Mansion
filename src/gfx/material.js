@@ -3,7 +3,7 @@ import { LAYERS } from './textures.js';
 export const NP = 7, NPS = 2;            // practical point lights, of which shadowed
 const v4 = n => Array.from({ length: n }, () => new THREE.Vector4());
 export const U = {
-  uTex: { value: null }, uRough: { value: [] }, uBump: { value: [] }, uTime: { value: 0 }, uWind: { value: .5 }, uOut: { value: 1 },
+  uTex: { value: null }, uRough: { value: [] }, uBump: { value: [] }, uTime: { value: 0 }, uWind: { value: .5 }, uOut: { value: 1 }, uEye: { value: new THREE.Vector3() }, uHand: { value: new THREE.Color() },
   uLP: { value: v4(NP) },                 // xyz world position, w = space id the lamp belongs to
   uPA: { value: v4(NP * 2) }, uPB: { value: v4(NP * 2) }, // two doorways per lamp: min+openness, max+space beyond
 };
@@ -27,6 +27,10 @@ function patchChunks() {
   THREE.ShaderChunk.lights_pars_begin = THREE.ShaderChunk.lights_pars_begin.replace('light.color = pointLight.color;', 'light.color = pointLight.color * lightDistance * lightDistance / ( lightDistance * lightDistance + 1.3 );'); // bare bulbs do not scorch what is next to them
   // a torch held at arm's length should not burn out the nearest wall
   THREE.ShaderChunk.lights_pars_begin = THREE.ShaderChunk.lights_pars_begin.replace('light.color = spotLight.color * spotAttenuation;', 'light.color = spotLight.color * spotAttenuation * lightDistance * lightDistance / ( lightDistance * lightDistance + 3.5 );');
+  THREE.ShaderChunk.lights_fragment_begin = THREE.ShaderChunk.lights_fragment_begin.replace('getSpotLightInfo( spotLight, geometryPosition, directLight );', `getSpotLightInfo( spotLight, geometryPosition, directLight );
+  #ifdef IN_HAND
+  directLight.color *= 0.;
+  #endif`); // the torch shines away from the hand that holds it
   THREE.ShaderChunk.lights_fragment_begin = THREE.ShaderChunk.lights_fragment_begin.replace('getPointLightInfo( pointLight, geometryPosition, directLight );', `getPointLightInfo( pointLight, geometryPosition, directLight );
   #ifdef ROOM_LAMPS
   directLight.color *= lampMask( UNROLLED_LOOP_INDEX );
@@ -42,9 +46,10 @@ export function lit(params = {}, o = {}) {
   const uni = o.uniforms || {};
   m.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, U, uni, { uSpace: m.userData.space });
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\nuniform float uTime,uWind,uSpace; varying vec3 vWPos; varying vec4 vTex2; ${o.array ? 'attribute vec4 aTex; varying vec2 vUvA;' : ''}\n${o.pars || ''}`)
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\nuniform float uTime,uWind,uSpace; uniform vec3 uEye; varying vec3 vWPos; varying vec4 vTex2; ${o.array ? 'attribute vec4 aTex; varying vec2 vUvA;' : ''}\n${o.pars || ''}`)
       .replace('#include <project_vertex>', `
       ${o.sway ? `{ vec4 wp0=modelMatrix*${o.inst ? 'instanceMatrix*' : ''}vec4(0.,0.,0.,1.); float f=${o.sway}; float g=sin(uTime*1.1+wp0.x*.21+wp0.z*.17)*.6+sin(uTime*2.7+wp0.x*.9+position.y*1.7)*.25+.35; transformed.x+=f*g*uWind; transformed.z+=f*g*uWind*.6; }` : ''}
+      ${o.lod ? `{ float d=distance((modelMatrix*instanceMatrix*vec4(0.,0.,0.,1.)).xz,uEye.xz); transformed*=${o.lod > 0 ? `step(d,${o.lod.toFixed(1)})` : `step(${(-o.lod).toFixed(1)},d)`}; }` : ''}
       ${o.vert || ''}
       vec4 wpp=vec4(transformed,1.); #ifdef USE_INSTANCING
       wpp=instanceMatrix*wpp;
@@ -55,7 +60,7 @@ export function lit(params = {}, o = {}) {
     if (o.array) {
       f = f.replace('#include <map_fragment>', `
         vec4 tA=texture(uTex,vec3(vUvA,floor(vTex2.x+.5)));
-        if(vTex2.z>0.){ vec4 tB=texture(uTex,vec3(vUvA,floor(vTex2.y+.5))); float k=smoothstep(.0,.35,vTex2.z-(1.-vTex2.z)*(tA.a-tB.a+.3)*1.2); tA=mix(tA,tB,clamp(k,0.,1.)); }
+        if(vTex2.z>0.){ vec4 tB=texture(uTex,vec3(vUvA,floor(vTex2.y+.5))); float k=smoothstep(.0,.35,vTex2.z-(1.-vTex2.z)*(tA.a-tB.a+.3)*1.2); k*=smoothstep(0.,.14,vTex2.z); tA=mix(tA,tB,clamp(k,0.,1.)); }
         gH=tA.a; diffuseColor.rgb*=tA.rgb;`)
         .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         { vec3 sx=dFdx(-vViewPosition), sy=dFdy(-vViewPosition); vec2 dh=vec2(dFdx(gH),dFdy(gH))*uBump[int(vTex2.x+.5)]*${o.bump ?? '1.'}; float fd=length(vViewPosition); dh*=1./(1.+fd*.12); float ps=max(length(sx),length(sy)); dh=clamp(dh,-ps*.45,ps*.45); vec3 r1=cross(sy,normal), r2=cross(normal,sx); float det=dot(sx,r1); normal=normalize(abs(det)*normal-sign(det)*(dh.x*r1+dh.y*r2)); }`)
@@ -63,12 +68,12 @@ export function lit(params = {}, o = {}) {
         .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n '+(o.glow?'totalEmissiveRadiance*=diffuseColor.rgb;':'')+'totalEmissiveRadiance+=diffuseColor.rgb*vTex2.w;');
     }
     if (o.frag) f = f.replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n' + o.frag);
-    if (o.leafy) f = f.replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n normal=normalize(vNormal*.8+vec3(0.,0.,.9));'); // leaves catch light from either side
+    if (o.leafy) f = f.replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n normal=normalize(vNormal+vec3(0.,0.,.6));'); // leaves catch light from either side
     if (o.diff) f = f.replace('#include <color_fragment>', '#include <color_fragment>\n' + o.diff);
     if (o.out) f = f.replace('#include <fog_fragment>', o.out + '\n#include <fog_fragment>');
     sh.fragmentShader = f;
   };
-  m.customProgramCacheKey = () => JSON.stringify([o.array, o.sway, o.vert, o.frag, o.diff, o.out, o.bump, o.inst, o.leafy, o.pars, o.fpars, o.glow, !!o.lambert]);
+  m.customProgramCacheKey = () => JSON.stringify([o.array, o.sway, o.vert, o.frag, o.diff, o.out, o.bump, o.inst, o.leafy, o.pars, o.fpars, o.glow, o.lod, !!o.lambert]);
   return m;
 }
 export const MAT = {};
