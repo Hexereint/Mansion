@@ -1,0 +1,30 @@
+{
+  "_about": "All tuning values. Edit and reload. Distances in metres, times in seconds.",
+  "characters": {
+    "rationalist": {
+      "difficulty": "Easy", "eye": 1.68, "walk": 2.0, "run": 3.3, "bob": 0.8, "tremble": 0,
+      "torch": { "kind": "battery", "reach": 25, "angle": 24, "power": 520, "color": "#fff1d8", "flicker": 0, "charge": 1500, "spares": 1, "lowAt": 0.12 },
+      "lantern": { "reach": 9, "angle": 62, "power": 210 },
+      "phone": true, "matches": 0
+    },
+    "stranger": {
+      "difficulty": "Normal", "eye": 1.62, "walk": 1.9, "run": 3.1, "bob": 1.0, "tremble": 0,
+      "torch": { "kind": "crank", "reach": 12, "angle": 28, "power": 420, "color": "#ffe6b8", "flicker": 0.03, "charge": 300, "refill": 12, "crankSpeed": 0.5, "lowAt": 0.15 },
+      "phone": false, "matches": 0
+    },
+    "coward": {
+      "difficulty": "Hard", "eye": 1.47, "walk": 1.75, "run": 3.2, "bob": 1.25, "tremble": 1,
+      "torch": { "kind": "battery", "reach": 5, "angle": 19, "power": 230, "color": "#ffd79a", "flicker": 0.55, "charge": 210, "spares": 2, "lowAt": 0.2 },
+      "phone": false, "matches": 12,
+      "match": { "burn": 14, "reach": 3.6, "power": 3.2, "windOutPerSecond": 0.22, "draughtOutPerSecond": 0.012, "runOutPerSecond": 0.35 }
+    }
+  },
+  "pickups": { "batteryRooms": ["Attendant", "Tool store", "Staff bedroom", "Trunk store", "Lamp room", "Workshop", "Maid's room", "Laundry"], "matchRooms": ["Match store", "Main lounge", "Candle store", "Kitchen", "Candle closet", "Cigar store"], "matchesPerBox": 6 },
+  "drive": { "startX": 1230, "maxSpeed": 19, "accel": 4.2, "brake": 9, "steer": 1.5, "assist": 1.1, "breakdownX": 205, "stopX": 17.5 },
+  "car": { "coolSeconds": 40, "triesToStart": 3 },
+  "meadow": { "safeDistance": 15, "silenceLead": 2.6, "fallGravity": 9.8, "blackout": 1.7 },
+  "fear": { "darkSeconds": 14, "whisperEvery": [22, 46], "tremble": 0.0035, "lightThreshold": 0.18 },
+  "ambient": { "talkEvery": [50, 95], "timberCreakEvery": [70, 160], "frontDoorBlowsShut": true, "footstepsUpstairs": false },
+  "look": { "internalLines": 480, "fov": 66, "exposure": 1.7, "indoorFog": 0.052, "nightFog": 0.021, "duskFog": 0.0085 },
+  "anomalies": { "meadow": true }
+}

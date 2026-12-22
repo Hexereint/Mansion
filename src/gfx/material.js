@@ -1,0 +1,75 @@
+import * as THREE from 'three';
+import { LAYERS } from './textures.js';
+export const NP = 7, NPS = 2;            // practical point lights, of which shadowed
+const v4 = n => Array.from({ length: n }, () => new THREE.Vector4());
+export const U = {
+  uTex: { value: null }, uRough: { value: [] }, uBump: { value: [] }, uTime: { value: 0 }, uWind: { value: .5 },
+  uLP: { value: v4(NP) },                 // xyz world position, w = space id the lamp belongs to
+  uPA: { value: v4(NP * 2) }, uPB: { value: v4(NP * 2) }, // two doorways per lamp: min+openness, max+space beyond
+};
+const PARS = `
+#define NPL ${NP}
+varying vec3 vWPos; varying vec4 vTex2;
+uniform vec4 uLP[NPL]; uniform vec4 uPA[NPL*2]; uniform vec4 uPB[NPL*2]; uniform float uTime;
+float doorway(vec4 a, vec4 b, vec3 L, float sp){
+  if(a.w<=0. || abs(b.w-sp)>.5) return 0.;
+  vec3 e=b.xyz-a.xyz, d=vWPos-L; vec3 c=(a.xyz+b.xyz)*.5; float t; vec2 o,h;
+  if(e.x<e.z){ t=(c.x-L.x)/d.x; vec3 q=L+d*t-c; o=abs(q.zy); h=e.zy*.5; } else { t=(c.z-L.z)/d.z; vec3 q=L+d*t-c; o=abs(q.xy); h=e.xy*.5; }
+  if(t<=0.||t>=1.) return 0.; float s=.03+.10*(1.-t)/max(t,.15); vec2 k=1.-smoothstep(h-s,h+s,o); return k.x*k.y*a.w;
+}
+// A lamp lights its own room; it reaches the next one only through an open doorway.
+float lampMask(int i){ float sp=vTex2.z>0.?0.:vTex2.y; if(sp<0.||abs(sp-uLP[i].w)<.5) return 1.; return max(doorway(uPA[i*2],uPB[i*2],uLP[i].xyz,sp),doorway(uPA[i*2+1],uPB[i*2+1],uLP[i].xyz,sp)); }
+`;
+let patched = false;
+function patchChunks() {
+  if (patched) return; patched = true;
+  // a torch held at arm's length should not burn out the nearest wall
+  THREE.ShaderChunk.lights_pars_begin = THREE.ShaderChunk.lights_pars_begin.replace('light.color = spotLight.color * spotAttenuation;', 'light.color = spotLight.color * spotAttenuation * lightDistance * lightDistance / ( lightDistance * lightDistance + 3.5 );');
+  THREE.ShaderChunk.lights_fragment_begin = THREE.ShaderChunk.lights_fragment_begin.replace('getPointLightInfo( pointLight, geometryPosition, directLight );', `getPointLightInfo( pointLight, geometryPosition, directLight );
+  #ifdef ROOM_LAMPS
+  directLight.color *= lampMask( UNROLLED_LOOP_INDEX );
+  #endif`);
+}
+// o.array: sample the shared texture array; o.sway: foliage motion; o.vert: extra vertex code on `transformed`
+export function lit(params = {}, o = {}) {
+  patchChunks(); const M = o.lambert ? THREE.MeshLambertMaterial : THREE.MeshStandardMaterial;
+  const m = new M({ vertexColors: true, ...(o.lambert ? {} : { roughness: 1, metalness: 0 }), ...params }); m.defines = { ...(m.defines || {}), ROOM_LAMPS: 1 }; m.userData.o = o; m.userData.space = { value: o.space ?? -1 };
+  const uni = o.uniforms || {};
+  m.onBeforeCompile = sh => {
+    Object.assign(sh.uniforms, U, uni, { uSpace: m.userData.space });
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\nuniform float uTime,uWind,uSpace; varying vec3 vWPos; varying vec4 vTex2; ${o.array ? 'attribute vec4 aTex; varying vec2 vUvA;' : ''}\n${o.pars || ''}`)
+      .replace('#include <project_vertex>', `
+      ${o.sway ? `{ vec4 wp0=modelMatrix*${o.inst ? 'instanceMatrix*' : ''}vec4(0.,0.,0.,1.); float f=${o.sway}; float g=sin(uTime*1.1+wp0.x*.21+wp0.z*.17)*.6+sin(uTime*2.7+wp0.x*.9+position.y*1.7)*.25+.35; transformed.x+=f*g*uWind; transformed.z+=f*g*uWind*.6; }` : ''}
+      ${o.vert || ''}
+      vec4 wpp=vec4(transformed,1.); #ifdef USE_INSTANCING
+      wpp=instanceMatrix*wpp;
+      #endif
+      vWPos=(modelMatrix*wpp).xyz; ${o.array ? 'vTex2=aTex; if(uSpace>=0.) vTex2.y=uSpace; vUvA=uv;' : 'vTex2=vec4(0.,uSpace,0.,0.);'}
+      #include <project_vertex>`.replace('vec4 wpp=vec4(transformed,1.); #ifdef', 'vec4 wpp=vec4(transformed,1.);\n#ifdef'));
+    let f = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + PARS + (o.array ? 'uniform highp sampler2DArray uTex; uniform float uRough[' + LAYERS.length + ']; uniform float uBump[' + LAYERS.length + ']; varying vec2 vUvA; float gH;' : '') + (o.fpars || ''));
+    if (o.array) {
+      f = f.replace('#include <map_fragment>', `
+        vec4 tA=texture(uTex,vec3(vUvA,floor(vTex2.x+.5)));
+        if(vTex2.z>0.){ vec4 tB=texture(uTex,vec3(vUvA,floor(vTex2.y+.5))); float k=smoothstep(.0,.35,vTex2.z-(1.-vTex2.z)*(tA.a-tB.a+.3)*1.2); tA=mix(tA,tB,clamp(k,0.,1.)); }
+        gH=tA.a; diffuseColor.rgb*=tA.rgb;`)
+        .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        { vec3 sx=dFdx(-vViewPosition), sy=dFdy(-vViewPosition); vec2 dh=vec2(dFdx(gH),dFdy(gH))*uBump[int(vTex2.x+.5)]*${o.bump ?? '1.'}; float fd=length(vViewPosition); dh*=1./(1.+fd*.12); float ps=max(length(sx),length(sy)); dh=clamp(dh,-ps*.45,ps*.45); vec3 r1=cross(sy,normal), r2=cross(normal,sx); float det=dot(sx,r1); normal=normalize(abs(det)*normal-sign(det)*(dh.x*r1+dh.y*r2)); }`)
+        .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor=uRough[int(vTex2.x+.5)];')
+        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance+=diffuseColor.rgb*vTex2.w;');
+    }
+    if (o.frag) f = f.replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n' + o.frag);
+    if (o.leafy) f = f.replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n normal=normalize(vNormal*.8+vec3(0.,0.,.9));'); // leaves catch light from either side
+    if (o.diff) f = f.replace('#include <color_fragment>', '#include <color_fragment>\n' + o.diff);
+    if (o.out) f = f.replace('#include <fog_fragment>', o.out + '\n#include <fog_fragment>');
+    sh.fragmentShader = f;
+  };
+  m.customProgramCacheKey = () => JSON.stringify([o.array, o.sway, o.vert, o.frag, o.diff, o.out, o.bump, o.inst, o.leafy, o.pars, o.fpars, !!o.lambert]);
+  return m;
+}
+export const MAT = {};
+export function initMaterials(tex) {
+  U.uTex.value = tex; U.uRough.value = LAYERS.map(l => l.rough); U.uBump.value = LAYERS.map(l => Math.min(.028, l.tile * .0065));
+  MAT.std = lit({}, { array: true }); MAT.dbl = lit({ side: THREE.DoubleSide }, { array: true });
+  MAT.glass = lit({ transparent: true, opacity: .22, color: 0x9fb0a8, depthWrite: false, roughness: .25, vertexColors: false, side: THREE.DoubleSide }, { frag: 'reflectedLight.directDiffuse*=.12; reflectedLight.directSpecular*=.25;' });
+  MAT.glow = () => { const m = lit({ emissive: 0xffffff, emissiveIntensity: 0 }, { array: true, frag: '', fpars: '' }); return m; };
+}
