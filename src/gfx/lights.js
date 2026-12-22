@@ -12,7 +12,7 @@ export class Lamps {
   remove(s) { this.sources.delete(s); for (const q of this.slots) if (q.src === s) { q.src = null; q.w = 0; } }
   dirty() { for (let i = 0; i < NPS; i++) this.slots[i].l.shadow.needsUpdate = true; }
   update(dt, eye, visible) {
-    this.t += dt; for (const s of this.sources) { let k = s.on ? 1 : 0; if (k && s.flicker) { const n = noise(this.t * 9 + s.seed, s.seed), m = noise(this.t * 1.3 + s.seed, 3); k = 1 - s.flicker * n * .5 - (m > .8 ? s.flicker * .8 * (n > .5 ? 1 : 0) : 0); } if (s.candle) k *= .82 + .18 * noise(this.t * 6 + s.seed, 1) + .1 * noise(this.t * 17, s.seed); s.level = damp(s.level, k, s.candle ? 20 : 26, dt); if (s.glow) for (const g of s.glow) g.emissiveIntensity = (s.glowPower ?? 1) * s.level; }
+    this.t += dt; for (const s of this.sources) { let k = s.on ? 1 : 0; if (k && s.flicker) { const n = noise(this.t * 9 + s.seed, s.seed), m = noise(this.t * 1.3 + s.seed, 3); k = 1 - s.flicker * n * .5 - (m > .8 ? s.flicker * .8 * (n > .5 ? 1 : 0) : 0); } if (s.candle) k *= .82 + .18 * noise(this.t * 6 + s.seed, 1) + .1 * noise(this.t * 17, s.seed); s.level = damp(s.level, k, s.candle ? 20 : 26, dt); if (s.glow) for (const g of s.glow) g.emissiveIntensity = (g.userData.gp ?? s.glowPower ?? 1) * s.level; }
     if ((this.tick = (this.tick || 0) - dt) <= 0) {
       this.tick = .12; const c = [];
       for (const s of this.sources) { if (s.level < .01 && !s.on) continue; if (visible && !visible(s)) continue; const d = Math.hypot(s.x - eye.x, (s.y - eye.y) * 1.4, s.z - eye.z); if (d > (s.see ?? 26)) continue; c.push([s.power / (2 + d * d) * (s.prio ?? 1), s]); }

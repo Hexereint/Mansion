@@ -8,7 +8,7 @@ export class Player {
   look(inp, dt, lim) { const s = this.g.set.sens * .0021; this.ldx = inp.dx; this.ldy = inp.dy; this.yaw -= inp.dx * s; this.pitch = clamp(this.pitch - inp.dy * s, -1.45, 1.4); const kx = (inp.down('ArrowLeft') ? 1 : 0) - (inp.down('ArrowRight') ? 1 : 0); if (kx && !lim) this.yaw += kx * dt * 1.9; if (lim) { this.yaw = clamp(this.yaw, -lim[0], lim[0]); this.pitch = clamp(this.pitch, -.55, .5); } }
   ground(x, z, y) { const h = this.g.house?.floorAt(x, z, y); return h ?? heightAt(x, z); }
   solid(x, z, y) {
-    if (this.g.house) { const r = this.g.house.hits(x, z, y, R); if (r) return true; if (this.g.house.contains(x, z)) return false; } if (!walkable(x, z)) return true;
+    if (this.g.house) { const r = this.g.house.hits(x, z, y, R); if (r) return true; if (this.g.house.contains(x, z, y)) return false; } if (!walkable(x, z)) return true;
     for (const c of this.g.near(x, z)) if ((c.x - x) ** 2 + (c.z - z) ** 2 < (c.r + R) ** 2) return true; if (this.g.car && this.g.drive.stopped) { const c = this.g.car.group, dx = x - c.position.x, dz = z - c.position.z, a = c.rotation.y, lx = dx * Math.cos(a) - dz * Math.sin(a), lz = dx * Math.sin(a) + dz * Math.cos(a); if (Math.abs(lx) < .95 + R && Math.abs(lz) < 2.35 + R) return true; } return false;
   }
   update(dt, inp, slow = 1) {

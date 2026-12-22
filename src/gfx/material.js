@@ -3,14 +3,15 @@ import { LAYERS } from './textures.js';
 export const NP = 7, NPS = 2;            // practical point lights, of which shadowed
 const v4 = n => Array.from({ length: n }, () => new THREE.Vector4());
 export const U = {
-  uTex: { value: null }, uRough: { value: [] }, uBump: { value: [] }, uTime: { value: 0 }, uWind: { value: .5 },
+  uTex: { value: null }, uRough: { value: [] }, uBump: { value: [] }, uTime: { value: 0 }, uWind: { value: .5 }, uOut: { value: 1 },
   uLP: { value: v4(NP) },                 // xyz world position, w = space id the lamp belongs to
   uPA: { value: v4(NP * 2) }, uPB: { value: v4(NP * 2) }, // two doorways per lamp: min+openness, max+space beyond
 };
 const PARS = `
 #define NPL ${NP}
 varying vec3 vWPos; varying vec4 vTex2;
-uniform vec4 uLP[NPL]; uniform vec4 uPA[NPL*2]; uniform vec4 uPB[NPL*2]; uniform float uTime;
+uniform vec4 uLP[NPL]; uniform vec4 uPA[NPL*2]; uniform vec4 uPB[NPL*2]; uniform float uTime, uOut;
+float skyMask(){ float sp=vTex2.z>0.?0.:vTex2.y; return sp>.5?0.:sp<-.5?uOut:1.; }
 float doorway(vec4 a, vec4 b, vec3 L, float sp){
   if(a.w<=0. || abs(b.w-sp)>.5) return 0.;
   vec3 e=b.xyz-a.xyz, d=vWPos-L; vec3 c=(a.xyz+b.xyz)*.5; float t; vec2 o,h;
@@ -23,11 +24,15 @@ float lampMask(int i){ float sp=vTex2.z>0.?0.:vTex2.y; if(sp<0.||abs(sp-uLP[i].w
 let patched = false;
 function patchChunks() {
   if (patched) return; patched = true;
+  THREE.ShaderChunk.lights_pars_begin = THREE.ShaderChunk.lights_pars_begin.replace('light.color = pointLight.color;', 'light.color = pointLight.color * lightDistance * lightDistance / ( lightDistance * lightDistance + 1.3 );'); // bare bulbs do not scorch what is next to them
   // a torch held at arm's length should not burn out the nearest wall
   THREE.ShaderChunk.lights_pars_begin = THREE.ShaderChunk.lights_pars_begin.replace('light.color = spotLight.color * spotAttenuation;', 'light.color = spotLight.color * spotAttenuation * lightDistance * lightDistance / ( lightDistance * lightDistance + 3.5 );');
   THREE.ShaderChunk.lights_fragment_begin = THREE.ShaderChunk.lights_fragment_begin.replace('getPointLightInfo( pointLight, geometryPosition, directLight );', `getPointLightInfo( pointLight, geometryPosition, directLight );
   #ifdef ROOM_LAMPS
   directLight.color *= lampMask( UNROLLED_LOOP_INDEX );
+  #endif`).replace('getDirectionalLightInfo( directionalLight, directLight );', `getDirectionalLightInfo( directionalLight, directLight );
+  #ifdef ROOM_LAMPS
+  directLight.color *= skyMask();
   #endif`);
 }
 // o.array: sample the shared texture array; o.sway: foliage motion; o.vert: extra vertex code on `transformed`
@@ -55,7 +60,7 @@ export function lit(params = {}, o = {}) {
         .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         { vec3 sx=dFdx(-vViewPosition), sy=dFdy(-vViewPosition); vec2 dh=vec2(dFdx(gH),dFdy(gH))*uBump[int(vTex2.x+.5)]*${o.bump ?? '1.'}; float fd=length(vViewPosition); dh*=1./(1.+fd*.12); float ps=max(length(sx),length(sy)); dh=clamp(dh,-ps*.45,ps*.45); vec3 r1=cross(sy,normal), r2=cross(normal,sx); float det=dot(sx,r1); normal=normalize(abs(det)*normal-sign(det)*(dh.x*r1+dh.y*r2)); }`)
         .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor=uRough[int(vTex2.x+.5)];')
-        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance+=diffuseColor.rgb*vTex2.w;');
+        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n '+(o.glow?'totalEmissiveRadiance*=diffuseColor.rgb;':'')+'totalEmissiveRadiance+=diffuseColor.rgb*vTex2.w;');
     }
     if (o.frag) f = f.replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n' + o.frag);
     if (o.leafy) f = f.replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n normal=normalize(vNormal*.8+vec3(0.,0.,.9));'); // leaves catch light from either side
@@ -63,7 +68,7 @@ export function lit(params = {}, o = {}) {
     if (o.out) f = f.replace('#include <fog_fragment>', o.out + '\n#include <fog_fragment>');
     sh.fragmentShader = f;
   };
-  m.customProgramCacheKey = () => JSON.stringify([o.array, o.sway, o.vert, o.frag, o.diff, o.out, o.bump, o.inst, o.leafy, o.pars, o.fpars, !!o.lambert]);
+  m.customProgramCacheKey = () => JSON.stringify([o.array, o.sway, o.vert, o.frag, o.diff, o.out, o.bump, o.inst, o.leafy, o.pars, o.fpars, o.glow, !!o.lambert]);
   return m;
 }
 export const MAT = {};
@@ -71,5 +76,5 @@ export function initMaterials(tex) {
   U.uTex.value = tex; U.uRough.value = LAYERS.map(l => l.rough); U.uBump.value = LAYERS.map(l => Math.min(.028, l.tile * .0065));
   MAT.std = lit({}, { array: true }); MAT.dbl = lit({ side: THREE.DoubleSide }, { array: true });
   MAT.glass = lit({ transparent: true, opacity: .22, color: 0x9fb0a8, depthWrite: false, roughness: .25, vertexColors: false, side: THREE.DoubleSide }, { frag: 'reflectedLight.directDiffuse*=.12; reflectedLight.directSpecular*=.25;' });
-  MAT.glow = () => { const m = lit({ emissive: 0xffffff, emissiveIntensity: 0 }, { array: true, frag: '', fpars: '' }); return m; };
+  MAT.glow = () => { const m = lit({ emissive: 0xffffff, emissiveIntensity: 0 }, { array: true, glow: 1 }); return m; };
 }

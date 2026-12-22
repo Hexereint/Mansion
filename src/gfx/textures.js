@@ -62,7 +62,7 @@ def('wood_dark', 1, .72, wood(0x1d0f08, 0x54301a, 10), { grain: 1 });
 def('wood_mid', 1, .74, wood(0x3f2412, 0x8a5930, 9), { grain: 1 });
 def('wood_light', 1, .82, wood(0x7a5a34, 0xc09a66, 8), { grain: 1 });
 def('wood_grey', 1, .95, wood(0x35302a, 0x7d7466, 12), { grain: 1 });
-def('wood_paint', 1, .85, px((u, v) => { const n = N(u, v, 5, 5), c = N(u + .3, v + .1, 9, 4) > .68; return grime(c ? [120, 92, 60, .2] : [222 + n * 24, 218 + n * 22, 204 + n * 20, .6], u, v, .4); }), { grain: 1 });
+def('wood_paint', 1.9, .85, px((u, v) => { const n = N(u, v, 5, 5), c = N(u + .3, v + .1, 9, 4) > .68; return grime(c ? [120, 92, 60, .2] : [222 + n * 24, 218 + n * 22, 204 + n * 20, .6], u, v, .4); }), { grain: 1 });
 def('floor_oak', 1.6, .7, planks(0x46290f, 0x8d6034, 10));
 def('floor_dark', 1.6, .62, planks(0x1f1009, 0x54321c, 10));
 def('floor_worn', 1.8, .92, planks(0x3b3024, 0x7f6c50, 9, .03));
@@ -88,7 +88,7 @@ def('wp_floral', 1.2, .92, wpFloral(0xa89e84, 0x5b6a4a, [0x8c4a44, 0xa9764e, 0x7
 def('wp_rose', 1.2, .92, wpFloral(0x8f7a74, 0x4e5a44, [0x7e2f36, 0xa55c5a], 18));
 def('wp_nursery', 1, .92, cv((g, r) => { fill(g, 0xa9b0a0); for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) { const x = i * 32 + (j % 2) * 16 + 8, y = j * 32 + 16; g.fillStyle = css([0xc9b27a, 0x7d93a0, 0xb0766a][(i + j) % 3]); wrap(g, x, y, () => { g.beginPath(); if ((i + j) % 2) for (let k = 0; k < 10; k++) { const q = k % 2 ? 3 : 7; g.lineTo(Math.cos(k * .628) * q, Math.sin(k * .628) * q); } else g.arc(0, 0, 5, .6, 5.2); g.fill(); }); } }));
 def('wp_ivy', 1.1, .92, wpFloral(0x6d705c, 0x37452f, [0x48593a, 0x55663f], 24));
-def('plaster', 2, .95, px((u, v) => { const n = N(u, v, 4, 6), c = Math.abs(N(u + .2, v + .6, 5, 4) - .5) < .006; return grime([...mixc([138, 130, 112], [186, 178, 158], n).map(q => c ? q * .5 : q), c ? .1 : .5 + n * .3], u, v, .4); }));
+def('plaster', 3.1, .95, px((u, v) => { const n = N(u, v, 4, 6), c = Math.abs(N(u + .2, v + .6, 5, 4) - .5) < .006; return grime([...mixc([138, 130, 112], [186, 178, 158], n).map(q => c ? q * .5 : q), c ? .1 : .5 + n * .3], u, v, .4); }));
 def('ceiling', 2, .97, px((u, v) => { const n = N(u, v, 4, 5), st = clamp((N(u + .7, v + .2, 2, 3) - .58) * 5); return [...mixc([150, 145, 130], [176, 170, 154], n).map((q, i) => q * (1 - st * [.25, .36, .5][i])), .5 + n * .1]; }));
 def('concrete', 2, .97, rough(0x4d4b46, 0x86837a, 5));
 def('brick', 1.3, .95, brick([0x5e2f22, 0x6d3a2a, 0x4d2a21, 0x74452f], 12, 0x6d675a));
