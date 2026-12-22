@@ -1,0 +1,60 @@
+# Horroric Dream Mansion
+
+A first-person horror game built entirely in three.js. You drive a mountain road at dusk, the car dies beside a broken barrier, and a forest path leads to a very large house. All models, textures and sounds are made in code. There are no downloaded assets.
+
+## Run it
+
+```
+npm install
+npm run dev        # play at the address it prints
+npm run build      # normal build in dist/
+npm run build -- --mode single     # one self-contained HTML file in dist-single/
+```
+
+Desktop browser with keyboard, mouse and WebGL 2.
+
+## Controls
+
+| Key | Action |
+| --- | --- |
+| W A S D, mouse | walk and look (W, A, S, D also drive the car) |
+| Shift | hurry |
+| E | doors, keys, telephone, car |
+| F | torch |
+| Tab | what you carry |
+| Esc or P | pause, settings |
+| Q | Rationalist: beam or lantern. Coward: strike or blow out a match |
+| R | Stranger: hold to wind the torch. The others: change batteries |
+| T, then click, C, G, M | Rationalist's phone: photograph, camera, gallery, music |
+
+## What is in this version
+
+- The drive, the breakdown, the path, the grounds and hedge maze, and the whole house: floors 1, 1.5, 2, 3, 4 and 5, from the floor plans.
+- Three characters who are also the three difficulties.
+- One anomaly: the Broken chamber on floor 5. The others are left out on purpose.
+- Autosaves. Death puts you back at the latest one. You can walk out, go back to the car and leave at any time.
+
+The way up: grand stairs, stair C, a locked gate on floor 2 (the key is in the Nursery), stair B, the fourth-floor maze, stair A.
+
+## Changing things
+
+- `data/balance.json`: torch reach, battery life, winding time, matches, walking speeds, where the meadow ends, what is found where, sound timing.
+- `data/dialogue.json`: every line. Lines marked as drafts were written to fill gaps and should be replaced from Haunted_Mansion.md.
+- `data/layout.json`: rooms, doors and stairs, taken from the floor plans by `tools/extract-plan.mjs`.
+- `src/world/recipes.js`: one line per room saying what it is furnished with.
+
+## Where the plans needed a decision
+
+- Stair B: floors 3 and 4 do not line up on the plan, so it uses a short fade.
+- The dashed kitchen door is a real double door.
+- The greenhouses follow the floor plan's width, not the side view's.
+- The outside walls have some extra windows with no room behind them, so no side is blank.
+
+## Tests
+
+```
+npm test                               # plays the game start to finish as all three characters, by keyboard
+node tests/rules.mjs                   # torches, batteries, matches, wind, death
+```
+
+Both run in headless Chromium through Playwright and need `npm run build` first.
