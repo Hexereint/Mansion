@@ -28,5 +28,5 @@ export class Lamps {
     });
   }
   // rough light level at a point, used for fear reactions
-  level(p, space) { let e = 0; for (const s of this.sources) { if (s.level < .1 || (s.space ?? 0) !== space) continue; const d2 = (s.x - p.x) ** 2 + (s.y - p.y) ** 2 + (s.z - p.z) ** 2; if (d2 < s.range * s.range) e += s.power * s.level / (1 + d2); } return e; }
+  level(p, space) { let e = 0; for (const s of this.sources) { if (s.soft || s.level < .1 || (s.space ?? 0) !== space) continue; const d2 = (s.x - p.x) ** 2 + (s.y - p.y) ** 2 + (s.z - p.z) ** 2; if (d2 < s.range * s.range) e += s.power * s.level / (1 + d2); } return e; }
 }
