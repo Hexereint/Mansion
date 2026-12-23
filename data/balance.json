@@ -3,18 +3,24 @@
   "characters": {
     "rationalist": {
       "difficulty": "Easy", "eye": 1.68, "walk": 2.0, "run": 3.3, "bob": 0.8, "tremble": 0,
-      "torch": { "kind": "battery", "reach": 25, "angle": 24, "power": 520, "throw": 2.6, "spill": 0.055, "bounce": 0.008, "color": "#fff4e2", "flicker": 0, "charge": 1500, "spares": 1, "lowAt": 0.12 },
+      "torch": { "kind": "battery", "reach": 25, "angle": 24, "power": 520, "throw": 2.6, "spill": 0.055, "bounce": 0.008, "color": "#fff4e2", "flicker": 0, "charge": 1500, "spares": 1, "lowAt": 0.12,
+        "indoors": { "base": 0.17, "dist": 5.5, "curve": 1, "max": 1, "gain": 0.315, "fill": 0.288, "glow": 1.31 },
+        "outdoors": { "base": 0.17, "dist": 5.5, "curve": 1, "max": 1, "gain": 1.31, "fill": 0.21, "glow": 0.72 } },
       "lantern": { "reach": 9, "angle": 58, "power": 210, "throw": 2.2, "spill": 0.12, "bounce": 0.017 },
       "phone": true, "matches": 0
     },
     "stranger": {
       "difficulty": "Normal", "eye": 1.62, "walk": 1.9, "run": 3.1, "bob": 1.0, "tremble": 0,
-      "torch": { "kind": "crank", "reach": 12, "angle": 28, "power": 420, "throw": 1.9, "spill": 0.07, "bounce": 0.008, "color": "#fff0d6", "flicker": 0.03, "charge": 300, "refill": 12, "crankSpeed": 0.5, "lowAt": 0.15 },
+      "torch": { "kind": "crank", "reach": 12, "angle": 22, "power": 420, "throw": 1.9, "spill": 0.07, "bounce": 0.013, "color": "#fff0d6", "flicker": 0.03, "charge": 300, "refill": 12, "crankSpeed": 0.5, "lowAt": 0.15,
+        "indoors": { "base": 0.05, "dist": 4.6, "curve": 1.35, "max": 1.5, "gain": 0.17, "fill": 0.125, "glow": 0.62 },
+        "outdoors": { "base": 0.07, "dist": 6.5, "curve": 1.25, "max": 1, "gain": 0.72, "fill": 0.13, "glow": 0.5 } },
       "phone": false, "matches": 0
     },
     "coward": {
       "difficulty": "Hard", "eye": 1.47, "walk": 1.75, "run": 3.2, "bob": 1.25, "tremble": 1,
-      "torch": { "kind": "battery", "reach": 5, "angle": 19, "power": 330, "throw": 1.5, "spill": 0.13, "bounce": 0.032, "color": "#ffe6c0", "flicker": 0.55, "charge": 210, "spares": 2, "lowAt": 0.2 },
+      "torch": { "kind": "battery", "reach": 5, "angle": 19, "power": 330, "throw": 1.5, "spill": 0.09, "bounce": 0.011, "color": "#ffe6c0", "flicker": 0.55, "charge": 210, "spares": 2, "lowAt": 0.2,
+        "indoors": { "base": 0.05, "dist": 4.6, "curve": 1.35, "max": 1, "gain": 0.17, "fill": 0.125, "glow": 0.62 },
+        "outdoors": { "base": 0.07, "dist": 6.5, "curve": 1.25, "max": 1, "gain": 0.72, "fill": 0.13, "glow": 0.5 } },
       "phone": false, "matches": 12,
       "match": { "burn": 14, "reach": 3.6, "power": 3.2, "windOutPerSecond": 0.22, "draughtOutPerSecond": 0.012, "runOutPerSecond": 0.35 }
     }
