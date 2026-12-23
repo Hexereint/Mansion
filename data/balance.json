@@ -149,7 +149,8 @@
     "ambient": [0.0062, 0.0069, 0.0080],
     "ambientDark": [0.017, 0.02, 0.025],
     "bounce": 3.2,
-    "hand": 0.1,
+    "hand": 1.9,
+    "handLantern": 330,
     "outdoorFill": 0.0016,
     "air": 0.00006
   },

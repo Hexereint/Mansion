@@ -3,11 +3,15 @@ import * as THREE from 'three';
 import { G, LIGHT, LAMPS, PROBES, NP, idx, HELD, DOORWAY } from './light.js';
 import { LAYERS } from './textures.js';
 import { fbm } from '../core/util.js';
+import { shade, HOLD } from './hold.js';
 const VERT = `
 in vec4 tint; out vec3 vP,vN,vQ,vM; out vec2 vUv; out vec4 vC; flat out float vS;
+#ifdef HAND
+in vec4 aSelf,aLan; out vec4 vBent; out float vLan;
+#endif
 void main(){ vec4 w=modelMatrix*vec4(position,1.); vP=w.xyz; vQ=position; vM=normal.xyz; vN=mat3(modelMatrix)*normal.xyz; vUv=uv; vC=tint; vS=floor(aSp*127.+127.5); gl_Position=projectionMatrix*viewMatrix*w;
 #ifdef HAND
- gl_Position.z=gl_Position.z*.08-gl_Position.w*.92;
+ gl_Position.z=gl_Position.z*.08-gl_Position.w*.92; vBent=vec4(mat3(modelMatrix)*aSelf.xyz,aSelf.w); vLan=aLan.x;
 #endif
 }`.replace('in vec4 tint;', 'in vec4 tint; in float aSp;');
 const FRAG = `
@@ -19,6 +23,11 @@ uniform sampler2D tA,tB,tAO,tDetail; uniform samplerCube tEnv; uniform vec2 uSiz
 #define NOGLASS
 #endif
 ${LIGHT}${LAMPS}${PROBES}
+#ifdef HAND
+// what the held things hide from one another: which way each point is open, and how far
+in vec4 vBent; in float vLan; uniform vec3 uLanP,uLanC;
+float seen(vec3 L){ float c=sqrt(max(0.,1.-vBent.w)); return smoothstep(c-.35,c+.25,dot(normalize(vBent.xyz+1e-4),L)); }
+#endif
 float ggx(float nh,float a){ float a2=a*a,d=nh*nh*(a2-1.)+1.; return a2/(PI_*d*d); }
 float vis(float nv,float nl,float a){ float a2=a*a; return .5/max(nl*sqrt(nv*nv*(1.-a2)+a2)+nv*sqrt(nl*nl*(1.-a2)+a2),1e-4); }
 vec2 envb(float r,float nv){ vec4 c0=vec4(-1.,-.0275,-.572,.022),c1=vec4(1.,.0425,1.04,-.04),q=r*c0+c1; float a=min(q.x*q.x,exp2(-9.28*nv))*q.x+q.y; return vec2(-1.04,1.04)*a+q.zw; }
@@ -82,18 +91,28 @@ void main(){
   if(uDbg>1.5){ oC=vec4(tex,1.); return; }
   float nv=max(dot(N,V),1e-3); vec3 dif=tex*(1.-metal),F0=mix(vec3(uF0),tex,metal); float a=max(rough*rough,.0025); vec3 c=vec3(0.);
   float ao=1.;
-#ifndef HAND
+#ifdef HAND
+  ao=clamp(vBent.w*1.08,0.,1.);
+#else
   if(uAOn>.5) ao=texture(tAO,gl_FragCoord.xy/uRes).r;
 #endif
   vec3 L; vec3 E=torchAt(vP,L); float nl=dot(N,L);
 #ifdef HAND
-  E=vec3(0.);
+  #ifdef FREE
+  if(uMode!=1.) E=vec3(0.); else E*=seen(L)/(1.+E.r/7.); // the other hand, in the lantern's light
+  #else
+  E=vec3(0.); { vec3 T_=uLanP-vP; T_=normalize(T_); float f=vLan*vLan*clamp((dot(N,T_)+.35)/(max(dot(Ng,T_),0.)+.35),0.,1.6); vec3 e=uLanC*f; e/=1.+max(e.r,max(e.g,e.b))/34.; vec3 H=normalize(T_+V); c+=e*(dif/PI_+min(ggx(max(dot(N,H),0.),max(a,.30))*vis(nv,max(dot(N,T_),.05),max(a,.30)),1.2)*F0); }
+  #endif
 #endif
   if(nl>0.&&E.r>1e-5){ float g=dot(Ng,L); if(g>0.){ vec3 s=torchShadow(vP,Ng,g,gl_FragCoord.xy)*smoothstep(0.,.06,g); vec3 H=normalize(L+V); float vh=max(dot(V,H),0.); vec3 F=F0+(1.-F0)*pow(1.-vh,5.); c+=E*nl*s*mix(1.,ao,.35)*(dif/PI_+min(ggx(max(dot(N,H),0.),a)*vis(nv,nl,a),60.)*F); } }
-  if(uDC.r+uDC.b>1e-4){ L=uDD; nl=dot(N,L); float g=dot(Ng,L); if(nl>0.&&g>0.){ float s=dirShadow(vP,Ng,gl_FragCoord.xy,sp<.5?1.:0.)*smoothstep(0.,.06,g); if(s>0.){ if(sp<.5) s*=uDOut; vec3 H=normalize(L+V); vec3 F=F0+(1.-F0)*pow(1.-max(dot(V,H),0.),5.); c+=uDC*nl*s*(dif/PI_+min(ggx(max(dot(N,H),0.),a)*vis(nv,nl,a),20.)*F); } } }
+  if(uDC.r+uDC.b>1e-4){ L=uDD; nl=dot(N,L); float g=dot(Ng,L); if(nl>0.&&g>0.){ float s=dirShadow(vP,Ng,gl_FragCoord.xy,sp<.5?1.:0.)*smoothstep(0.,.06,g);
+#ifdef HAND
+  s*=seen(L);
+#endif
+  if(s>0.){ if(sp<.5) s*=uDOut; vec3 H=normalize(L+V); vec3 F=F0+(1.-F0)*pow(1.-max(dot(V,H),0.),5.); c+=uDC*nl*s*(dif/PI_+min(ggx(max(dot(N,H),0.),a)*vis(nv,nl,a),20.)*F); } } }
   for(int i=0;i<NPL;i++){ E=lampAt(i,vP,sp,L); if(E.r+E.b<=1e-5) continue;
 #ifdef HAND
-  E=min(E*.12,vec3(1.1,.62,.28));
+  E*=seen(L)/(1.+max(E.r,max(E.g,E.b))/9.);
 #endif
   nl=dot(N,L); if(nl>0.){ vec3 H=normalize(L+V); c+=E*nl*ao*(dif/PI_+min(ggx(max(dot(N,H),0.),a)*vis(nv,nl,a),20.)*F0); } }
   float aoc=ao*ao; vec3 irr,rf; vec3 R=reflect(-V,N); vec2 eb=envb(rough,nv); float gk=uGiK;
@@ -101,9 +120,12 @@ void main(){
     float r=dot(uFP.xyz-vP,uFP.xyz-vP)/(uFP.w*uFP.w); vec3 fl=uFC*(.62+.38*dot(N,uFP.xyz-vP)/(length(uFP.xyz-vP)+.6))/(1.+r*r+r)/PI_; irr=mix(uHemG,uHemS,N.y*.5+.5)/PI_+fl; rf=mix(uHemG,uHemS,smoothstep(-.3,.6,R.y))/PI_+fl; gk=1.;
   } else { Room q=room(vP+Ng*.22,sp); irr=probe(q,N)+uAmb; rf=probe(q,normalize(mix(R,N,rough*rough)))+uAmb; vec3 ev=textureLod(tEnv,R,rough*6.).rgb/uEnvAvg; rf*=mix(vec3(dot(ev,vec3(.333))),vec3(1.),smoothstep(.45,.9,rough)); }
   vec3 gi=dif*irr*mix(vec3(aoc),vec3(1.),dif*.35*aoc)+rf*(F0*eb.x+eb.y)*clamp(pow(nv+ao,a)-1.+ao,0.,1.);
+#ifdef HAND
+  gk*=mix(.30,.62,smoothstep(.0,.9,vBent.w)); // near the eye the room's light has the body in its way
+#endif
   c+=gi*gk;
 #ifdef HAND
-  { float k=clamp(dot(normalize(mat3(viewMatrix)*N),normalize(vec3(-.45,.72,.52)))*.62+.38,0.,1.),r=pow(1.-nv,3.); c+=dif*uHandC*uHandK*(k*k+r*.3); }
+  { vec3 l=normalize(uFP.xyz-vP); c+=dif*uHandC*uHandK*clamp((dot(N,l)+.55)/1.55,0.,1.)*mix(seen(l),1.,.25)*ao; } // the pool of light ahead, shining back
 #endif
 #ifdef EMIT
   c=uHandC*uEm;
@@ -158,17 +180,17 @@ export const depthM = new THREE.ShaderMaterial({ side: THREE.DoubleSide, vertexS
 // Takes a finished batch of modelling and hands back a group: one mesh per material, plus one bare mesh for shadows and depth.
 // o.lit: material for layers that have no realistic version. o.held: seen in the hand. o.door: belongs to the two rooms either side.
 export function split(b, o = {}) {
-  const n = b.nv, P = new Float32Array(b.p), T = b.t, X = b.x, C = b.c, U_ = b.u, I = b.i, uv = new Float32Array(n * 2), nr = new Int8Array(n * 4), tn = new Uint8Array(n * 4), sp = new Int8Array(n).fill((o.door ? DOORWAY : o.held ? HELD : idx(b.space)) - 127); const grp = new THREE.Group(); grp.matrixAutoUpdate = o.dynamic ?? false;
+  const n = b.nv, P = new Float32Array(b.p), T = b.t, X = b.x, C = b.c, U_ = b.u, I = b.i, uv = new Float32Array(n * 2), nr = new Int8Array(n * 4), tn = new Uint8Array(n * 4), sf = o.held ? shade(b, o.lamp) : null, sp = new Int8Array(n).fill((o.door ? DOORWAY : o.held ? HELD : idx(b.space)) - 127); const grp = new THREE.Group(); grp.matrixAutoUpdate = o.dynamic ?? false;
   const force = o.force, names = []; const nameOf = l => names[l] ??= force || LAYERS[l].name;
   for (let i = 0; i < n; i++) {
     const l = T[i * 4], nm = nameOf(l), d = DEF[nm], img = d?.tex?.[0] === '!' || d?.M.includes('WHOLE'), s = img ? 1 : LAYERS[l].tile, h = d?.still ? 0 : (X[i] * .6180339) % 1; let u = U_[i * 2] * s, v = U_[i * 2 + 1] * s; if (nm === 'label') u = (Math.min(1, Math.max(0, u)) * .99 + .005 + Math.floor(h * 3.999)) / 4; if (img && nm !== 'label') v = 1 - v; uv[i * 2] = u; uv[i * 2 + 1] = v;
     for (let e = 0; e < 3; e++) { nr[i * 4 + e] = b.n[i * 3 + e] * 127; tn[i * 4 + e] = Math.min(255, Math.sqrt(C[i * 3 + e]) * 255); } tn[i * 4 + 3] = h * 255;
   }
   const bins = new Map(), tile = o.tile || 0, dep = [], old = new Map(); for (let i = 0; i < I.length; i += 3) { const a = I[i], l = T[a * 4], em = T[a * 4 + 3], nm = nameOf(l); if (!DEF[nm]) { let q = old.get(0); if (!q) old.set(0, q = []); q.push(a, I[i + 1], I[i + 2]); continue; } const k = nm + (em >= .2 ? '|' + em : '|') + (tile ? '|' + Math.floor((P[a * 3] + 40) / tile) + '|' + Math.floor((P[a * 3 + 2] + 40) / tile) : ''); let q = bins.get(k); if (!q) bins.set(k, q = { nm, em: em >= .2 ? em : 0, i: [], t: tile ? k.split('|').slice(2).join() : '' }); q.i.push(a, I[i + 1], I[i + 2]); }
-  const A = { position: new THREE.BufferAttribute(P, 3), normal: new THREE.BufferAttribute(nr, 4, true), uv: new THREE.BufferAttribute(uv, 2), tint: new THREE.BufferAttribute(tn, 4, true), aSp: new THREE.BufferAttribute(sp, 1, true) };
+  const A = { position: new THREE.BufferAttribute(P, 3), normal: new THREE.BufferAttribute(nr, 4, true), uv: new THREE.BufferAttribute(uv, 2), tint: new THREE.BufferAttribute(tn, 4, true), aSp: new THREE.BufferAttribute(sp, 1, true), ...(sf && { aSelf: new THREE.BufferAttribute(sf.self, 4, true), aLan: new THREE.BufferAttribute(sf.lan, 4, true) }) };
   const geo = (ix, at) => { const g = new THREE.BufferGeometry(); for (const k of at) g.setAttribute(k, A[k]); g.setIndex(n > 65535 ? new THREE.BufferAttribute(new Uint32Array(ix), 1) : new THREE.BufferAttribute(new Uint16Array(ix), 1)); let x0 = 1e9, y0 = 1e9, z0 = 1e9, x1 = -1e9, y1 = -1e9, z1 = -1e9; for (let i = 0; i < ix.length; i++) { const j = ix[i] * 3, x = P[j], y = P[j + 1], z = P[j + 2]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; if (z < z0) z0 = z; if (z > z1) z1 = z; } g.boundingBox = new THREE.Box3(new THREE.Vector3(x0, y0, z0), new THREE.Vector3(x1, y1, z1)); g.boundingSphere = g.boundingBox.getBoundingSphere(new THREE.Sphere()); return g; };
   const add = (g, m) => { const e = new THREE.Mesh(g, m); e.matrixAutoUpdate = false; if (o.held) e.frustumCulled = false; grp.add(e); return e; }; const D_ = new Map();
-  for (const q of bins.values()) { const m = add(geo(q.i, ['position', 'normal', 'uv', 'tint', 'aSp']), SURF.mat(q.nm, o.held ? { HAND: 1, ...o.def } : o.def || {}, o.em ?? q.em, o.dbl || o.held || q.nm === 'glass' && !o.thin)); m.layers.set(0); if (q.nm === 'glass') { m.renderOrder = 2; if (!o.held) m.layers.enable(2); } else if (!o.held && !TINY.has(q.nm)) { let d = D_.get(q.t); if (!d) D_.set(q.t, d = []); for (let i = 0; i < q.i.length; i++) d.push(q.i[i]); } }
+  for (const q of bins.values()) { const m = add(geo(q.i, ['position', 'normal', 'uv', 'tint', 'aSp', ...(sf ? ['aSelf', 'aLan'] : [])]), SURF.mat(q.nm, o.held ? { HAND: 1, ...o.def } : o.def || {}, o.em ?? q.em, o.dbl || o.held || q.nm === 'glass' && !o.thin)); m.layers.set(0); if (q.nm === 'glass') { m.renderOrder = 2; if (!o.held) m.layers.enable(2); } else if (!o.held && !TINY.has(q.nm)) { let d = D_.get(q.t); if (!d) D_.set(q.t, d = []); for (let i = 0; i < q.i.length; i++) d.push(q.i[i]); } }
   if (o.cast !== false) for (const d of D_.values()) { const m = add(geo(d, ['position']), depthM); m.layers.set(1); m.layers.enable(o.far ? 4 : 3); m.userData.bare = 1; }
   for (const ix of old.values()) { const g = geo(ix, ['position']); g.setAttribute('normal', new THREE.Float32BufferAttribute(b.n, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U_, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setAttribute('aTex', new THREE.Float32BufferAttribute(T, 4)); const m = add(g, o.lit); m.castShadow = o.cast ?? true; }
   return grp;
@@ -177,7 +199,7 @@ export function split(b, o = {}) {
 // a part that can light up: hands back something with an emissiveIntensity that every piece of it shares
 export const glowing = () => { const v = { value: 0 }; return { glow: v, userData: {}, get emissiveIntensity() { return v.value; }, set emissiveIntensity(k) { v.value = k; } }; };
 export async function initSurfaces(r, { samples = [16, 40], half = false } = {}) {
-  SURF.q = samples; SURF.half = half; SURF.an = Math.min(8, r.capabilities.getMaxAnisotropy()); SURF.info = await (await fetch(SURF.base + 'mats.json')).json();
+  SURF.q = samples; SURF.half = half; SURF.an = Math.min(8, r.capabilities.getMaxAnisotropy()); SURF.info = await (await fetch(SURF.base + 'mats.json')).json(); try { HOLD.read(await (await fetch(SURF.base + 'hold.json')).json()); } catch { /* worked out on the spot instead */ }
   const S = 256, d = new Uint8Array(S * S * 4), c = v => Math.max(0, Math.min(1, (v - .5) * 1.7 + .5)) * 255; for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const u = x / S, v = y / S, i = (y * S + x) * 4; d[i] = c(fbm(u * 4, v * 4, 6, 4)); d[i + 1] = c(fbm(u * 8 + 8, v * 8, 5, 8)); d[i + 2] = c(fbm(u * 16, v * 16 + 16, 4, 16)); d[i + 3] = 255; }
   const t = new THREE.DataTexture(d, S, S); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = SURF.an; t.needsUpdate = true; SURF.detail.value = t; const b = SURF.env.value = new THREE.WebGLCubeRenderTarget(1).texture; void b; SURF.ready = true;
 }

@@ -28,4 +28,7 @@ const words = JSON.parse(fs.readFileSync('data/dialogue.json')); check('the Stra
 // weather and lights
 await start('stranger'); r = await J(() => { const g = __game; g.S.flags.storm = 1; T.stand(0, 15); let n = 0, was = 0, top = 0; for (let i = 0; i < 1800; i++) { T.wait(1 / 30); if (g.bolt && g.bolt !== was) n++; was = g.bolt; top = Math.max(top, g.flash); } return [n, top]; }); check('lightning strikes often', r[0] >= 6 && r[0] <= 20 && r[1] > .5, r);
 r = await J(() => [...__game.lamps.sources].filter(s => s.on && !(s.space ?? 0) && s.power > 0 && s !== __game.hazard && s !== __game.dashL && s !== __game.titleL && s !== __game.titleR).map(s => [s.x, s.y, s.z, s.power].map(v => Math.round(v)))); check('one lit window outside, nothing else', r.length === 1, r);
+// the lo-fi switch: off to begin with, works at once, remembered
+await J(() => { __game.title(); __game.settings(() => __game.title()); }); r = await J(() => { const g = __game, u = g.pipe.u.uTape, q = g.post.render; g.post.render = () => { }; const a = [document.querySelector('#vhs').checked, u.value < .01]; g.paused = true; document.querySelector('#vhs').click(); for (let i = 0; i < 15; i++) g.frame(1 / 30); a.push(u.value > .95); g.post.render = q; return a; }); check('lo-fi filter starts off and switches on at once, even paused', !r[0] && r[1] && r[2], r);
+await t.reload(); r = await J(() => __game.set.vhs); check('lo-fi filter is remembered', r === true, r);
 check('no page errors', !t.errors.length, t.errors.slice(0, 2)); await t.close(); process.exit(bad ? 1 : 0);

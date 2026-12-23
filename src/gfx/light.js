@@ -7,7 +7,7 @@ export const G = {}; for (const [k, v] of Object.entries({
   uDD: new THREE.Vector3(0, 1, 0), uDC: new THREE.Color(0, 0, 0), uDM: new THREE.Matrix4(), uDTexel: 1 / 2048, uDSoft: 1, uDOut: 1, tDir: null,
   uLQ: v4(NP), uLC: v4(NP), uQA: v4(NP * 2), uQB: v4(NP * 2), uBN: new THREE.Vector4(0, 1, 0, -1),
   tProbe: null, tRoom: null, uAmb: new THREE.Color(0, 0, 0), uHemS: new THREE.Color(0, 0, 0), uHemG: new THREE.Color(0, 0, 0), uFC: new THREE.Color(0, 0, 0), uFP: new THREE.Vector4(0, 0, 0, 5), uFogC: new THREE.Color(0, 0, 0), uFogD: 0,
-  uHeld: 0, uDoor: new THREE.Vector4(0, 0, 0, 0), tAO: null, uRes: new THREE.Vector2(1, 1), uAOn: 1, uHandK: 0, uHandC: new THREE.Color(1, 1, 1), uGiK: 1,
+  uHeld: 0, uDoor: new THREE.Vector4(0, 0, 0, 0), tAO: null, uRes: new THREE.Vector2(1, 1), uAOn: 1, uHandK: 0, uHandC: new THREE.Color(1, 1, 1), uLanP: new THREE.Vector3(), uLanC: new THREE.Color(0, 0, 0), uGiK: 1,
 })) G[k] = { value: v };
 export const LIGHT = `
 #define PI_ 3.14159265
