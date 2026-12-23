@@ -1,0 +1,47 @@
+// Drawers that open and close, and the small things worth taking that lie in some of them.
+// The furniture is one still model; a drawer that has been pulled is a copy of its front with a box behind it, sliding out of the
+// piece. Its back board hides the still front it came from.
+import * as THREE from 'three';
+import { Geo } from '../gfx/geo.js';
+import { MAT } from '../gfx/material.js';
+import { rng, damp, smooth } from '../core/util.js';
+import { ITEM } from './props.js';
+// what can be picked up: who can use it, what it adds
+export const LOOT = {
+  battery: { label: 'Take the batteries', use: g => g.C.torch.kind === 'battery', take: g => { g.S.spares++; g.ui.help('Spare batteries: ' + g.S.spares, 3); } },
+  matches: { label: 'Take the matches', use: () => true, take: g => { g.S.matches += g.bal.pickups.matchesPerBox; g.ui.help(`Matches: ${g.S.matches}` + (g.C.matches || g.S.candles ? '' : ' · for lighting a candle'), 3); } },
+  candle: { label: 'Take the candle', use: () => true, take: g => { g.S.candles = (g.S.candles || 0) + 1; g.ui.help(`Candles: ${g.S.candles} · V: light one` + (g.S.matches ? '' : ', with a match'), 4); } },
+};
+// the thing itself, lying or standing with the middle of its base at the origin
+export function lootGeo(q, k) {
+  if (k === 'battery') for (const z of [-.03, .03]) { q.push(-.05, .024, z, 0, 0, -Math.PI / 2); q.mat('plain', 0xa83022); q.cyl(0, 0, 0, .024, .024, .1, 14); q.mat('plain', 0x17181a); q.cyl(0, .004, 0, .0245, .0245, .030, 14, { caps: false }); q.mat('metal', 0xc8c4b8); q.cyl(0, .1, 0, .009, .009, .007, 9); q.cyl(0, -.001, 0, .0215, .0215, .002, 12); q.pop(); }
+  else if (k === 'matches') { q.push(0, 0, 0, .3); q.mat('labels'); q.box(0, 0, 0, .11, .035, .07, { b: .001 }); q.mat('plain', 0x4a2a20); for (const z of [-.0353, .0353]) q.box(0, .006, z, .104, .023, .0006, { b: 0 }); q.pop(); q.mat('wood_light', 0xe0c090); q.tube([.075, .003, .02], [.118, .003, .035], .0015, .0015, 4); q.mat('plain', 0x6a1c14); q.ball(.118, .003, .035, .0025, 5); }
+  else if (k === 'candle') { q.push(-.09, .013, 0, .15, 0, -Math.PI / 2); q.mat('plain', 0xe2d8ba); q.cyl(0, 0, 0, .0125, .0120, .17, 12); q.cyl(0, .17, 0, .0120, .006, .006, 12); q.mat('plain', 0x1a1612); q.tube([0, .175, 0], [.002, .19, 0], .0013, .001, 4); q.pop(); }
+}
+export class Drawers {
+  constructor(H) { this.H = H; this.g = H.g; this.moving = new Set(); this.open = new Set(); this.n = 0; }
+  // called while a piece of furniture is built: b stands where its front is modelled, x,y,z the middle of the front's lower edge
+  add(b, s, x, y, z, w, h) {
+    const m = b.m.slice(), H = this.H, n = s.drawers = (s.drawers || 0) + 1, id = `d${s.id}.${n}`, R = rng(id), P = this.g.bal.pickups.drawers; let k = null, r = R(); for (const q of Object.keys(P)) { if (r < P[q]) { k = q; break; } r -= P[q]; } this.n++;
+    const at = (a, c, e) => new THREE.Vector3(m[0] * a + m[3] * c + m[6] * e + m[9], m[1] * a + m[4] * c + m[7] * e + m[10], m[2] * a + m[5] * c + m[8] * e + m[11]);
+    const d = { id, s, m, x, y, z, w, h, k: 0, t: 0, loot: k, R, mat: [b.layer, b.rgb, b.tile, b.grain], pull: Math.min(.30, z * .72), out: new THREE.Vector3(m[6], m[7], m[8]).normalize(), mesh: null, front: at(x, y + h / 2, z), p: at(x, y + h / 2, z) }; d.o = at(x, y, z);
+    H.T.push({ sp: [s.id], p: d.p, r: 1.55, a: .93, drawer: d, label: () => d.t ? this.has(d) && d.k > .6 ? LOOT[k].label : 'Close drawer' : 'Open drawer', act: () => this.use(d) }); (this.all ??= []).push(d);
+  }
+  has(d) { return d.loot && !this.g.S.taken[d.id] && LOOT[d.loot].use(this.g); }
+  use(d) {
+    const g = this.g; if (d.t && d.k > .6 && this.has(d)) { g.S.taken[d.id] = 1; g.audio.play('pick', null, .8); LOOT[d.loot].take(g); if (d.lootM) d.lootM.visible = false; return; }
+    d.t = d.t ? 0 : 1; if (!d.mesh) this.build(d); d.mesh.visible = true; if (d.lootM) d.lootM.visible = !!this.has(d); this.moving.add(d); g.audio.play(d.t ? 'drawerOpen' : 'drawerShut', d.front, .7);
+  }
+  build(d) {
+    const { w, h, R } = d, q = new Geo(d.s.id), W = w - .012, Hh = h - .012, D = d.pull - .03, t = .011, side = Hh * .78; [q.layer, q.rgb, q.tile, q.grain] = d.mat;
+    q.box(0, 0, .0005, W, Hh, .016, { b: .004 }); q.mat('brass', 0xffffff); for (const s of w > .5 ? [-.28, .28] : [0]) { q.push(s * w, h / 2 - .006, .018 - .010, 0, Math.PI / 2); q.lathe(0, 0, 0, [[.006, 0], [.005, .012], [.014, .018], [.016, .026], [.010, .033], [0, .034]], 10); q.pop(); }
+    q.mat('wood_light', 0xb89c74); const z0 = -.008 - D; for (const s of [-1, 1]) q.box(s * (W / 2 - .012), .006, -.008 - D / 2, t, side, D, { b: .001 }); q.box(0, .006, z0 + t / 2, W - .03, Hh - .008, t, { b: .001 }); q.box(0, .008, -.008 - D / 2, W - .03, .006, D, { b: 0 }); q.mat('wood_light', 0xa08864); q.box(0, .016, -.012, W - .035, side - .012, .006, { b: 0 });
+    // what was left in it
+    const y = .0145, mid = -.008 - D / 2, room = this.has(d) ? .5 : 1; if (R.chance(.62)) { const a = Math.min(1, (W - .06) / .32, (D - .03) / .32); q.push((room < 1 ? -.24 : 0) * (W - .06), y, mid, R.range(-.3, .3), 0, 0, a * (room < 1 ? .7 : 1)); const c = R.int(0, 6); if (c < 3) ITEM.paper(q, R); else if (c === 3) ITEM.gloves(q, R); else if (c === 4) ITEM.coins(q, R); else if (c === 5 && Hh > .13) ITEM.thread(q, R); else { q.mat('linen', R.pick([0xffffff, 0xe6dcc8, 0xc8d0cc])); q.box(0, 0, 0, .24, .028, .2, { b: .01 }); q.box(.01, .028, .005, .22, .022, .19, { b: .01 }); } q.pop(); }
+    const g = d.mesh = new THREE.Group(), e = q.mesh(MAT.std, { dynamic: true }); g.add(e); if (d.loot) { const l = new Geo(d.s.id); l.push(W > .3 ? W * .16 : 0, y + (W > .3 ? 0 : .002), mid + .01, R.range(-.5, .5)); lootGeo(l, d.loot); l.pop(); g.add(d.lootM = l.mesh(MAT.std, { dynamic: true })); }
+    const m = d.m; g.matrixAutoUpdate = true; g.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(m[0], m[1], m[2]).normalize(), new THREE.Vector3(m[3], m[4], m[5]).normalize(), d.out)); this.place(d); d.s.g.add(g);
+  }
+  place(d) { const q = d.pull * smooth(0, 1, d.k); d.mesh.position.copy(d.o).addScaledVector(d.out, q + .0006); d.p.copy(d.front).addScaledVector(d.out, q * .55); }
+  update(dt) { for (const d of this.moving) { d.k = d.t > d.k ? Math.min(1, d.k + dt * 2.6) : Math.max(0, d.k - dt * 3.2); this.place(d); this.H.g.lamps.dirty(); if (d.k === d.t) { this.moving.delete(d); if (!d.k) d.mesh.visible = false; } } }
+  reset() { this.moving.clear(); for (const d of this.all || []) if (d.mesh) { d.k = d.t = 0; this.place(d); d.mesh.visible = false; } }
+}

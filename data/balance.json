@@ -96,8 +96,11 @@
     }
   },
   "pickups": {
-    "batteryRooms": ["Attendant", "Tool store", "Staff bedroom", "Trunk store", "Lamp room", "Workshop", "Maid's room", "Laundry"],
-    "matchRooms": ["Match store", "Main lounge", "Candle store", "Kitchen", "Candle closet", "Cigar store"],
+    "_about": "Rooms with something on a stool, and the chance that a drawer holds one. Batteries are meant to be rare.",
+    "batteryRooms": ["Attendant", "Lamp room", "Workshop"],
+    "matchRooms": ["Match store", "Main lounge", "Scullery", "Cigar store", "Kettle room"],
+    "candleRooms": ["Candle store", "Candle closet", "Wax room", "Prayer nook", "Pantry", "Linen room"],
+    "drawers": { "battery": 0.008, "matches": 0.035, "candle": 0.04 },
     "matchesPerBox": 6
   },
   "drive": {
@@ -110,6 +113,15 @@
   },
   "car": { "coolSeconds": 40, "triesToStart": 3 },
   "meadow": { "safeDistance": 15, "silenceLead": 2.6, "fallGravity": 9.8, "blackout": 1.7 },
+  "candle": {
+    "_about": "Anybody can carry candles. Lighting one takes a match, or the match already burning. V puts it out again and keeps what is left of it.",
+    "burn": 150,
+    "reach": 5.5,
+    "power": 13,
+    "windOutPerSecond": 0.1,
+    "draughtOutPerSecond": 0,
+    "runOutPerSecond": 0.1
+  },
   "fear": {
     "darkSeconds": 14,
     "whisperEvery": [22, 46],
