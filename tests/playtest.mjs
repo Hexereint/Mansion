@@ -8,11 +8,11 @@ const check = (n, ok, info = '') => { if (!ok) bad++; log.push(`${ok ? 'ok  ' : 
 const leg = async (n, f, a) => { try { check(n, true, JSON.stringify(await J(f, a))); } catch (e) { check(n, false, e.message.split('\n')[0]); throw e; } };
 try {
   await t.page.addScriptTag({ content: fs.readFileSync('tests/walker.js', 'utf8') });
-  await J(id => { __game.begin(id); T.furnish(); T.wait(2); }, id); check('drive begins', await J(() => __game.mode === 'drive' && !__game.drive.stopped && __game.drive.x > 1000));
-  await leg('drives the mountain road until the car dies', () => { let s = 0; while (!__game.drive.stopped && s < 200) { T.hold('KeyW', 1); s++; } if (!__game.drive.stopped) throw Error('never stopped'); return s; });
-  await J(() => { T.wait(1.5); T.hold('KeyE', .1); T.wait(2.5); }); check('gets out', await J(() => __game.mode) === 'foot'); if (process.env.SHOTS) await t.shot(`play-${id}-car`);
+  await J(id => { __game.begin(id); T.furnish(); T.wait(2); }, id); check('drive begins', await J(() => __game.mode === 'drive' && !__game.drive.stopped && __game.drive.shot === 0));
+  await leg('the drive plays by itself and gets them out', () => { let s = 0; while (__game.mode !== 'foot' && s < 90) { T.wait(1); s++; } if (__game.mode !== 'foot') throw Error('still ' + __game.mode); return s; });
+  await J(() => T.wait(2)); check('drizzle, no storm yet', await J(() => __game.wet > .2 && __game.wet < .6 && !__game.S.flags.storm)); if (process.env.SHOTS) await t.shot(`play-${id}-car`);
   await leg('walks the path to the house', () => T.walk(__game.trail.concat([[-3.6, 32], [-2, 25]])));
-  await leg('front door to foyer', () => T.go(0, 15, 0)); await J(() => T.wait(3)); check('door blows shut', await J(() => { const d = __game.house.doors.find(d => d.double && d.outside); return !d.t && d.k === 0; }));
+  await leg('front door to foyer', () => T.go(0, 15, 0)); await J(() => T.wait(6)); check('the storm has started', await J(() => __game.S.flags.storm === 1 && __game.wet > .8)); check('door blows shut', await J(() => { const d = __game.house.doors.find(d => d.double && d.outside); return !d.t && d.k === 0; }));
   await leg('tries the telephone', () => { T.use('Telephone'); T.wait(2); return __game.S.obj; });
   await leg('grand stairs', () => T.go(0, 3, 3.4)); await leg('stair C to floor 2', () => T.go(15.7, 15.4, 6.5));
   await leg('gate is locked', () => { T.use('Gate'); return __game.S.obj; });

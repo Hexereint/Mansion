@@ -2,17 +2,18 @@
   "_about": "Subtitles by character and event. src 'spec' = lines given in the brief (from Haunted_Mansion.md). src 'draft' = placeholder written for this build; replace freely. Several lines in one event are used in order, then the last repeats unless 'once' is true.",
   "characters": {
     "rationalist": {
-      "name": "The Rationalist", "blurb": "Methodical. Well equipped. Has an explanation for everything.",
-      "kit": "Strong torch with a lantern mode, long battery, phone with camera and offline music.",
+      "name": "The Rationalist",
+      "blurb": "Methodical. Well equipped. Has an explanation for everything.",
+      "kit": "Strong lantern torch, long battery, phone with camera and offline music.",
       "lines": {
         "drive_start": [{ "t": "No signal since the reservoir. The map says this road comes out by the motorway.", "src": "draft" }],
         "drive_mid": [{ "t": "Forty minutes without another car. Statistically unusual, but it is a Tuesday.", "src": "draft" }],
         "drive_straight": [{ "t": "Finally. A straight.", "src": "draft" }],
         "breakdown": [{ "t": "Losing power. Fuel is fine, temperature is not. Coolant, most likely.", "src": "draft" }],
-        "leave_car": [{ "t": "It needs to cool before I try it again. There may be a house nearby with a telephone.", "src": "draft" }],
+        "leave_car": [{ "t": "A light, over the trees. Someone is awake. They will have a telephone.", "src": "draft" }],
         "barrier": [{ "t": "Impact damage. Old, though. Look at the rust on the bolts.", "src": "draft" }],
         "path_deep": [{ "t": "Maintained once. The gravel runs all the way under the leaves.", "src": "draft" }],
-        "house_seen": [{ "t": "Lights on the upper floors. So there is power, and there are people.", "src": "draft" }],
+        "house_seen": [{ "t": "No power down here. Then what is that light running on?", "src": "draft" }],
         "front_door": [{ "t": "Unlocked. I will knock, and then I will be reasonable about it.", "src": "draft" }],
         "enter_house": [{ "t": "Hello? My car has broken down. I only need a telephone.", "src": "draft" }],
         "door_slam": [{ "t": "Pressure differential. There must be an open window somewhere.", "src": "spec" }],
@@ -43,7 +44,7 @@
           { "t": "Carbon monoxide would explain a feeling of being watched. I should open a window.", "src": "draft" },
           { "t": "Two hundred rooms, and not one of them has a visitors' book.", "src": "draft" },
           { "t": "The smell is only wax and wet wool.", "src": "draft" },
-          { "t": "Lit windows outside, dead bulbs inside. Reflections of the moon, then. Obviously.", "src": "draft" }
+          { "t": "Every window dark but one. Somebody is economising.", "src": "draft" }
         ],
         "room:Taxidermy": [{ "t": "Glass eyes. They catch the light, nothing more.", "src": "draft" }],
         "room:Masks room": [{ "t": "Papier-mâché. Badly stored.", "src": "draft" }],
@@ -56,24 +57,21 @@
       }
     },
     "stranger": {
-      "name": "The Stranger", "blurb": "Says little. Nobody has seen his face.",
+      "name": "The Stranger",
+      "blurb": "Says nothing. Nobody has seen his face.",
       "kit": "Medium torch, recharged by hand.",
-      "lines": {
-        "breakdown": [{ "t": "...", "src": "draft" }],
-        "enter_house": [{ "t": "Anyone?", "src": "draft" }],
-        "meadow_seen": [{ "t": "...I know this tree.", "src": "draft" }],
-        "car_start": [{ "t": "Not tonight.", "src": "draft" }]
-      }
+      "lines": {}
     },
     "coward": {
-      "name": "The Coward", "blurb": "Frail, frightened, and going in anyway.",
+      "name": "The Coward",
+      "blurb": "Frail, frightened, and going in anyway.",
       "kit": "Weak flickering torch, spare batteries, a box of matches.",
       "lines": {
         "drive_start": [{ "t": "It's fine. It's just a road. Roads are fine.", "src": "draft" }],
         "drive_mid": [{ "t": "Don't look at the trees. Just don't look at them.", "src": "draft" }],
         "drive_straight": [{ "t": "Okay. Straight bit. Okay.", "src": "draft" }],
         "breakdown": [{ "t": "No. No no no. Not here, please not here.", "src": "draft", "v": "gasp" }],
-        "leave_car": [{ "t": "It'll start again if I leave it a minute. It has to.", "src": "draft" }],
+        "leave_car": [{ "t": "There's a light. Up there, over the trees. Somebody's home. Please let somebody be home.", "src": "draft" }],
         "barrier": [{ "t": "Something went through this. Something big.", "src": "draft", "v": "gasp" }],
         "path_deep": [{ "t": "(whispering) Someone will be home. Someone will be home.", "src": "draft", "v": "whisper" }],
         "house_seen": [{ "t": "Oh, that's... that's so much worse than I wanted.", "src": "draft" }],
@@ -107,20 +105,25 @@
           { "t": "(whispering) One, two, three, four. One, two, three, four.", "src": "draft", "v": "whisper" },
           { "t": "(whispering) If I can't see it, it can't see me.", "src": "draft", "v": "whisper" }
         ],
-        "peaceful": [{ "t": "(sighs with relief)", "src": "draft", "v": "sigh" }, { "t": "Okay. This one's okay.", "src": "draft", "v": "sigh" }, { "t": "(sighs)", "src": "draft", "v": "sigh" }],
+        "peaceful": [
+          { "t": "(sighs with relief)", "src": "draft", "v": "sigh" },
+          { "t": "Okay. This one's okay.", "src": "draft", "v": "sigh" },
+          { "t": "(sighs)", "src": "draft", "v": "sigh" }
+        ],
         "gasp": [{ "t": "(gasps)", "src": "draft", "v": "gasp" }],
         "room:Taxidermy": [{ "t": "They're not looking at me. They're not looking at me.", "src": "draft", "v": "gasp" }],
         "room:Masks room": [{ "t": "Nope. Nope nope nope.", "src": "draft", "v": "gasp" }],
         "room:Puppet room": [{ "t": "Who would keep this many?", "src": "draft", "v": "gasp" }],
         "room:Mirror store": [{ "t": "(gasps) Oh. It's me. It's just me.", "src": "draft", "v": "gasp" }],
-        "room:Nursery": [{ "t": "(whispering) Please be empty. Please be empty.", "src": "draft", "v": "whisper" }]
+        "room:Nursery": [{ "t": "(whispering) Please be empty. Please be empty.", "src": "draft", "v": "whisper" }],
+        "trip": [{ "t": "(gasps)", "src": "draft", "v": "gasp" }]
       }
     }
   },
   "objectives": {
-    "drive": "Drive home.",
+    "drive": "",
     "stop": "",
-    "path": "Find a house with a telephone.",
+    "path": "Find the light above the trees.",
     "house": "Ask for help inside.",
     "phone": "Find a telephone.",
     "up": "Someone left a light on upstairs.",
@@ -131,6 +134,14 @@
     "f5": "See if anyone is here.",
     "after": ""
   },
-  "endings": { "leave": ["You drive until the trees stop.", "In the mirror, the road has no turning."] },
-  "cards": { "title": "Horroric Dream Mansion", "sub": "Rain Hollow, October" }
+  "endings": {
+    "leave": [
+      "You drive until the trees stop.",
+      "In the mirror, the road has no turning."
+    ]
+  },
+  "cards": {
+    "title": "Horroric Dream Mansion",
+    "sub": "Rain Hollow, October"
+  }
 }

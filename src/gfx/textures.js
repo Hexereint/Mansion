@@ -37,10 +37,10 @@ const brick = (cols, rows, mortar, wavy = .0, perRow = 0) => px((u, v) => {
   const c = hex(cols[Math.floor(id * cols.length * .999)]); return grime([...c.map(q => q * (.72 + m * .5)), .45 + clamp(e * 2) * .3 + m * .2], u, v, .35);
 });
 // ---- canvas painters
-const cv = (f, o = {}) => (d, seed) => {
+const cv = (f, o = {}) => Object.assign((d, seed) => {
   const c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d', { willReadFrequently: true }); f(g, rng(seed + 99)); const s = g.getImageData(0, 0, S, S).data;
   for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const i = (y * S + x) * 4; const q = grime([s[i], s[i + 1], s[i + 2], 0], x / S, y / S, o.grime ?? .3, seed); d[i] = clamp(q[0], 0, 255); d[i + 1] = clamp(q[1], 0, 255); d[i + 2] = clamp(q[2], 0, 255); d[i + 3] = clamp(((s[i] + s[i + 1] + s[i + 2]) / 765) * (o.bump ?? .5) * 255 + 90, 0, 255); }
-};
+}, { f });
 const css = h => '#' + h.toString(16).padStart(6, '0');
 const fill = (g, h) => { g.fillStyle = css(h); g.fillRect(0, 0, S, S); };
 const wrap = (g, x, y, f) => { for (const dx of [-S, 0, S]) for (const dy of [-S, 0, S]) { g.save(); g.translate(x + dx, y + dy); f(); g.restore(); } };
@@ -143,6 +143,8 @@ def('p_still', 1, .8, still);
 def('stain', 1, .8, cv((g, r) => { fill(g, 0x1c2430); const C = [0x6a2018, 0x2c4a6a, 0x8a6a20, 0x2f5a3a, 0x5a3a6a]; for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) { g.fillStyle = css(r.pick(C)); g.beginPath(); const x = i * 32, y = j * 32; g.moveTo(x + 16, y + 2); g.lineTo(x + 30, y + 16); g.lineTo(x + 16, y + 30); g.lineTo(x + 2, y + 16); g.fill(); } }));
 defs.forEach((d, i) => LAYERS[i] = { name: d.name, tile: d.tile, rough: d.rough, grain: !!d.grain });
 
+// the drawn pictures at a larger size, for tools/bake
+export const paintLarge = (name, k) => { const i = L[name], c = document.createElement('canvas'); c.width = c.height = S * k; const g = c.getContext('2d'); g.scale(k, k); defs[i].draw.f(g, rng(i + 99)); return c; };
 export const PAINT_LAND = ['p_vale', 'p_sea', 'p_wood', 'p_tree', 'p_house', 'p_still'], PAINT_FACE = ['p_man', 'p_woman', 'p_boy', 'p_old', 'p_lady'];
 export async function buildTextureArray(progress = () => { }) {
   const n = defs.length, data = new Uint8Array(S * S * 4 * n); let t = performance.now();

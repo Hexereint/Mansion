@@ -9,6 +9,6 @@ export async function open({ w = 960, h = 540, port = 4173 } = {}) {
   await reload();
   // advance the simulation without drawing every frame, then draw one
   const run = (s, keys = []) => page.evaluate(([s, keys]) => { const g = window.__game, r = g.post.render; for (const k of keys) { g.input.k.add(k); g.input.hit.add(k); } g.post.render = () => { }; const n = Math.max(1, Math.round(s * 30)); for (let i = 0; i < n; i++) g.frame(1 / 30); g.post.render = r; for (const k of keys) g.input.k.delete(k); }, [s, keys]);
-  const shot = async (name) => { await page.evaluate(() => { const g = window.__game; document.querySelector('.load').style.display = 'none'; for (let i = 0; i < 3; i++) g.frame(1 / 30); }); await page.screenshot({ path: `tests/shots/${name}.png` }); };
+  const shot = async (name) => { await page.evaluate(() => { const g = window.__game; document.querySelector('.load').style.display = 'none'; for (let i = 0; i < 7; i++) g.frame(1 / 30); }); await page.screenshot({ path: `tests/shots/${name}.png` }); };
   return { page, reload, errors, run, shot, close: async () => { await b.close(); await srv.close?.(); srv.httpServer.close(); } };
 }

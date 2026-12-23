@@ -29,10 +29,11 @@ export class Audio {
     B('meadow', g => { const a = this.filt('bandpass', 520, .4), m = this.gain(.5); this.chain(this.noise(1), a, m, g); this.lfo(m.gain, .12, .22); this.lfo(a.frequency, .09, 200); const h = this.gain(.07); this.chain(this.noise(), this.filt('highpass', 3000), this.filt('lowpass', 8000), h, g); this.lfo(h.gain, .16, .05); });
     B('engine', g => { this.eo = []; const lp = this.filt('lowpass', 380, 1); lp.connect(g); this.elp = lp; for (const [k, a, t] of [[1, .26, 'sawtooth'], [.5, .30, 'square'], [2, .06, 'sawtooth'], [1.5, .08, 'triangle']]) { const o = this.ctx.createOscillator(); o.type = t; o.frequency.value = 40 * k; const q = this.gain(a); this.chain(o, q, lp); o.start(); this.eo.push([o, k]); } this.chain(this.noise(1), this.filt('lowpass', 200), this.gain(.3), g); });
     B('tyres', g => { this.chain(this.noise(1), this.filt('bandpass', 420, .5), this.gain(1.1), g); });
+    B('pant', g => { const f = this.filt('bandpass', 1500, .7), m = this.gain(0); this.chain(this.noise(), f, m, g); this.lfo(m.gain, 1.35, .10); });
     B('falling', g => { const f = this.filt('bandpass', 700, .5); this.chain(this.noise(1), f, this.gain(1.6), g); });
     B('breath', g => { const f = this.filt('bandpass', 1300, .8), m = this.gain(0); this.chain(this.noise(), f, m, g); this.lfo(m.gain, .42, .05); });
   }
-  bed(k, v, t = .6) { const l = this.loops[k]; if (!l || Math.abs(l.v - v) < .002) return; l.v = v; l.g.gain.cancelScheduledValues(this.ctx.currentTime); l.g.gain.setTargetAtTime(v, this.ctx.currentTime, t / 3); }
+  bed(k, v, t = .6) { if (!this.on) return; const l = this.loops[k]; if (!l || Math.abs(l.v - v) < .002) return; l.v = v; l.g.gain.cancelScheduledValues(this.ctx.currentTime); l.g.gain.setTargetAtTime(v, this.ctx.currentTime, t / 3); }
   mute(keep = [], t = .1) { for (const k in this.loops) if (!keep.includes(k)) this.bed(k, 0, t); }
   engine(rpm, load) { if (!this.on) return; const f = 18 + rpm * 52, t = this.ctx.currentTime; for (const [o, k] of this.eo) o.frequency.setTargetAtTime(f * k, t, .06); this.elp.frequency.setTargetAtTime(240 + rpm * 520 + load * 340, t, .1); }
   volume(v) { this.vol = v; if (this.on) this.master.gain.setTargetAtTime(v, this.ctx.currentTime, .05); }
@@ -71,12 +72,16 @@ export class Audio {
   s_tick(o) { this.nz(o, { f: 2100, q: 6, d: .03, v: .5 }); this.tn(o, { f: 480, d: .04, v: .06 }); }
   s_stall(o) { for (let i = 0; i < 9; i++) { this.tn(o, { t: i * .17 + i * i * .012, f: 62 - i * 3, f2: 38, d: .16, v: .6 - i * .04, type: 'sawtooth' }); this.nz(o, { t: i * .17 + i * i * .012, f: 320, d: .12, v: .35 }); } }
   s_cough(o) { this.nz(o, { f: 240, d: .25, v: .8, type: 'lowpass' }); this.tn(o, { f: 58, f2: 34, d: .28, v: .7, type: 'square' }); }
+  s_passby(o) { this.nz(o, { f: 260, f2: 900, type: 'lowpass', d: 3.6, v: 1.2, atk: 2.6, pink: 1 }); this.tn(o, { f: 74, f2: 52, d: 3.4, v: .5, a: 2.4, type: 'sawtooth' }); this.nz(o, { t: 2.3, f: 900, f2: 200, d: 2.4, v: .8, atk: .5, pink: 1 }); }
   s_starter(o) { for (let i = 0; i < 13; i++) { const t = i * .125; this.tn(o, { t, f: 88 + (i % 2) * 14, f2: 70, d: .12, v: .26, type: 'sawtooth' }); this.nz(o, { t, f: 700, d: .09, v: .25 }); } }
   s_catch(o) { this.nz(o, { f: 180, f2: 420, d: .9, v: 1, type: 'lowpass' }); this.tn(o, { f: 45, f2: 110, d: .6, v: .6, type: 'sawtooth' }); }
   s_carDoor(o) { this.tn(o, { f: 105, f2: 52, d: .18, v: .8 }); this.nz(o, { f: 600, d: .1, v: .5 }); }
   s_scrape(o) { this.nz(o, { f: 2100, d: .3, v: .25 }); this.nz(o, { f: 500, d: .25, v: .3 }); }
   s_glass(o) { this.nz(o, { f: 5000, type: 'highpass', d: .5, v: 1.3 }); for (let i = 0; i < 34; i++) this.tn(o, { t: .02 + Math.random() * Math.random() * 1.5, f: 2200 + Math.random() * 6000, d: .08 + Math.random() * .2, v: .16 * Math.random() }); this.s_slam(o); }
   s_thud(o) { this.tn(o, { f: 60, f2: 26, d: .5, v: 1.4 }); this.nz(o, { f: 180, type: 'lowpass', d: .3, v: 1.2 }); }
+  s_trip(o) { this.nz(o, { f: 700, d: .16, v: .5, atk: .02 }); this.tn(o, { t: .05, f: 95, f2: 48, d: .16, v: .6 }); this.nz(o, { t: .16, f: 1100, d: .12, v: .25 }); this.tn(o, { t: .26, f: 80, f2: 45, d: .13, v: .45 }); }
+  // near: 0 far away .. 1 overhead
+  thunder(near, inside) { if (!this.on) return; const o = this.gain(inside ? .75 : 1); const lp = this.filt('lowpass', inside ? 420 + near * 500 : 900 + near * 5000); this.chain(o, lp, this.send); if (near > .55) { this.nz(o, { f: 2600, f2: 500, d: .5, v: 1.1 * near, atk: .004 }); this.nz(o, { t: .07, f: 1500, f2: 300, d: .7, v: .9 * near }); } let t = 0; for (let i = 0; i < 7; i++) { this.nz(o, { t, f: 150 - i * 11, f2: 45, type: 'lowpass', d: 1.1 + Math.random() * 1.3, v: (.75 + near * .9) * (1 - i * .11), atk: .05 + (1 - near) * .25, pink: 1 }); this.tn(o, { t: t + .02, f: 52 - i * 2, f2: 27, d: .9 + Math.random(), v: .5 * (1 - i * .12), a: .06 }); t += .22 + Math.random() * .55; } }
   s_whoosh(o) { this.nz(o, { f: 300, f2: 1400, d: 1.6, v: .7, atk: .9 }); }
   s_steps(o) { for (let i = 0; i < 5; i++) { this.tn(o, { t: i * .62, f: 74, f2: 44, d: .16, v: .5 }); this.nz(o, { t: i * .62, f: 260, d: .1, v: .2, type: 'lowpass' }); } }
   s_gasp(o) { this.nz(o, { f: 1500, f2: 3000, q: 1.1, d: .5, v: .55, atk: .24 }); this.nz(o, { f: 2600, f2: 3900, q: 2, d: .45, v: .2, atk: .2 }); this.tn(o, { t: .05, f: 520, f2: 690, d: .28, v: .02, a: .12 }); this.nz(o, { t: .75, f: 1300, f2: 700, d: .7, v: .14, atk: .15 }); }
