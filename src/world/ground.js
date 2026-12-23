@@ -15,7 +15,9 @@ const P = []; { const cr = (a, b, c, d, t) => .5 * (2 * b + (c - a) * t + (2 * a
 let L = 0; const cum = [0]; for (let i = 1; i < P.length; i++) cum.push(L += Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
 export const PATHLINE = P, PATHLEN = L;
 // distance to the path and progress 0 (road) .. 1 (gate)
-export function pathAt(x, z) { let b = 1e9, t = 0; if (z < 38 || z > 132 || x < -40 || x > 66) return { d: 40, t: z < 60 ? 1 : 0 }; for (let i = 0; i < P.length - 1; i++) { const [ax, az] = P[i], [bx, bz] = P[i + 1], dx = bx - ax, dz = bz - az, k = clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz)); const d = Math.hypot(x - ax - dx * k, z - az - dz * k); if (d < b) { b = d; t = (cum[i] + (cum[i + 1] - cum[i]) * k) / L; } } return { d: b, t }; }
+export function pathAt(x, z) { let b = 1e9, t = 0, px = x, pz = z; if (z < 38 || z > 132 || x < -40 || x > 66) return { d: 40, t: z < 60 ? 1 : 0, x, z }; for (let i = 0; i < P.length - 1; i++) { const [ax, az] = P[i], [bx, bz] = P[i + 1], dx = bx - ax, dz = bz - az, k = clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz)); const d = Math.hypot(x - ax - dx * k, z - az - dz * k); if (d < b) { b = d; px = ax + dx * k; pz = az + dz * k; t = (cum[i] + (cum[i + 1] - cum[i]) * k) / L; } } return { d: b, t, x: px, z: pz }; }
+// half the width that can be walked; the trees and brush begin right behind it
+export const LANE = 1.55;
 export const roadD = (x, z) => (z - roadZ(x)) * roadDir(x).c;
 const inYard = (x, z) => Math.max(Math.abs(x) - YARD.x, z - YARD.z1, YARD.z0 - z);
 export function heightAt(x, z) {
@@ -26,11 +28,11 @@ export function heightAt(x, z) {
   const w = 1 - smooth(120, 190, Math.abs(x)); if (w <= 0) return gen;
   const iy = inYard(x, z), out = smooth(0, 22, iy); const t = clamp((z - 47) / (122 - 47)); let hol = lerp(YARD.y, ry - .15, t) + out * (n * 5.5 + n2 * 1.1) * smooth(0, 8, a);
   hol += smooth(46, 120, Math.abs(x)) * 9 * (1 - t) + smooth(-54, -110, z) * 16 + (1 - out) * n2 * .18;
-  const p = pathAt(x, z); if (p.d < 9) { const py = lerp(ry - .12, YARD.y, p.t); const bank = smooth(1.5, 5, p.d); hol = lerp(py + n2 * .16 + Math.min(p.d, 1.4) * .05, Math.max(hol, py - .5) + .5 * bank * (1 - smooth(5, 9, p.d)), bank); }
+  const p = pathAt(x, z); if (p.d < 9) { const py = lerp(ry - .12, YARD.y, p.t); const bank = smooth(1.3, 3.6, p.d); hol = lerp(py + n2 * .16 + Math.min(p.d, 1.4) * .05, Math.max(hol, py - .3) + .75 * bank * (1 - smooth(5, 9, p.d)), bank); }
   return lerp(gen, hol, w);
 }
 // where the player may walk outdoors
 export function walkable(x, z) {
   const iy = inYard(x, z); if (iy < -.35) return true; if (Math.abs(roadD(x, z)) < 4.75) return x > -48 && x < 78;
-  const p = pathAt(x, z); return p.d < (z < 52 ? 1.6 : 6.5) && z > 44 && (z < 122 || Math.abs(x - GAP.x) < 2.4);
+  const p = pathAt(x, z); return p.d < (z > 116 ? 3 : 2.4) && z > 44 && (z < 122 || Math.abs(x - GAP.x) < 2.4);
 }

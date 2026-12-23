@@ -2,7 +2,7 @@
 import http from 'node:http'; import fs from 'node:fs'; import { open } from '../../tests/lib.mjs';
 const out = process.argv[2], want = process.argv.slice(3).map(Number); fs.mkdirSync(out, { recursive: true });
 const srv = http.createServer((q, r) => { r.setHeader('Access-Control-Allow-Origin', '*'); r.setHeader('Access-Control-Allow-Headers', '*'); if (q.method === 'OPTIONS') return r.end(); const w = fs.createWriteStream(out + q.url, { flags: q.url.endsWith('.bin') ? 'a' : 'w' }); q.pipe(w); w.on('finish', () => r.end('ok')); }).listen(0, '127.0.0.1'); await new Promise(r => srv.on('listening', r));
-const g = await open({ port: 6020 + Math.random() * 300 | 0, w: 320, h: 180 }), port = srv.address().port;
+const g = await open({ port: 6020 + Math.random() * 300 | 0, w: 320, h: 180, init: 'window.__keep = 1' }), port = srv.address().port;
 for (let f = 0; f < 6; f++) {
   if (want.length && !want.includes(f)) continue; const p = `${out}/f${f}.bin`; if (fs.existsSync(p)) fs.unlinkSync(p);
   console.log(f, await g.page.evaluate(async ([f, port]) => {

@@ -4,7 +4,7 @@ import { G, LIGHT, LAMPS, NP } from './light.js';
 import { glowing } from './surface.js';
 // Ground, plants and the meadow tree: the older painted materials, lit by the same torch, lamps and shadows as the house.
 export const U = {
-  uTex: { value: null }, uLay: { value: null }, uTime: { value: 0 }, uWind: { value: .5 }, uEye: { value: new THREE.Vector3() }, uWet: { value: 0 },
+  uTex: { value: null }, uLay: { value: null }, uTime: { value: 0 }, uWind: { value: .5 }, uLod: { value: 1 }, uEye: { value: new THREE.Vector3() }, uWet: { value: 0 },
 };
 const PARS = `
 varying vec3 vWPos; varying vec4 vTex2; uniform float uTime, uWet, uAOn; uniform vec4 uFP; uniform vec3 uFC; uniform sampler2D tAO; uniform vec2 uRes;
@@ -20,12 +20,13 @@ if(uDC.r+uDC.b>1e-4&&dot(NW,uDD)>0.){ directLight.color=uDC*uDOut*dirShadow(vWPo
 for(int i=0;i<NPL;i++){ E=lampAt(i,vWPos,0.,L); if(E.r+E.b<=1e-5) continue; directLight.color=E; directLight.direction=normalize((viewMatrix*vec4(L,0.)).xyz); RE_Direct(directLight,geometryPosition,geometryNormal,geometryViewDir,geometryClearcoatNormal,material,reflectedLight); }
 reflectedLight.indirectDiffuse+=roomFill(NW)*BRDF_Lambert(diffuseColor.rgb); if(uAOn>.5){ float ao=texture(tAO,gl_FragCoord.xy/uRes).r; reflectedLight.indirectDiffuse*=ao*ao; reflectedLight.indirectSpecular*=ao; reflectedLight.directDiffuse*=mix(1.,ao,.35); } }
 `;
-const motion = o => `${o.sway ? `{ vec4 wp0=modelMatrix*${o.inst ? 'instanceMatrix*' : ''}vec4(0.,0.,0.,1.); float f=${o.sway}; float g=sin(uTime*1.1+wp0.x*.21+wp0.z*.17)*.6+sin(uTime*2.7+wp0.x*.9+position.y*1.7)*.25+.35; transformed.x+=f*g*uWind; transformed.z+=f*g*uWind*.6; }` : ''}
-      ${o.lod ? `{ float d=distance((modelMatrix*instanceMatrix*vec4(0.,0.,0.,1.)).xz,uEye.xz); transformed*=${o.lod > 0 ? `step(d,${o.lod.toFixed(1)})` : `step(${(-o.lod).toFixed(1)},d)`}; }` : ''}`;
-// the same shape moving the same way, but only its depth: used for shadows and corner shading
+// o.lod: metres at which the light model takes over from the close-up one (+ the close-up model, - the light one); o.reach: where it is gone.
+// Both are drawn while one turns into the other, each through the holes of the other, so nothing ever switches in one frame
+const motion = (o, flat) => `${o.sway ? `{ vec4 wp0=modelMatrix*${o.inst ? 'instanceMatrix*' : ''}vec4(0.,0.,0.,1.); float f=${o.sway}; float g=sin(uTime*1.1+wp0.x*.21+wp0.z*.17)*.6+sin(uTime*2.7+wp0.x*.9+position.y*1.7)*.25+.35; transformed.x+=f*g*uWind; transformed.z+=f*g*uWind*.6; }` : ''}
+      ${o.lod || o.reach ? `{ float d=distance((modelMatrix*instanceMatrix*vec4(0.,0.,0.,1.)).xz,uEye.xz), s=${o.lod ? `smoothstep(${(Math.abs(o.lod) * .66).toFixed(1)},${Math.abs(o.lod).toFixed(1)},d/uLod)` : '0.'}, e=${o.reach ? `1.-smoothstep(${(o.reach * .68).toFixed(1)},${o.reach.toFixed(1)},d)` : '1.'}; ${o.lod > 0 ? 'vec2 K=vec2(0.,1.-s);' : 'vec2 K=vec2(' + (o.lod ? '1.-s' : '0.') + ',e);'} ${flat ? 'transformed*=step(K.x,.5)*step(.5,K.y);' : 'vFd=K; transformed*=step(K.x,.999)*step(.001,K.y);'} }` : ''}`;// the same shape moving the same way, but only its depth: used for shadows and corner shading
 export function depthOf(m) {
   if (m.userData.depth) return m.userData.depth; const o = m.userData.o || {}; const d = new THREE.MeshBasicMaterial({ map: m.alphaTest > 0 ? m.map : null, alphaTest: m.alphaTest, side: THREE.DoubleSide, colorWrite: false, fog: false });
-  d.onBeforeCompile = sh => { Object.assign(sh.uniforms, U, o.uniforms || {}); sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\nuniform float uTime,uWind; uniform vec3 uEye; varying vec3 vWPos; varying vec4 vTex2; ${o.pars || ''}`).replace('#include <project_vertex>', motion(o) + '\n' + (o.vert || '') + '\n#include <project_vertex>'); }; d.customProgramCacheKey = () => 'depth' + JSON.stringify([o.sway, o.vert, o.inst, o.lod, o.pars]); return m.userData.depth = d;
+  d.onBeforeCompile = sh => { Object.assign(sh.uniforms, U, o.uniforms || {}); sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\nuniform float uTime,uWind,uLod; uniform vec3 uEye; varying vec3 vWPos; varying vec4 vTex2; ${o.pars || ''}`).replace('#include <project_vertex>', motion(o, true) + '\n' + (o.vert || '') + '\n#include <project_vertex>'); }; d.customProgramCacheKey = () => 'depth' + JSON.stringify([o.sway, o.vert, o.inst, o.lod, o.reach, o.pars]); return m.userData.depth = d;
 }
 // o.array: sample the shared texture array; o.sway: foliage motion; o.vert: extra vertex code on `transformed`
 export function lit(params = {}, o = {}) {
@@ -34,7 +35,7 @@ export function lit(params = {}, o = {}) {
   const uni = o.uniforms || {};
   m.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, U, G, uni, { uSpace: m.userData.space });
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\nuniform float uTime,uWind,uSpace; uniform vec3 uEye; varying vec3 vWPos; varying vec4 vTex2; ${o.array ? 'attribute vec4 aTex; varying vec2 vUvA;' : ''}${o.tri ? 'varying vec3 vTP,vTN;' : ''}\n${o.pars || ''}`)
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\nuniform float uTime,uWind,uSpace,uLod; uniform vec3 uEye; ${o.lod || o.reach ? 'varying vec2 vFd;' : ''} varying vec3 vWPos; varying vec4 vTex2; ${o.array ? 'attribute vec4 aTex; varying vec2 vUvA;' : ''}${o.tri ? 'varying vec3 vTP,vTN;' : ''}\n${o.pars || ''}`)
       .replace('#include <project_vertex>', `
       ${motion(o)}
       ${o.tri ? 'vTP=position; vTN=normal;' : ''}
@@ -45,7 +46,8 @@ export function lit(params = {}, o = {}) {
 #endif
       vWPos=(modelMatrix*wpp).xyz; ${o.array ? 'vTex2=aTex; if(uSpace>=0.) vTex2.y=uSpace; vUvA=uv;' : 'vTex2=vec4(0.,uSpace,0.,0.);'}
       #include <project_vertex>`);
-    let f = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + PARS + (o.array ? 'uniform highp sampler2DArray uTex; uniform highp sampler2D uLay; vec2 lay(float l){ return texelFetch(uLay,ivec2(clamp(int(l+.5),0,textureSize(uLay,0).x-1),0),0).rg; } varying vec2 vUvA; float gH;' + (o.tri ? 'varying vec3 vTP,vTN; vec4 triTex(float l){ vec3 w=pow(abs(normalize(vTN)),vec3(5.)); w/=w.x+w.y+w.z; vec3 q=vTP*vUvA.x; return texture(uTex,vec3(q.zy,l))*w.x+texture(uTex,vec3(q.xz,l))*w.y+texture(uTex,vec3(q.xy,l))*w.z; }' : '') : '') + (o.fpars || ''));
+    let f = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + PARS + (o.array ? 'uniform highp sampler2DArray uTex; uniform highp sampler2D uLay; vec2 lay(float l){ return texelFetch(uLay,ivec2(clamp(int(l+.5),0,textureSize(uLay,0).x-1),0),0).rg; } varying vec2 vUvA; float gH;' + (o.tri ? 'varying vec3 vTP,vTN; vec4 triTex(float l){ vec3 w=pow(abs(normalize(vTN)),vec3(5.)); w/=w.x+w.y+w.z; vec3 q=vTP*vUvA.x; return texture(uTex,vec3(q.zy,l))*w.x+texture(uTex,vec3(q.xz,l))*w.y+texture(uTex,vec3(q.xy,l))*w.z; }' : '') : '') + (o.lod || o.reach ? 'varying vec2 vFd;' : '') + (o.fpars || ''));
+    if (o.lod || o.reach) f = f.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n{ float h=fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715)))); if(h<vFd.x||h>=vFd.y) discard; }');
     if (o.array) {
       f = f.replace('#include <map_fragment>', `
         vec4 tA=${o.tri ? 'triTex(floor(vTex2.x+.5))' : 'texture(uTex,vec3(vUvA,floor(vTex2.x+.5)))'};
@@ -65,7 +67,7 @@ export function lit(params = {}, o = {}) {
     f = f.replace('#include <opaque_fragment>', '#include <opaque_fragment>\nif(!(gl_FragColor.r+gl_FragColor.g+gl_FragColor.b>=0.)) gl_FragColor.rgb=vec3(0.);');
     sh.fragmentShader = f;
   };
-  m.customProgramCacheKey = () => JSON.stringify([o.array, o.sway, o.vert, o.frag, o.diff, o.out, o.bump, o.inst, o.leafy, o.pars, o.fpars, o.glow, o.lod, o.tri, !!o.lambert]);
+  m.customProgramCacheKey = () => JSON.stringify([o.array, o.sway, o.vert, o.frag, o.diff, o.out, o.bump, o.inst, o.leafy, o.pars, o.fpars, o.glow, o.lod, o.reach, o.tri, !!o.lambert]);
   return m;
 }
 export const MAT = {};

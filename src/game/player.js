@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { clamp, damp, noise, lerp } from '../core/util.js';
-import { heightAt, walkable, roadD, pathAt } from '../world/ground.js';
+import { heightAt, walkable, roadD, pathAt, LANE } from '../world/ground.js';
 const R = .27;
 export class Player {
   constructor(game) { this.g = game; this.p = new THREE.Vector3(); this.vel = new THREE.Vector3(); this.yaw = 0; this.pitch = 0; this.speed = 0; this.bob = 0; this.space = 0; this.ldx = this.ldy = 0; this.eyeY = 0; this.lift = 0; this.wind = 1; this.spent = false; this.trip = 0; this.tripIn = 9; }
@@ -14,6 +14,8 @@ export class Player {
   update(dt, inp, slow = 1) {
     const C = this.g.C; this.look(inp, dt); let f = inp.axis(['KeyS', 'ArrowDown'], ['KeyW', 'ArrowUp']), s = inp.axis(['KeyA'], ['KeyD']); const l = Math.hypot(f, s) || 1; const run = this.breath(inp.down('ShiftLeft', 'ShiftRight') && f > 0, dt); const max = (run ? C.run : C.walk) * slow * (1 - .38 * this.stumble(dt)) * (this.g.cheat || 1); const sn = Math.sin(this.yaw), cs = Math.cos(this.yaw); const wx = (-sn * f + cs * s) / l * max, wz = (-cs * f - sn * s) / l * max; this.vel.x = damp(this.vel.x, wx, 9, dt); this.vel.z = damp(this.vel.z, wz, 9, dt); const ox = this.p.x, oz = this.p.z;
     const n = Math.ceil(Math.hypot(this.vel.x, this.vel.z) * dt / .12) || 1; for (let i = 0; i < n; i++) { const dx = this.vel.x * dt / n, dz = this.vel.z * dt / n; const stuck = this.solid(this.p.x, this.p.z, this.p.y); if (!this.solid(this.p.x + dx, this.p.z, this.p.y) || stuck) this.p.x += dx; else this.vel.x = 0; if (!this.solid(this.p.x, this.p.z + dz, this.p.y) || stuck) this.p.z += dz; else this.vel.z = 0; this.p.y = this.ground(this.p.x, this.p.z, this.p.y); this.g.house?.crossing(this); }
+    // the brush gives a little and then turns you back along the path, so nobody gets caught on its edge
+    if (!this.space && this.p.z > 50 && this.p.z < 118) { const w = pathAt(this.p.x, this.p.z); if (w.d > LANE && w.d < 9) { const k = 1 - LANE / w.d, x = this.p.x + (w.x - this.p.x) * k, z = this.p.z + (w.z - this.p.z) * k; this.p.x = x; this.p.z = z; this.p.y = this.ground(x, z, this.p.y); } }
     const mv = Math.hypot(this.p.x - ox, this.p.z - oz); this.speed = damp(this.speed, mv < 3 ? mv / Math.max(dt, .001) : 0, 12, dt); const st = this.bob; this.bob += Math.min(mv, 1) * (run ? 2.9 : 3.5); if (Math.floor(st / Math.PI) !== Math.floor(this.bob / Math.PI) && this.speed > .3) this.step(run);
     this.eyeY = Math.abs(this.p.y - this.eyeY) > 1.4 ? this.p.y : damp(this.eyeY, this.p.y, 13, dt); this.camera(dt);
   }

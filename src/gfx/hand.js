@@ -63,7 +63,7 @@ export function pinch(b, W, Y, skin, clothe) { Y = norm(Y); const k = Y[1], Z = 
 // Right hand over the top of a carrying handle, the way a case or a lantern torch is held. The handle runs along +y through
 // the origin, up is +z, right is +x. Knuckles on the right, fingers down that side and up underneath, thumb forward along the top,
 // and the wrist bends so that the forearm carries on the line of the handle. at: where the middle finger crosses; r: handle radius.
-export function carry(b, at, r, skin, { roll = .50, tilt = .50, bend = 1.40, out = .10, seat = -.0605, gap = .0125, dig = .0006, thumb = 2.05 } = {}) {
+export function carry(b, at, r, skin, { roll = .50, tilt = .50, bend = 1.40, out = .10, seat = -.0605, gap = .0125, dig = .0006, thumb = 2.05, reach = [.040, .064] } = {}) {
   const X = [-Math.cos(roll), 0, -Math.sin(roll)], Z0 = [0, 1, 0], Y0 = cross(Z0, X), c = Math.cos(tilt), s = Math.sin(tilt), Y = Y0.map((v, e) => v * c - Z0[e] * s), Z = Z0.map((v, e) => v * c + Y0[e] * s), dx = gap + r, cy = seat, cz = .004;
   const O = [0, 1, 2].map(e => (e === 1 ? at : 0) - X[e] * dx - Y[e] * cy - Z[e] * cz), W = (x, y, z) => [0, 1, 2].map(e => O[e] + X[e] * x + Y[e] * y + Z[e] * z);
   b.frame(O, X, Y, Z); const end = palm(b, 1, skin, bend, out); b.pop();
@@ -71,6 +71,16 @@ export function carry(b, at, r, skin, { roll = .50, tilt = .50, bend = 1.40, out
   const rad = p => norm([p[0], 0, p[2]]), L = [[.0425, .0278, .0244], [.0435, .0280, .0236], [.0415, .0268, .0232], [.0352, .0236, .0222]], RR = [.0090, .0093, .0089, .0080], mid = W(.0005, (FY[1] + FY[2]) / 2, (FZ[1] + FZ[2]) / 2)[1], side = [.0268, .0087, -.0093, -.0260];
   for (let i = 0; i < 4; i++) { const R = r + RR[i] - dig, M = W(.0005, FY[i], FZ[i]), pts = [W(0, FY[i] + .017, FZ[i]), M]; let p = M; const near = [1, .95, .88]; L[i].forEach((l, k) => { const q = Math.hypot(p[0], p[2]), a = Math.atan2(p[2], p[0]), touch = Math.asin(Math.min(1, R / Math.max(q, R))), most = R + [.02, .0045, .0012][k], press = Math.acos(clamp((q * q + l * l - most * most) / (2 * q * l), -1, 1)), th = a + Math.PI + (q * q + l * l - 2 * q * l * Math.cos(touch) > most * most ? press : touch), dy = clamp((mid + side[i] * near[k] - p[1]) / l * [.7, .9, 1][k], -.5, .5), f = Math.sqrt(1 - dy * dy); p = [p[0] + Math.cos(th) * l * f, p[1] + dy * l, p[2] + Math.sin(th) * l * f]; pts.push(p); }); digit(b, pts, RR[i] * 1.05, RR[i] * .93, rad, skin, .938); }
   // thumb: out of the heel of the palm, knuckle raised, tip pressed down on the top of the handle
-  const T = (a, k, y) => [Math.cos(a) * (r + k), y, Math.sin(a) * (r + k)]; digit(b, [W(.003, -.016, .018), W(.012, -.038, .035), T(thumb, .0135, at + .040), T(thumb - .15, .0072, at + .064)], .0130, .0096, rad, skin, .955);
+  const T = (a, k, y) => [Math.cos(a) * (r + k), y, Math.sin(a) * (r + k)]; digit(b, [W(.003, -.016, .018), W(.012, -.038, .035), T(thumb, .0135, at + reach[0]), T(thumb - .15, .0072, at + reach[1])], .0130, .0096, rad, skin, .955);
   return { at: W(...end.p), dir: [0, 1, 2].map(e => X[e] * end.d[0] + Y[e] * end.d[1] + Z[e] * end.d[2]) };
 }
+// Right hand on a steering wheel, in the wheel's own space: axis along y (away from the driver), up is +z, right is +x.
+// ring: rim radius to the middle of the tube; r: tube radius; a: where on the rim, from the top. The hand is laid round a straight
+// bar first and then bent with the rim, so palm, fingers and thumb all stay on it. Returns the wrist and the way the forearm leaves.
+export function onWheel(b, ring, r, a, skin, k = 1) {
+  const q = new Geo2(b), h = carry(q, 0, r / k, skin, { roll: .02, tilt: .16, bend: .42, out: .34, seat: -.0600, thumb: 1.12, reach: [.060, .088] }); const out = [Math.sin(a), 0, Math.cos(a)], up = [-Math.cos(a), 0, Math.sin(a)], near = [0, -1, 0];
+  const bend = p => { const [x, y, z] = p.map(v => v * k), t = clamp(y / ring, -.55, .55), rest = y - t * ring, c = Math.cos(t), s = Math.sin(t), X = (ring + x) * c - rest * s, Y = (ring + x) * s + rest * c; return [0, 1, 2].map(e => out[e] * X + up[e] * Y + near[e] * z); }, turn = (p, n) => { const t = clamp(p[1] * k / ring, -.55, .55), c = Math.cos(t), s = Math.sin(t), X = n[0] * c - n[1] * s, Y = n[0] * s + n[1] * c; return [0, 1, 2].map(e => out[e] * X + up[e] * Y + near[e] * n[2]); };
+  q.each((p, n) => [bend(p), turn(p, n)]); return { at: bend(h.at), dir: norm(turn(h.at, h.dir)) };
+}
+// gives a modeller the same calls but remembers where its points began, so they can be moved afterwards
+class Geo2 { constructor(b) { const from = b.nv; return new Proxy(b, { get: (t, k) => k === 'each' ? f => { for (let i = from; i < t.nv; i++) { const [p, n] = f(t.p.slice(i * 3, i * 3 + 3), t.n.slice(i * 3, i * 3 + 3)); for (let e = 0; e < 3; e++) { t.p[i * 3 + e] = p[e]; t.n[i * 3 + e] = n[e]; } } } : typeof t[k] === 'function' ? t[k].bind(t) : t[k], set: (t, k, v) => { t[k] = v; return true; } }); } }

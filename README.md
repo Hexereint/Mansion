@@ -32,6 +32,7 @@ Desktop browser with keyboard, mouse and WebGL 2.
 - The drive, the breakdown, the path, the grounds and hedge maze, and the whole house: floors 1, 1.5, 2, 3, 4 and 5, from the floor plans.
 - Three characters who are also the three difficulties.
 - One anomaly: the Broken chamber on floor 5. The others are left out on purpose.
+- The mansion is built and sent to the graphics card behind the title, the drive and the walk, a few thousandths of a second per frame. If a slow machine is not ready when the car stops, the stop lasts up to 7 seconds longer.
 - Autosaves. Death puts you back at the latest one. You can walk out, go back to the car and leave at any time.
 
 The way up: grand stairs, stair C, a locked gate on floor 2 (the key is in the Nursery), stair B, the fourth-floor maze, stair A.
@@ -58,6 +59,7 @@ The way up: grand stairs, stair C, a locked gate on floor 2 (the key is in the N
 npm test                               # plays the game start to finish as all three characters, by keyboard
 node tests/limits.mjs                  # every material fits what any graphics card must allow
 node tests/sound.mjs                   # every sound exists, decodes and loops cleanly
+node tests/loading.mjs                 # the drive hides the loading: rooms ready in time, in small slices, nothing pops in
 node tests/rules.mjs                   # torches, batteries, matches, wind, death
 ```
 
