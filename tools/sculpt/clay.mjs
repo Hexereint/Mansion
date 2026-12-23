@@ -1,7 +1,4 @@
-// Modelling with soft clay: shapes are distance functions that melt into each other, then get a skin of triangles.
-// Used for the travellers, whose faces and clothes cannot be built out of tubes and boxes.
-import * as THREE from 'three';
-import { L, LAYERS } from './textures.js';
+// Shapes that melt into each other, and the triangles that cover them.
 export const mn = (a, b, k) => { const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.min(a, b) - h * h * k * .25; };  // soft union
 export const mx = (a, b, k) => -mn(-a, -b, k);                                                                                // soft cut: mx(shape, -tool, k)
 export const ell = (x, y, z, cx, cy, cz, a, b, c) => { x -= cx; y -= cy; z -= cz; const p = Math.sqrt(x * x / (a * a) + y * y / (b * b) + z * z / (c * c)), q = Math.sqrt(x * x / (a * a * a * a) + y * y / (b * b * b * b) + z * z / (c * c * c * c)); return q < 1e-9 ? -Math.min(a, b, c) : p * (p - 1) / q; };
@@ -28,19 +25,4 @@ export function skin(f, X, Y, Z, e = .0012) {
     if (s !== D[at(i + 1, j, k)] < 0) quad(id[at(i, j - 1, k - 1)], id[at(i, j, k - 1)], id[at(i, j, k)], id[at(i, j - 1, k)], !s); if (s !== D[at(i, j + 1, k)] < 0) quad(id[at(i - 1, j, k - 1)], id[at(i - 1, j, k)], id[at(i, j, k)], id[at(i, j, k - 1)], !s); if (s !== D[at(i, j, k + 1)] < 0) quad(id[at(i - 1, j - 1, k)], id[at(i, j - 1, k)], id[at(i, j, k)], id[at(i - 1, j, k)], !s); }
   const n = []; for (let i = 0; i < p.length; i += 3) { for (let q = 0; q < 2; q++) { const g = grad(f, p[i], p[i + 1], p[i + 2], e), d = Math.max(-.003, Math.min(.003, f(p[i], p[i + 1], p[i + 2]))); if (q < 1) for (let c = 0; c < 3; c++) p[i + c] -= g[c] * d; else n.push(...g); } }
   return { p, n, i: ix };
-}
-// One buffer for several sculpted and modelled pieces of a figure. paint(p,n) -> [layer, r, g, b]. The cloth is projected from three sides, so there are no seams.
-const FINE = { fabric: 5.2, linen: 3.6, tartan: 3.2 };                                       // cloth on a person is woven finer than curtains
-export class Figure {
-  constructor() { this.p = []; this.n = []; this.u = []; this.c = []; this.t = []; this.i = []; }
-  add(m, paint) {
-    const o = this.p.length / 3; for (let i = 0; i < m.p.length; i += 3) { const P = [m.p[i], m.p[i + 1], m.p[i + 2]], N = [m.n[i], m.n[i + 1], m.n[i + 2]], q = paint(P, N); this.p.push(...P); this.n.push(...N); this.c.push(q[1], q[2], q[3]); this.t.push(L[q[0]], -1, 0, 0); this.u.push(FINE[q[0]] || 1 / LAYERS[L[q[0]]].tile, 0); }
-    for (const k of m.i) this.i.push(k + o); return this;
-  }
-  geo(g) { const o = this.p.length / 3; for (const k of ['p', 'n', 'u', 'c', 't']) for (let q = 0; q < g[k].length; q++) this[k].push(k === 'u' ? q % 2 ? 0 : 1 / LAYERS[g.t[(q >> 1) * 4]].tile : g[k][q]); for (const k of g.i) this.i.push(k + o); return this; }  // a piece made with the ordinary kit
-  build(bones) { // bones: [{a,b,r}] segments in the modelling pose; each point follows the nearest ones
-    const g = new THREE.BufferGeometry(), F = (n, a, s) => g.setAttribute(n, new THREE.Float32BufferAttribute(a, s)); F('position', this.p, 3); F('normal', this.n, 3); F('uv', this.u, 2); F('color', this.c, 3); F('aTex', this.t, 4); const N = this.p.length / 3; g.setIndex(new THREE.Uint32BufferAttribute(this.i, 1));
-    if (bones) { const si = new Uint16Array(N * 4), sw = new Float32Array(N * 4); for (let i = 0; i < N; i++) { const x = this.p[i * 3], y = this.p[i * 3 + 1], z = this.p[i * 3 + 2]; const d = bones.map((b, k) => [Math.max(.001, cap(x, y, z, b.a, b.b, b.r, b.r1 ?? b.r) + .06) * (b.side && Math.sign(x) !== b.side ? 9 : 1), k]).sort((a, b) => a[0] - b[0]).slice(0, 4), m = d[0][0]; let s = 0; const w = d.map(q => { const v = Math.pow(m / q[0], 7); s += v; return v; }); d.forEach((q, k) => { si[i * 4 + k] = bones[q[1]].i; sw[i * 4 + k] = w[k] / s; }); } g.setAttribute('skinIndex', new THREE.BufferAttribute(si, 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4)); }
-    g.computeBoundingSphere(); return g;
-  }
 }

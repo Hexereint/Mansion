@@ -41,6 +41,7 @@ The way up: grand stairs, stair C, a locked gate on floor 2 (the key is in the N
 - `data/balance.json`: torch reach and side spill, haze, moonlight, colour strength, how far the eyes adjust (`look`), battery life, winding time, matches, walking speeds, where the meadow ends, what is found where, sound timing.
 - `data/dialogue.json`: every line. Lines marked as drafts were written to fill gaps and should be replaced from Haunted_Mansion.md.
 - `data/layout.json`: rooms, doors and stairs, taken from the floor plans by `tools/extract-plan.mjs`.
+- `tools/sculpt/`: the three characters, sculpted in code from scratch. `node tools/sculpt/pack.mjs` rebuilds `src/game/cast.json` after a change.
 - `src/world/recipes.js`: one line per room saying what it is furnished with.
 
 ## Where the plans needed a decision
