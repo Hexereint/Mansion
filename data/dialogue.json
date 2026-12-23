@@ -42,7 +42,8 @@
           { "t": "Portrait eyes follow you because the pupils are centred. It is geometry.", "src": "draft" },
           { "t": "Carbon monoxide would explain a feeling of being watched. I should open a window.", "src": "draft" },
           { "t": "Two hundred rooms, and not one of them has a visitors' book.", "src": "draft" },
-          { "t": "The smell is only wax and wet wool.", "src": "draft" }
+          { "t": "The smell is only wax and wet wool.", "src": "draft" },
+          { "t": "Lit windows outside, dead bulbs inside. Reflections of the moon, then. Obviously.", "src": "draft" }
         ],
         "room:Taxidermy": [{ "t": "Glass eyes. They catch the light, nothing more.", "src": "draft" }],
         "room:Masks room": [{ "t": "Papier-mâché. Badly stored.", "src": "draft" }],

@@ -58,20 +58,21 @@ export function lit(params = {}, o = {}) {
   const uni = o.uniforms || {};
   m.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, U, uni, { uSpace: m.userData.space });
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\nuniform float uTime,uWind,uSpace; uniform vec3 uEye; varying vec3 vWPos; varying vec4 vTex2; ${o.array ? 'attribute vec4 aTex; varying vec2 vUvA;' : ''}\n${o.pars || ''}`)
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\nuniform float uTime,uWind,uSpace; uniform vec3 uEye; varying vec3 vWPos; varying vec4 vTex2; ${o.array ? 'attribute vec4 aTex; varying vec2 vUvA;' : ''}${o.tri ? 'varying vec3 vTP,vTN;' : ''}\n${o.pars || ''}`)
       .replace('#include <project_vertex>', `
       ${o.sway ? `{ vec4 wp0=modelMatrix*${o.inst ? 'instanceMatrix*' : ''}vec4(0.,0.,0.,1.); float f=${o.sway}; float g=sin(uTime*1.1+wp0.x*.21+wp0.z*.17)*.6+sin(uTime*2.7+wp0.x*.9+position.y*1.7)*.25+.35; transformed.x+=f*g*uWind; transformed.z+=f*g*uWind*.6; }` : ''}
       ${o.lod ? `{ float d=distance((modelMatrix*instanceMatrix*vec4(0.,0.,0.,1.)).xz,uEye.xz); transformed*=${o.lod > 0 ? `step(d,${o.lod.toFixed(1)})` : `step(${(-o.lod).toFixed(1)},d)`}; }` : ''}
+      ${o.tri ? 'vTP=position; vTN=normal;' : ''}
       ${o.vert || ''}
       vec4 wpp=vec4(transformed,1.); #ifdef USE_INSTANCING
       wpp=instanceMatrix*wpp;
       #endif
       vWPos=(modelMatrix*wpp).xyz; ${o.array ? 'vTex2=aTex; if(uSpace>=0.) vTex2.y=uSpace; vUvA=uv;' : 'vTex2=vec4(0.,uSpace,0.,0.);'}
       #include <project_vertex>`.replace('vec4 wpp=vec4(transformed,1.); #ifdef', 'vec4 wpp=vec4(transformed,1.);\n#ifdef'));
-    let f = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + PARS + (o.array ? 'uniform highp sampler2DArray uTex; uniform float uRough[' + LAYERS.length + ']; uniform float uBump[' + LAYERS.length + ']; varying vec2 vUvA; float gH;' : '') + (o.fpars || ''));
+    let f = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + PARS + (o.array ? 'uniform highp sampler2DArray uTex; uniform float uRough[' + LAYERS.length + ']; uniform float uBump[' + LAYERS.length + ']; varying vec2 vUvA; float gH;' + (o.tri ? 'varying vec3 vTP,vTN; vec4 triTex(float l){ vec3 w=pow(abs(normalize(vTN)),vec3(5.)); w/=w.x+w.y+w.z; vec3 q=vTP*vUvA.x; return texture(uTex,vec3(q.zy,l))*w.x+texture(uTex,vec3(q.xz,l))*w.y+texture(uTex,vec3(q.xy,l))*w.z; }' : '') : '') + (o.fpars || ''));
     if (o.array) {
       f = f.replace('#include <map_fragment>', `
-        vec4 tA=texture(uTex,vec3(vUvA,floor(vTex2.x+.5)));
+        vec4 tA=${o.tri ? 'triTex(floor(vTex2.x+.5))' : 'texture(uTex,vec3(vUvA,floor(vTex2.x+.5)))'};
         if(vTex2.z>0.){ vec4 tB=texture(uTex,vec3(vUvA,floor(vTex2.y+.5))); float k=smoothstep(.0,.35,vTex2.z-(1.-vTex2.z)*(tA.a-tB.a+.3)*1.2); k*=smoothstep(0.,.14,vTex2.z); tA=mix(tA,tB,clamp(k,0.,1.)); }
         gH=tA.a; diffuseColor.rgb*=tA.rgb;`)
         .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
@@ -87,7 +88,7 @@ export function lit(params = {}, o = {}) {
     if (o.out) f = f.replace('#include <fog_fragment>', o.out + '\n#include <fog_fragment>');
     sh.fragmentShader = f;
   };
-  m.customProgramCacheKey = () => JSON.stringify([o.array, o.sway, o.vert, o.frag, o.diff, o.out, o.bump, o.inst, o.leafy, o.pars, o.fpars, o.glow, o.lod, !!o.lambert]);
+  m.customProgramCacheKey = () => JSON.stringify([o.array, o.sway, o.vert, o.frag, o.diff, o.out, o.bump, o.inst, o.leafy, o.pars, o.fpars, o.glow, o.lod, o.tri, !!o.lambert]);
   return m;
 }
 export const MAT = {};

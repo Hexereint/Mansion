@@ -14,7 +14,7 @@
     },
     "coward": {
       "difficulty": "Hard", "eye": 1.47, "walk": 1.75, "run": 3.2, "bob": 1.25, "tremble": 1,
-      "torch": { "kind": "battery", "reach": 5, "angle": 19, "power": 230, "throw": 1.5, "spill": 0.13, "bounce": 0.018, "color": "#ffe6c0", "flicker": 0.55, "charge": 210, "spares": 2, "lowAt": 0.2 },
+      "torch": { "kind": "battery", "reach": 5, "angle": 19, "power": 330, "throw": 1.5, "spill": 0.13, "bounce": 0.032, "color": "#ffe6c0", "flicker": 0.55, "charge": 210, "spares": 2, "lowAt": 0.2 },
       "phone": false, "matches": 12,
       "match": { "burn": 14, "reach": 3.6, "power": 3.2, "windOutPerSecond": 0.22, "draughtOutPerSecond": 0.012, "runOutPerSecond": 0.35 }
     }
@@ -25,8 +25,10 @@
   "meadow": { "safeDistance": 15, "silenceLead": 2.6, "fallGravity": 9.8, "blackout": 1.7 },
   "fear": { "darkSeconds": 14, "whisperEvery": [22, 46], "tremble": 0.0035, "lightThreshold": 0.18 },
   "ambient": { "talkEvery": [50, 95], "timberCreakEvery": [70, 160], "frontDoorBlowsShut": true, "footstepsUpstairs": false },
-  "look": { "internalLines": 720, "tape": 0.45, "fov": 66, "exposure": 1.7, "indoorFog": 0.052, "nightFog": 0.021, "duskFog": 0.0085,
-    "haze": 0.00009, "lampHaze": 0.0022, "moonAmbient": 1.1, "moonlight": 0.75, "indoorAmbient": 0.24,
-    "colourDusk": 0.72, "colourNight": 0.45, "colourIndoors": 0.44, "eyeKey": 0.026, "eyeRange": [0.5, 1.5] },
+  "look": { "internalLines": 720, "tape": 0.45, "fov": 66, "exposure": 1.3, "indoorFog": 0.052, "nightFog": 0.021, "duskFog": 0.0085,
+    "haze": 0.00009, "lampHaze": 0.0022, "moonAmbient": 0.72, "moonlight": 0.52, "indoorAmbient": 0.11,
+    "colourDusk": 0.72, "colourNight": 0.45, "colourIndoors": 0.44, "eyeKey": 0.026, "eyeRange": [0.55, 1.2],
+    "_house": "Lamps inside the mansion. electric 0 = every fitting is dead (windows still glow from outside), 1 = fully lit.",
+    "house": { "electric": 0, "dying": 1.1, "candle": 2.2, "fire": 6, "tv": 1.1, "red": 1.4, "moon": 1.2 } },
   "anomalies": { "meadow": true }
 }
