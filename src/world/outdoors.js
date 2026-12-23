@@ -4,7 +4,7 @@ import { L } from '../gfx/textures.js';
 import { floraTextures, floraKit, REACH, TREE, CROWN } from './flora.js';
 import { MAT, lit, U } from '../gfx/material.js';
 import { rng, clamp, lerp, smooth, noise, fbm } from '../core/util.js';
-import { heightAt, roadZ, roadY, roadDir, roadD, pathAt, PATHLINE, PATHLEN, GAP, YARD } from './ground.js';
+import { heightAt, roadZ, roadY, roadDir, roadD, pathAt, PATHLINE, PATHLEN, GAP, YARD, driveD } from './ground.js';
 
 const add3 = (g, m, o = {}) => { const e = new THREE.Mesh(g, m); e.receiveShadow = true; e.castShadow = !!o.cast; e.matrixAutoUpdate = false; return e; };
 function surface(cols, rows, pos, tex) { // generic grid surface; tex -> [layerA, layerB, mix, tint]
@@ -26,7 +26,7 @@ export class Outdoors {
     const at = (x, d) => { const z = roadZ(x) + d / Math.max(.75, roadDir(x).c); return [x, heightAt(x, z), z]; };
     for (let x = -430; x < 1500; x += 90) { const cols = span(x, x + 90, 4.5); for (const rows of (x + 90 > -150 && x < 150) ? [up] : [dn, up]) this.cell(add3(surface(cols, rows, at, gt), MAT.std), x + 45, 330); }
     // the hollow between the road and the house
-    const mt = (x, z, s) => { const p = pathAt(x, z), y = Math.max(Math.abs(x) - YARD.x, z - YARD.z1, YARD.z0 - z); const v = .74 + fbm(x * .06, z * .06, 2) * .5; if (y < 1.5) { const drive = Math.abs(x) < 3.4 + noise(z * .5, 3) * .5 && z > 18 || (Math.hypot(x, (z - 31) * 1.05) < 9.6 && Math.hypot(x, (z - 31) * 1.05) > 4.4); return drive ? [L.lawn, L.gravel, 1, v] : [L.lawn, L.dirt, clamp(fbm(x * .2, z * .2 + 5, 3) * 2.4 - 1.15), v]; } if (p.d < 5) return [L.forest, L.dirt, clamp((1.75 - p.d + (fbm(x * .5, z * .5, 2) - .5) * 1.1) / .9), v]; return [L.forest, L.rock, clamp((s - .2) * 5), v]; };
+    const mt = (x, z, s) => { const p = pathAt(x, z), y = Math.max(Math.abs(x) - YARD.x, z - YARD.z1, YARD.z0 - z); const v = .74 + fbm(x * .06, z * .06, 2) * .5; if (y < 1.5) { const e = driveD(x, z) + (fbm(x * .7, z * .7, 2) - .5) * .5; return e > -2 ? [L.lawn, L.gravel, smooth(-.55, .35, e), v] : [L.lawn, L.dirt, clamp(fbm(x * .2, z * .2 + 5, 3) * 2.4 - 1.15) * smooth(-2, -3.4, e), v]; } if (p.d < 5) return [L.forest, L.dirt, clamp((1.75 - p.d + (fbm(x * .5, z * .5, 2) - .5) * 1.1) / .9), v]; return [L.forest, L.rock, clamp((s - .2) * 5), v]; };
     for (let x = -162; x < 162; x += 54) for (let j = 0; j < 5; j++) { const fine = j > 2 && Math.abs(x + 27) < 40; const cols = span(x, x + 54, fine ? 1 : 2); const rows = span(j / 5, (j + 1) / 5, fine ? 1 / 270 : 1 / 135); this.cell(add3(surface(cols, rows, (cx, r) => { const z0 = -108, z1 = roadZ(cx) - 3.75 / Math.max(.75, roadDir(cx).c), z = lerp(z0, z1, r); if (fine && r === .6 && (cx - x) % 2 > .5) return [cx, (heightAt(cx - 1, z) + heightAt(cx + 1, z)) / 2, z]; return [cx, heightAt(cx, z), z]; }, mt), MAT.std), x + 27, 300, -80 + j * 58); }
   }
   cell(m, x, r, z = null) { this.g.add(m); this.cells.push({ m, x, z: z ?? roadZ(x), r }); return m; }
@@ -94,6 +94,7 @@ export class Outdoors {
     }
     for (let i = 0; i < 6600; i++) { const x = R.range(-46, 72), z = R.range(47, 124); const p = pathAt(x, z); if (p.d < 2 || p.d > 20 || roadD(x, z) > -5.6) continue; if (R() < p.d / 26) continue; const k = R(); put(k < .42 ? 'fern' : k < .86 ? 'tuft' : 'bush', x, z, R.range(.6, 1.45), R() * 6.28, R.range(.6, 1.05)); }
     for (let i = 0; i < 4200; i++) { const x = R.range(-40, 40), z = R.range(-51, 47); if (Math.abs(x) < 23.6 && z < 19.6 && z > -48.5) continue; if (Math.abs(x) < 4 && z > 18) continue; if (Math.abs(Math.hypot(x, z - 31) - 7) < 3 && R() < .93) continue; put('tuft', x, z, R.range(.35, .95), R() * 6.28, R.range(.6, 1)); }
+    this.yard(put, under);
     const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), cc = new THREE.Color();
     // forest floor along the trail
     const place = (off, p, f) => { for (let i = 3; i < PATHLINE.length - 4; i++) { if (R() > p) continue; const [ax, az] = PATHLINE[i], [bx, bz] = PATHLINE[i + 1], l = Math.hypot(bx - ax, bz - az), s = R() < .5 ? -1 : 1, d = R.range(...off) * s, x = ax - (bz - az) / l * d, z = az + (bx - ax) / l * d; if (pathAt(x, z).d < off[0] * .97) continue; f(x, z); } };
@@ -109,7 +110,24 @@ export class Outdoors {
       const N = this.near.get(k) || this.near.set(k, { R: R1, list: [], ms: [] }).get(k); if (kit.far) l.forEach((e, i) => N.list.push([e[0], e[2], mats[i], e[5]]));
       const g = kit.far || kit.near, reach = tree ? 150 : kit.far ? 64 : 36; for (const [geo, mat] of [[g.t, solid(kit.far ? -R1 : 0, reach)], [g.f, kit.m && fol(kit.m, kit.far ? -R1 : 0, reach)]]) { if (!geo) continue; const im = new THREE.InstancedMesh(geo, mat, l.length); if (shared) { im.instanceMatrix = shared; im.instanceColor = tint; } else { l.forEach((e, i) => { im.setMatrixAt(i, mats[i]); im.setColorAt(i, cc.setScalar(e[5])); }); shared = im.instanceMatrix; tint = im.instanceColor; } im.computeBoundingSphere(); im.castShadow = tree; im.receiveShadow = true; im.matrixAutoUpdate = false; im.visible = false; this.g.add(im); this.cells.push({ m: im, x: c.x, z: c.z, r: reach }); }
     }
-    for (const [k, N] of this.near) { if (!N.list.length) continue; N.list.sort((a, b) => a[0] - b[0]); const cap = TREE(k) ? 220 : /tuft/.test(k) ? 760 : 380, kit = KIT[k]; let shared = null, tint = null; for (const [geo, mat] of [[kit.near.t, solid(N.R)], [kit.near.f, kit.m && fol(kit.m, N.R)]]) { if (!geo) continue; const im = new THREE.InstancedMesh(geo, mat, cap); if (shared) { im.instanceMatrix = shared; im.instanceColor = tint; } else { im.setColorAt(0, cc.setScalar(1)); shared = im.instanceMatrix; tint = im.instanceColor; shared.setUsage(THREE.DynamicDrawUsage); tint.setUsage(THREE.DynamicDrawUsage); } im.count = 0; im.frustumCulled = false; im.castShadow = !TREE(k) && !/tuft/.test(k); im.receiveShadow = true; im.matrixAutoUpdate = false; this.g.add(im); N.ms.push(im); } N.cap = cap; }
+    for (const [k, N] of this.near) { if (!N.list.length) continue; N.list.sort((a, b) => a[0] - b[0]); const cap = TREE(k) ? 220 : /tuft/.test(k) ? 1000 : 420, kit = KIT[k]; let shared = null, tint = null; for (const [geo, mat] of [[kit.near.t, solid(N.R)], [kit.near.f, kit.m && fol(kit.m, N.R)]]) { if (!geo) continue; const im = new THREE.InstancedMesh(geo, mat, cap); if (shared) { im.instanceMatrix = shared; im.instanceColor = tint; } else { im.setColorAt(0, cc.setScalar(1)); shared = im.instanceMatrix; tint = im.instanceColor; shared.setUsage(THREE.DynamicDrawUsage); tint.setUsage(THREE.DynamicDrawUsage); } im.count = 0; im.frustumCulled = false; im.castShadow = !TREE(k) && !/tuft/.test(k); im.receiveShadow = true; im.matrixAutoUpdate = false; this.g.add(im); N.ms.push(im); } N.cap = cap; }
+  }
+  // the grounds, gone wild: long grass in drifts, brush against every wall, a few young trees. Its own dice, so the path stays as it was
+  yard(put, under) {
+    const R = rng(4242), turn = () => R() * 6.283, keep = (x, z, m = 0) => Math.abs(x) < 23.4 + m && z < 19.5 + m && z > -48.7, free = (x, z, r = .3) => driveD(x, z) < -r && !keep(x, z) && !(Math.abs(x) < 3.2 && z < 23);
+    for (let i = 0; i < 15500; i++) { const x = R.range(-39.6, 39.6), z = R.range(-51, 46.8); if (!free(x, z, .15)) continue; const w = fbm(x * .13 + 7, z * .13, 3), edge = Math.min(39.8 - Math.abs(x), 47 - z), tall = smooth(.42, .66, w) + smooth(4, .5, edge) * .7 + smooth(1.6, .2, -driveD(x, z)) * .35; if (R() > .44 + tall) continue; put('tuft', x, z, R.range(.5, .8) + tall * R.range(.2, .75), turn(), R.range(.55, .95)); }
+    // weeds in the gravel, thick at its edges and round the foot of the fountain
+    for (let i = 0; i < 900; i++) { const a = turn(), f = R() < .35, r = f ? R.range(2.85, 3.5) : R.range(3, 9.6), x = Math.cos(a) * r, z = 31 + Math.sin(a) * r; if (!f && R() > smooth(1.8, .1, driveD(x, z)) * .7 + .02) continue; put(R() < .8 ? 'tuft' : 'dock', x, z, R.range(.3, f ? .85 : .55), turn(), R.range(.6, .95)); }
+    // brush: along the garden wall, the foot of the house, and in islands on the lawns
+    const kinds = r => r < .36 ? 'bush' : r < .72 ? 'fern' : 'dock', shrub = (x, z, s = 1) => { if (!free(x, z, .9)) return; const k = kinds(R()), v = s * (k === 'bush' ? R.range(.8, 1.45) : R.range(.8, 1.4)); put(k, x, z, v, turn(), R.range(.55, 1)); };
+    for (let i = 0; i < 620; i++) { const s = R() < .5 ? -1 : 1; if (i % 3) shrub(s * (39.2 - R() * R() * 5), R.range(-50, 46)); else { const x = R.range(-38, 38); if (Math.abs(x) > 3.6) shrub(x, 46.2 - R() * R() * 4.5); } }
+    for (let i = 0; i < 190; i++) { const s = R() < .5 ? -1 : 1, x = s * R.range(3.4, 22.4), k = R(); put(k < .55 ? 'fern' : k < .85 ? 'dock' : 'tuft', x, R.range(20.4, 22.1), R.range(.6, 1.15), turn(), R.range(.6, 1)); }
+    for (let i = 0; i < 26; i++) { const s = i % 2 ? 1 : -1, cx = s * R.range(13, 37), cz = R.range(23, 44), n = R.int(5, 13); for (let k = 0; k < n; k++) shrub(cx + R.range(-1.8, 1.8), cz + R.range(-1.8, 1.8), .95); }
+    for (let i = 0; i < 30; i++) { const s = i % 2 ? 1 : -1, cx = s * R.range(25.5, 38), cz = R.range(-46, 17), n = R.int(4, 10); for (let k = 0; k < n; k++) shrub(cx + R.range(-1.6, 1.6), cz + R.range(-1.6, 1.6)); }
+    // young trees nobody planted, kept out from between the path and the lit window
+    for (const [k, x, z, s] of [['b6', -20, 41, 1.05], ['b6', 22.5, 42.5, .95], ['b6', -34.5, 30, 1.2], ['b6', 34, 24, 1.1], ['b4', -35.5, 40.5, .8], ['b4', 36, 36, .8], ['b6', -33, -6, 1.15], ['b6', 32.5, -14, 1.1], ['b4', -34.5, -30, .85], ['b4', 35, -34, .85], ['b6', 28.5, 8, .8], ['b6', -15.5, 37.5, .7]]) { const v = Math.min(s, under(k, s, x, z)); if (v < .4) continue; put(k, x, z, v, turn(), R.range(.7, 1)); this.colliders.push({ x, z, r: (k === 'b6' ? .16 : .36) * v }); }
+    for (const [x, z, k] of [[-18, 32.5, 'log1'], [25, 35, 'log2'], [-29, 33, 'stump'], [30, 40, 'stump2'], [-27.5, -12, 'log2']]) { put(k, x, z, 1, turn(), .85); this.colliders.push({ x, z, r: .45 }); }
+    for (let i = 0; i < 46; i++) { const x = R.range(-38, 38), z = R.range(22, 46); if (free(x, z, .4)) put('r' + R.int(1, 4), x, z, R.range(.08, .24), turn(), R.range(.75, 1.05)); }
   }
   // choose which close-up models exist this moment
   nearby(cam) {

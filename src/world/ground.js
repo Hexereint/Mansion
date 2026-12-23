@@ -31,6 +31,8 @@ export function heightAt(x, z) {
   const p = pathAt(x, z); if (p.d < 9) { const py = lerp(ry - .12, YARD.y, p.t); const bank = smooth(1.3, 3.6, p.d); hol = lerp(py + n2 * .16 + Math.min(p.d, 1.4) * .05, Math.max(hol, py - .3) + .75 * bank * (1 - smooth(5, 9, p.d)), bank); }
   return lerp(gen, hol, w);
 }
+// how far inside the gravel a point of the grounds is: the drive from the gate, and the turning circle round the fountain
+export const driveD = (x, z) => { const r = Math.hypot(x, z - 31); return Math.max(Math.min(3.4 - Math.abs(x), z - 18), Math.min(9.6 - r, r - 3)); };
 // where the player may walk outdoors
 export function walkable(x, z) {
   const iy = inYard(x, z); if (iy < -.35) return true; if (Math.abs(roadD(x, z)) < 4.75) return x > -48 && x < 78;

@@ -1,7 +1,7 @@
 // Every surface in the game is drawn here in code: one 256px texture array, so the
 // whole world shares a single material. Alpha carries height (used for bump).
 import * as THREE from 'three';
-import { fbm, noise, rng, clamp, lerp } from '../core/util.js';
+import { fbm, noise, rng, clamp, lerp, smooth } from '../core/util.js';
 export const S = 256;
 export const LAYERS = [];           // {name,tile,rough,grain}
 export const L = {};                // name -> index
@@ -31,6 +31,10 @@ const tiles = (a, b, n, grout = 0x5a554a, gw = .035, gl = .1) => px((u, v) => {
 const fabric = (c, k = .14, sz = 64) => px((u, v) => { const a = Math.sin(u * Math.PI * 2 * sz) * Math.sin(v * Math.PI * 2 * sz); const m = 1 + a * k + (N(u, v, 6, 4) - .5) * .3; const q = hex(c); return grime([q[0] * m, q[1] * m, q[2] * m, .5 + a * .25], u, v, .18); });
 const rough = (a, b, f, o = 5, hk = 1) => px((u, v) => { const n = N(u, v, f, o), m = N(u + .5, v + .2, f * 4, 3); return [...mixc(hex(a), hex(b), clamp(n * 1.5 - .25 + (m - .5) * .5)), clamp(.5 + (n - .5) * hk + (m - .5) * .4)]; });
 const speck = (base, cols, f, dens, k = .3) => px((u, v, x, y) => { const n = N(u, v, 8, 4); let c = hex(base).map(q => q * (.75 + n * .5)); const s = noise(u * f, v * f, f), t = noise(u * f + 31, v * f + 7, 0); let h = .4 + n * .2; if (s > 1 - dens) { const cc = hex(cols[Math.floor(t * 7.99) % cols.length]); c = cc.map(q => q * (.7 + s * .4)); h = .8; } return grime([...c, h], u, v, k); });
+// loose stones: each cell of the pattern is one, domed, with dirt between
+const pebbled = (F, gap, cols) => { const H = (i, j, k) => { const s = Math.sin((((i % F) + F) % F) * 127.1 + (((j % F) + F) % F) * 311.7 + k * 74.7) * 43758.5453; return s - Math.floor(s); }; return px((u, v) => { const x = u * F, y = v * F, X = Math.floor(x), Y = Math.floor(y); let a = 9, b = 9, id = 0; for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) { const cx = X + i + .5 + (H(X + i, Y + j, 1) - .5) * .8, cy = Y + j + .5 + (H(X + i, Y + j, 2) - .5) * .8, d = Math.hypot(x - cx, y - cy) * (.8 + .5 * H(X + i, Y + j, 3)); if (d < a) { b = a; a = d; id = H(X + i, Y + j, 4); } else if (d < b) b = d; } const e = clamp((b - a) * 3.2), n = N(u, v, 24, 3), c = hex(cols[Math.floor(id * cols.length * .999)]).map((q, i) => lerp(hex(gap)[i], q * (.70 + id * .25 + n * .3), smooth(.12, .5, e))); return grime([...c, .15 + .75 * Math.sqrt(e) * (.6 + .4 * id)], u, v, .3); }); };
+// mown once, long ago: short blades lying every way over thatch
+const turf = d => { const R = (() => { let s = 77; return () => (s = (s * 16807) % 2147483647) / 2147483647; })(), z = new Float32Array(S * S).fill(.12); px((u, v) => { const n = N(u, v, 10, 4); return [30 + n * 16, 30 + n * 15, 16 + n * 8, .12 + n * .1]; })(d); for (let i = 0; i < 9500; i++) { const f = i / 9500, a = R() * 6.283, l = 5 + R() * 11, q = R(), dry = q < .16, k = (.5 + f * .55) * (.8 + R() * .4), c = dry ? [92, 80, 46] : q < .5 ? [58, 72, 32] : [48, 64, 27]; let x = R() * S, y = R() * S, w = a; for (let t = 0; t < l; t++) { w += (R() - .5) * .16; x += Math.cos(w); y += Math.sin(w); const p = ((Math.floor(y) % S + S) % S) * S + (Math.floor(x) % S + S) % S, h = .2 + f * .6 + .15 * Math.sin(t / l * 3.14); if (h < z[p] - .1) continue; z[p] = h; const m = k * (.72 + .45 * t / l); for (let e = 0; e < 3; e++) d[p * 4 + e] = c[e] * m; d[p * 4 + 3] = clamp(h) * 255; } } };
 const brick = (cols, rows, mortar, wavy = .0, perRow = 0) => px((u, v) => {
   const uu = u + (N(u, v, 4, 2) - .5) * wavy, vv = v + (N(u + .4, v, 4, 2) - .5) * wavy; const r = Math.floor(vv * rows), fy = vv * rows - r; const pr = perRow || rows / 2; const x = ((uu * pr + (r % 2) * .5) % pr + pr) % pr, i = Math.floor(x), fx = x - i;
   const id = noise(i * 3.7 + .5, ((r % rows) + rows) % rows * 9.1 + .5); const e = Math.min(fx * 2, (1 - fx) * 2, fy, 1 - fy); const m = N(u, v, 12, 4); if (e < .075) return grime([...hex(mortar).map(q => q * (.7 + m * .5)), .1], u, v, .3);
@@ -109,10 +113,10 @@ def('cardboard', .8, .97, px((u, v) => { const n = N(u, v, 6, 4), l = Math.sin(v
 def('wicker', .4, .95, px((u, v) => { const a = Math.floor(u * 16), b = Math.floor(v * 16), h = (a + b) % 2 ? Math.sin((u * 16 % 1) * Math.PI) : Math.sin((v * 16 % 1) * Math.PI); return [150 * (.4 + h * .6), 112 * (.4 + h * .6), 66 * (.4 + h * .6), h]; }));
 def('soil', 1.2, .98, rough(0x1d140d, 0x4a3524, 9));
 def('asphalt', 3, .9, px((u, v) => { const n = N(u, v, 4, 4), s = noise(u * 128, v * 128, 128), c = Math.abs(N(u + .1, v + .8, 4, 5) - .5) < .008; const q = (44 + n * 26 + (s - .5) * 34) * (c ? .35 : 1); return [q, q, q * 1.04, c ? 0 : .4 + s * .3]; }));
-def('gravel', 1.4, .97, speck(0x4b453a, [0x6e675a, 0x7f7768, 0x59534a, 0x8b8473], 64, .55));
+def('gravel', 1.4, .97, pebbled(42, 0x2c2820, [0x6a6358, 0x7b7466, 0x565047, 0x878071, 0x6e6250, 0x4c4a48]));
 def('dirt', 2.4, .98, speck(0x3c2e20, [0x5c4a36, 0x6b5a46, 0x4a3828, 0x2c2118], 64, .16));
 def('forest', 2.6, .98, speck(0x2a2418, [0x4b3a20, 0x5a4422, 0x3b3f20, 0x33291a, 0x6b4a24, 0x26301a], 48, .5));
-def('lawn', 2, .98, speck(0x27311b, [0x35431f, 0x3f4a26, 0x2a381c, 0x4c4c2a], 128, .5));
+def('lawn', 1.6, .98, turf);
 def('rock', 2.6, .95, px((u, v) => { const n = N(u, v, 4, 6), c = Math.pow(1 - Math.abs(N(u + .3, v + .3, 5, 4) - .5) * 2, 10); const m = N(u + .7, v + .1, 5, 4) > .6; const q = 46 + n * 62 - c * 34; return [m ? q * .82 : q, m ? q * .95 : q * .98, m ? q * .66 : q * .93, n - c * .5]; }));
 def('moss', .7, .98, px((u, v) => { const n = N(u, v, 9, 4), f = noise(u * 90, v * 90, 90), c = noise(u * 34 + 3, v * 34, 34); const q = .34 + n * .5 + f * .34; return [66 * q + c * 12, 84 * q + c * 12, 30 * q, .35 + n * .3 + f * .35]; }));
 def('skin', .11, .62, px((u, v) => { const p = noise(u * 110, v * 110, 110), n = N(u, v, 5, 4), l = Math.pow(1 - Math.abs(N(u + .2, v * 1.6, 9, 3) - .5) * 2, 14), k = Math.pow(1 - Math.abs(N(u * 1.4, v + .6, 14, 2) - .5) * 2, 16); const q = 226 + (n - .5) * 40 - l * 11 - k * 6 - (p > .8 ? 7 : 0); return [q + 8 * n, q * (.965 + n * .03), q * (.94 + n * .05), .6 + p * .12 - l * .22 - k * .12]; }));
