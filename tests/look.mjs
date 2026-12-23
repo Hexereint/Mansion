@@ -2,7 +2,7 @@
 import { open } from './lib.mjs';
 const V = {
   title: () => { }, 
-  roadside: () => { __game.begin('rationalist'); T(1.4); T(4.2); }, seat: () => { __game.begin('rationalist'); T(1.4 + 9); }, above: () => { __game.begin('rationalist'); T(1.4 + 6.5 + 9 + 2.4); }, breakdown: () => { __game.begin('rationalist'); T(1.4 + 21 + 5.5); }, stopped: () => { __game.begin('rationalist'); let n = 0; while (!__game.drive.stopped && n++ < 80) T(1); T(2); __n = n; },
+seat: () => { __game.begin('rationalist'); T(1.4 + 9); }, breakdown: () => { __game.begin('rationalist'); let n = 0; while (!__game.drive.dead && n++ < 80) T(.5); T(2); }, stopped: () => { __game.begin('rationalist'); let n = 0; while (!__game.drive.stopped && n++ < 80) T(1); T(2); __n = n; },
   car: () => { S('rationalist'); __game.getOut(); T(2.4); }, carT: () => { S('rationalist'); __game.getOut(); T(2.4); __game.S.torchOn = true; T(1); },
   path: () => { P('stranger', 13, 101, 0, .9); }, house: () => { P('rationalist', 3, 38, 0, .1); }, front: () => { P('rationalist', 0, 27, 0, 0); },
   dining: () => R('Dining', .2), storm: () => { P('stranger', 0, 15, 0, 0); __game.S.torchOn = false; T(3); F(); },

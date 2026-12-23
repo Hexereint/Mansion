@@ -101,13 +101,8 @@
     "matchesPerBox": 6
   },
   "drive": {
-    "_about": "Fixed cutscene. Each shot: view, where the car starts (metres along the road, counting down to the barrier), seconds. The last shot runs until the car has stopped.",
-    "shots": [
-      { "view": "roadside", "x": 846, "t": 6.5 },
-      { "view": "seat", "x": 640, "t": 9 },
-      { "view": "above", "x": 452, "t": 5.5 },
-      { "view": "seat", "x": 150, "t": 0 }
-    ],
+    "_about": "Fixed cutscene, seen from the driver's seat all the way. startX: where it begins, in metres along the road, counting down to the barrier. speed in metres a second.",
+    "startX": 560,
     "speed": 15,
     "breakdownX": 118,
     "stopX": 17.5,

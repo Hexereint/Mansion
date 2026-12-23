@@ -8,7 +8,7 @@ const check = (n, ok, info = '') => { if (!ok) bad++; log.push(`${ok ? 'ok  ' : 
 const leg = async (n, f, a) => { try { check(n, true, JSON.stringify(await J(f, a))); } catch (e) { check(n, false, e.message.split('\n')[0]); throw e; } };
 try {
   await t.page.addScriptTag({ content: fs.readFileSync('tests/walker.js', 'utf8') });
-  await J(id => { __game.begin(id); T.furnish(); T.wait(2); }, id); check('drive begins', await J(() => __game.mode === 'drive' && !__game.drive.stopped && __game.drive.shot === 0));
+  await J(id => { __game.begin(id); T.furnish(); T.wait(2); }, id); check('drive begins', await J(() => __game.mode === 'drive' && !__game.drive.stopped && __game.drive.far < .2));
   await leg('the drive plays by itself and gets them out', () => { let s = 0; while (__game.mode !== 'foot' && s < 90) { T.wait(1); s++; } if (__game.mode !== 'foot') throw Error('still ' + __game.mode); return s; });
   await J(() => T.wait(2)); check('drizzle, no storm yet', await J(() => __game.wet > .2 && __game.wet < .6 && !__game.S.flags.storm)); if (process.env.SHOTS) await t.shot(`play-${id}-car`);
   await leg('walks the path to the house', () => T.walk(__game.trail.concat([[-3.6, 32], [-2, 25]])));

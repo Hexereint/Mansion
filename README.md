@@ -1,6 +1,6 @@
 # Horroric Dream Mansion
 
-A first-person horror game built entirely in three.js. You drive a mountain road at dusk, the car dies beside a broken barrier, and a forest path leads to a very large house. All models, textures and sounds are made in code. There are no downloaded assets.
+A first-person horror game built entirely in three.js. You drive a mountain road at dusk, the car dies beside a broken barrier, and a forest path leads to a very large house. All models and textures are made in code. The sounds are cut from public-domain (CC0) recordings, credited in `docs/SOUNDS.md`.
 
 ## Run it
 
@@ -17,7 +17,7 @@ Desktop browser with keyboard, mouse and WebGL 2.
 
 | Key | Action |
 | --- | --- |
-| W A S D, mouse | walk and look (W, A, S, D also drive the car) |
+| W A S D, mouse | walk and look (the drive at the start plays by itself; Space skips it) |
 | Shift | hurry |
 | E | doors, keys, telephone, car |
 | F | torch |
@@ -42,7 +42,7 @@ The way up: grand stairs, stair C, a locked gate on floor 2 (the key is in the N
 - `data/dialogue.json`: every line. Lines marked as drafts were written to fill gaps and should be replaced from Haunted_Mansion.md.
 - `data/layout.json`: rooms, doors and stairs, taken from the floor plans by `tools/extract-plan.mjs`.
 - `tools/sculpt/`: the three characters, sculpted in code from scratch. `node tools/sculpt/pack.mjs` rebuilds `src/game/cast.json` after a change.
-- `tools/bake/`: works out the stored light and surfaces in `public/g` and `public/t`. After changing a hand or torch model, run `npm run build && node tools/bake/hold.mjs`, then build again.
+- `tools/bake/`: works out the stored light and surfaces in `public/g` and `public/t`. After changing a hand or torch model, run `npm run build && node tools/bake/hold.mjs`, then build again. `tools/bake/sound.py` downloads, cuts and levels the recordings into `public/s/sounds.json` and writes `docs/SOUNDS.md`; what to cut and how loud is listed in the script, and how loud each is played is at the top of `src/core/audio.js`.
 - `src/world/recipes.js`: one line per room saying what it is furnished with.
 
 ## Where the plans needed a decision
@@ -56,7 +56,9 @@ The way up: grand stairs, stair C, a locked gate on floor 2 (the key is in the N
 
 ```
 npm test                               # plays the game start to finish as all three characters, by keyboard
+node tests/limits.mjs                  # every material fits what any graphics card must allow
+node tests/sound.mjs                   # every sound exists, decodes and loops cleanly
 node tests/rules.mjs                   # torches, batteries, matches, wind, death
 ```
 
-Both run in headless Chromium through Playwright and need `npm run build` first.
+They all run in headless Chromium through Playwright and need `npm run build` first.

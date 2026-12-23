@@ -4,7 +4,7 @@ import { G, LIGHT, LAMPS, NP } from './light.js';
 import { glowing } from './surface.js';
 // Ground, plants and the meadow tree: the older painted materials, lit by the same torch, lamps and shadows as the house.
 export const U = {
-  uTex: { value: null }, uRough: { value: [] }, uBump: { value: [] }, uTime: { value: 0 }, uWind: { value: .5 }, uEye: { value: new THREE.Vector3() }, uWet: { value: 0 },
+  uTex: { value: null }, uLay: { value: null }, uTime: { value: 0 }, uWind: { value: .5 }, uEye: { value: new THREE.Vector3() }, uWet: { value: 0 },
 };
 const PARS = `
 varying vec3 vWPos; varying vec4 vTex2; uniform float uTime, uWet, uAOn; uniform vec4 uFP; uniform vec3 uFC; uniform sampler2D tAO; uniform vec2 uRes;
@@ -45,16 +45,16 @@ export function lit(params = {}, o = {}) {
 #endif
       vWPos=(modelMatrix*wpp).xyz; ${o.array ? 'vTex2=aTex; if(uSpace>=0.) vTex2.y=uSpace; vUvA=uv;' : 'vTex2=vec4(0.,uSpace,0.,0.);'}
       #include <project_vertex>`);
-    let f = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + PARS + (o.array ? 'uniform highp sampler2DArray uTex; uniform float uRough[' + LAYERS.length + ']; uniform float uBump[' + LAYERS.length + ']; varying vec2 vUvA; float gH;' + (o.tri ? 'varying vec3 vTP,vTN; vec4 triTex(float l){ vec3 w=pow(abs(normalize(vTN)),vec3(5.)); w/=w.x+w.y+w.z; vec3 q=vTP*vUvA.x; return texture(uTex,vec3(q.zy,l))*w.x+texture(uTex,vec3(q.xz,l))*w.y+texture(uTex,vec3(q.xy,l))*w.z; }' : '') : '') + (o.fpars || ''));
+    let f = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + PARS + (o.array ? 'uniform highp sampler2DArray uTex; uniform highp sampler2D uLay; vec2 lay(float l){ return texelFetch(uLay,ivec2(clamp(int(l+.5),0,textureSize(uLay,0).x-1),0),0).rg; } varying vec2 vUvA; float gH;' + (o.tri ? 'varying vec3 vTP,vTN; vec4 triTex(float l){ vec3 w=pow(abs(normalize(vTN)),vec3(5.)); w/=w.x+w.y+w.z; vec3 q=vTP*vUvA.x; return texture(uTex,vec3(q.zy,l))*w.x+texture(uTex,vec3(q.xz,l))*w.y+texture(uTex,vec3(q.xy,l))*w.z; }' : '') : '') + (o.fpars || ''));
     if (o.array) {
       f = f.replace('#include <map_fragment>', `
         vec4 tA=${o.tri ? 'triTex(floor(vTex2.x+.5))' : 'texture(uTex,vec3(vUvA,floor(vTex2.x+.5)))'};
         if(vTex2.z>0.){ vec4 tB=texture(uTex,vec3(vUvA,floor(vTex2.y+.5))); float k=smoothstep(.0,.35,vTex2.z-(1.-vTex2.z)*(tA.a-tB.a+.3)*1.2); k*=smoothstep(0.,.14,vTex2.z); tA=mix(tA,tB,clamp(k,0.,1.)); }
         gH=tA.a; diffuseColor.rgb*=tA.rgb;`)
         .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-        { vec3 sx=dFdx(-vViewPosition), sy=dFdy(-vViewPosition); vec2 dh=vec2(dFdx(gH),dFdy(gH))*uBump[int(vTex2.x+.5)]*${o.bump ?? '1.'}; float fd=length(vViewPosition); dh*=1./(1.+fd*.12); float ps=max(length(sx),length(sy)); dh=clamp(dh,-ps*.45,ps*.45); vec3 r1=cross(sy,normal), r2=cross(normal,sx); float det=dot(sx,r1); normal=normalize(abs(det)*normal-sign(det)*(dh.x*r1+dh.y*r2)); }`)
+        { vec3 sx=dFdx(-vViewPosition), sy=dFdy(-vViewPosition); vec2 dh=vec2(dFdx(gH),dFdy(gH))*lay(vTex2.x).g*${o.bump ?? '1.'}; float fd=length(vViewPosition); dh*=1./(1.+fd*.12); float ps=max(length(sx),length(sy)); dh=clamp(dh,-ps*.45,ps*.45); vec3 r1=cross(sy,normal), r2=cross(normal,sx); float det=dot(sx,r1); normal=normalize(abs(det)*normal-sign(det)*(dh.x*r1+dh.y*r2)); }`)
         .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
-        roughnessFactor=clamp(uRough[int(vTex2.x+.5)]+(.42-gH)*.22,.08,1.); // worn high spots are smoother than the hollows
+        roughnessFactor=clamp(lay(vTex2.x).r+(.42-gH)*.22,.08,1.); // worn high spots are smoother than the hollows
         { if(uWet>.01){ float up=smoothstep(.1,.85,inverseTransformDirection(normalize(vNormal),viewMatrix).y*(gl_FrontFacing?1.:-1.)), w=uWet*(.25+.75*up), pool=smoothstep(.62,.30,gH)*up; diffuseColor.rgb*=1.-w*.34; roughnessFactor=mix(roughnessFactor,mix(.46,.16,pool),w*.8); } }`)
         .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n '+(o.glow?'totalEmissiveRadiance*=diffuseColor.rgb;':'')+'totalEmissiveRadiance+=diffuseColor.rgb*vTex2.w;');
     }
@@ -70,7 +70,8 @@ export function lit(params = {}, o = {}) {
 }
 export const MAT = {};
 export function initMaterials(tex) {
-  U.uTex.value = tex; U.uRough.value = LAYERS.map(l => l.rough); U.uBump.value = LAYERS.map(l => Math.min(.028, l.tile * .0065));
+  U.uTex.value = tex; // roughness and depth of each painted layer, in a small picture: long lists of uniforms do not fit on most graphics cards
+  const n = tex.image.depth, d = new Float32Array(n * 4); for (let i = 0; i < n; i++) { d[i * 4] = LAYERS[i].rough; d[i * 4 + 1] = Math.min(.028, LAYERS[i].tile * .0065); } const t = U.uLay.value = new THREE.DataTexture(d, n, 1, THREE.RGBAFormat, THREE.FloatType); t.needsUpdate = true;
   MAT.std = lit({}, { array: true }); MAT.dbl = lit({ side: THREE.DoubleSide }, { array: true });
   MAT.glass = { name: 'glass' }; MAT.glow = glowing;
 }
