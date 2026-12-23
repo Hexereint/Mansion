@@ -26,7 +26,7 @@ export class Drive {
   camera(cam, dt) {
     const c = this.car.group, t = this.t, a = Math.min(1, this.v / 8); cam.position.copy(SEAT).applyMatrix4(c.matrixWorld); cam.position.y += this.g.eyeOffset + (noise(t * 5, 7) - .5) * .006 * a; this.lx = damp(this.lx, clamp(this.curve * -9, -.3, .3), 1.6, dt);
     let y = this.lx + (noise(t * .35, 3) - .5) * .10, p = -.095 + (noise(t * 6, 2) - .5) * .004 * a; if (!this.dead) { const g = smooth(.62, .72, noise(t * .21, 11)); p -= g * .16; }
-    if (this.dead) { const a = smooth(.6, 1.4, this.dead) * (1 - smooth(3.6, 4.6, this.dead)); p -= a * .30; y += a * .04; } if (this.stopped) { const a = smooth(.3, 1.7, this.still); y += a * .75; p += a * .03; }
+    if (this.dead) { const a = smooth(.6, 1.4, this.dead) * (1 - smooth(3.6, 4.6, this.dead)); p -= a * .30; y += a * .04; } if (this.stopped) { const a = smooth(.3, 1.7, this.still); y -= a * .52; p += a * .02; }
     cam.quaternion.copy(c.quaternion).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(p, y, (noise(t * 23, 5) - .5) * this.g.shakeV * .05, 'YXZ')));
   }
 }
