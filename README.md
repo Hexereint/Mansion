@@ -8,7 +8,7 @@ A first-person horror game built entirely in three.js. You drive a mountain road
 npm install
 npm run dev        # play at the address it prints
 npm run build      # normal build in dist/
-npm run build -- --mode single     # one self-contained HTML file in dist-single/
+npm run build -- --mode single     # the web version in dist-single/: index.html with its light (g/) and texture (t/) folders
 ```
 
 Desktop browser with keyboard, mouse and WebGL 2.
@@ -42,6 +42,7 @@ The way up: grand stairs, stair C, a locked gate on floor 2 (the key is in the N
 - `data/dialogue.json`: every line. Lines marked as drafts were written to fill gaps and should be replaced from Haunted_Mansion.md.
 - `data/layout.json`: rooms, doors and stairs, taken from the floor plans by `tools/extract-plan.mjs`.
 - `tools/sculpt/`: the three characters, sculpted in code from scratch. `node tools/sculpt/pack.mjs` rebuilds `src/game/cast.json` after a change.
+- `tools/bake/`: works out the stored light and surfaces in `public/g` and `public/t`. After changing a hand or torch model, run `npm run build && node tools/bake/hold.mjs`, then build again.
 - `src/world/recipes.js`: one line per room saying what it is furnished with.
 
 ## Where the plans needed a decision
