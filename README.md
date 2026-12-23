@@ -39,7 +39,7 @@ The way up: grand stairs, stair C, a locked gate on floor 2 (the key is in the N
 
 ## Changing things
 
-- `data/balance.json`: torch reach and side spill, haze, moonlight, colour strength, how far the eyes adjust (`look`), battery life, winding time, matches, walking speeds, where the meadow ends, what is found where, sound timing.
+- `data/balance.json`: torch reach and side spill, haze (`roadFog` for the end of the drive, `footFog` for how much of it is left on foot, `nightFog`), moonlight, colour strength, how far the eyes adjust (`look`), battery life, winding time, matches, walking speeds, where the meadow ends, what is found where, sound timing.
 - `data/dialogue.json`: every line. Lines marked as drafts were written to fill gaps and should be replaced from Haunted_Mansion.md.
 - `data/layout.json`: rooms, doors and stairs, taken from the floor plans by `tools/extract-plan.mjs`.
 - `tools/sculpt/`: the three characters, sculpted in code from scratch. `node tools/sculpt/pack.mjs` rebuilds `src/game/cast.json` after a change.
@@ -60,6 +60,7 @@ npm test                               # plays the game start to finish as all t
 node tests/limits.mjs                  # every material fits what any graphics card must allow
 node tests/sound.mjs                   # every sound exists, decodes and loops cleanly
 node tests/loading.mjs                 # the drive hides the loading: rooms ready in time, in small slices, nothing pops in
+node tests/peek.mjs                    # the lit window is hidden from most of the path and shows in a few places
 node tests/rules.mjs                   # torches, batteries, matches, wind, death
 ```
 

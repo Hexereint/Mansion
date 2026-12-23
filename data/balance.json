@@ -125,7 +125,10 @@
   "look": {
     "fov": 61.4,
     "indoorFog": 0,
-    "nightFog": 0.021,
+    "nightFog": 0.014,
+    "roadFog": 0.021,
+    "roadFogFrom": 0.45,
+    "footFog": 0.4,
     "duskFog": 0.0085,
     "moonAmbient": 0.72,
     "moonlight": 0.52,

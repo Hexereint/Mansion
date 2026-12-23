@@ -4,7 +4,7 @@ import { G, LIGHT, LAMPS, NP } from './light.js';
 import { glowing } from './surface.js';
 // Ground, plants and the meadow tree: the older painted materials, lit by the same torch, lamps and shadows as the house.
 export const U = {
-  uTex: { value: null }, uLay: { value: null }, uTime: { value: 0 }, uWind: { value: .5 }, uLod: { value: 1 }, uEye: { value: new THREE.Vector3() }, uWet: { value: 0 },
+  uFar: { value: 1 }, uTex: { value: null }, uLay: { value: null }, uTime: { value: 0 }, uWind: { value: .5 }, uLod: { value: 1 }, uEye: { value: new THREE.Vector3() }, uWet: { value: 0 },
 };
 const PARS = `
 varying vec3 vWPos; varying vec4 vTex2; uniform float uTime, uWet, uAOn; uniform vec4 uFP; uniform vec3 uFC; uniform sampler2D tAO; uniform vec2 uRes;
@@ -23,10 +23,10 @@ reflectedLight.indirectDiffuse+=roomFill(NW)*BRDF_Lambert(diffuseColor.rgb); if(
 // o.lod: metres at which the light model takes over from the close-up one (+ the close-up model, - the light one); o.reach: where it is gone.
 // Both are drawn while one turns into the other, each through the holes of the other, so nothing ever switches in one frame
 const motion = (o, flat) => `${o.sway ? `{ vec4 wp0=modelMatrix*${o.inst ? 'instanceMatrix*' : ''}vec4(0.,0.,0.,1.); float f=${o.sway}; float g=sin(uTime*1.1+wp0.x*.21+wp0.z*.17)*.6+sin(uTime*2.7+wp0.x*.9+position.y*1.7)*.25+.35; transformed.x+=f*g*uWind; transformed.z+=f*g*uWind*.6; }` : ''}
-      ${o.lod || o.reach ? `{ float d=distance((modelMatrix*instanceMatrix*vec4(0.,0.,0.,1.)).xz,uEye.xz), s=${o.lod ? `smoothstep(${(Math.abs(o.lod) * .66).toFixed(1)},${Math.abs(o.lod).toFixed(1)},d/uLod)` : '0.'}, e=${o.reach ? `1.-smoothstep(${(o.reach * .68).toFixed(1)},${o.reach.toFixed(1)},d)` : '1.'}; ${o.lod > 0 ? 'vec2 K=vec2(0.,1.-s);' : 'vec2 K=vec2(' + (o.lod ? '1.-s' : '0.') + ',e);'} ${flat ? 'transformed*=step(K.x,.5)*step(.5,K.y);' : 'vFd=K; transformed*=step(K.x,.999)*step(.001,K.y);'} }` : ''}`;// the same shape moving the same way, but only its depth: used for shadows and corner shading
+      ${o.lod || o.reach ? `{ float d=distance((modelMatrix*instanceMatrix*vec4(0.,0.,0.,1.)).xz,uEye.xz), s=${o.lod ? `smoothstep(${(Math.abs(o.lod) * .66).toFixed(1)},${Math.abs(o.lod).toFixed(1)},d/uLod)` : '0.'}, e=${o.reach ? `1.-smoothstep(${(o.reach * .68).toFixed(1)},${o.reach.toFixed(1)},d${o.reach > 99 ? '/uFar' : ''})` : '1.'}; ${o.lod > 0 ? 'vec2 K=vec2(0.,1.-s);' : 'vec2 K=vec2(' + (o.lod ? '1.-s' : '0.') + ',e);'} ${flat ? 'transformed*=step(K.x,.5)*step(.5,K.y);' : 'vFd=K; transformed*=step(K.x,.999)*step(.001,K.y);'} }` : ''}`;// the same shape moving the same way, but only its depth: used for shadows and corner shading
 export function depthOf(m) {
   if (m.userData.depth) return m.userData.depth; const o = m.userData.o || {}; const d = new THREE.MeshBasicMaterial({ map: m.alphaTest > 0 ? m.map : null, alphaTest: m.alphaTest, side: THREE.DoubleSide, colorWrite: false, fog: false });
-  d.onBeforeCompile = sh => { Object.assign(sh.uniforms, U, o.uniforms || {}); sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\nuniform float uTime,uWind,uLod; uniform vec3 uEye; varying vec3 vWPos; varying vec4 vTex2; ${o.pars || ''}`).replace('#include <project_vertex>', motion(o, true) + '\n' + (o.vert || '') + '\n#include <project_vertex>'); }; d.customProgramCacheKey = () => 'depth' + JSON.stringify([o.sway, o.vert, o.inst, o.lod, o.reach, o.pars]); return m.userData.depth = d;
+  d.onBeforeCompile = sh => { Object.assign(sh.uniforms, U, o.uniforms || {}); sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\nuniform float uTime,uWind,uLod,uFar; uniform vec3 uEye; varying vec3 vWPos; varying vec4 vTex2; ${o.pars || ''}`).replace('#include <project_vertex>', motion(o, true) + '\n' + (o.vert || '') + '\n#include <project_vertex>'); }; d.customProgramCacheKey = () => 'depth' + JSON.stringify([o.sway, o.vert, o.inst, o.lod, o.reach, o.pars]); return m.userData.depth = d;
 }
 // o.array: sample the shared texture array; o.sway: foliage motion; o.vert: extra vertex code on `transformed`
 export function lit(params = {}, o = {}) {
@@ -35,7 +35,7 @@ export function lit(params = {}, o = {}) {
   const uni = o.uniforms || {};
   m.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, U, G, uni, { uSpace: m.userData.space });
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\nuniform float uTime,uWind,uSpace,uLod; uniform vec3 uEye; ${o.lod || o.reach ? 'varying vec2 vFd;' : ''} varying vec3 vWPos; varying vec4 vTex2; ${o.array ? 'attribute vec4 aTex; varying vec2 vUvA;' : ''}${o.tri ? 'varying vec3 vTP,vTN;' : ''}\n${o.pars || ''}`)
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\nuniform float uTime,uWind,uSpace,uLod,uFar; uniform vec3 uEye; ${o.lod || o.reach ? 'varying vec2 vFd;' : ''} varying vec3 vWPos; varying vec4 vTex2; ${o.array ? 'attribute vec4 aTex; varying vec2 vUvA;' : ''}${o.tri ? 'varying vec3 vTP,vTN;' : ''}\n${o.pars || ''}`)
       .replace('#include <project_vertex>', `
       ${motion(o)}
       ${o.tri ? 'vTP=position; vTN=normal;' : ''}

@@ -1,10 +1,10 @@
 import * as THREE from 'three';
 import { Geo } from '../gfx/geo.js';
 import { L } from '../gfx/textures.js';
-import { floraTextures, floraKit, REACH, TREE } from './flora.js';
+import { floraTextures, floraKit, REACH, TREE, CROWN } from './flora.js';
 import { MAT, lit, U } from '../gfx/material.js';
 import { rng, clamp, lerp, smooth, noise, fbm } from '../core/util.js';
-import { heightAt, roadZ, roadY, roadDir, roadD, pathAt, PATHLINE, GAP, YARD } from './ground.js';
+import { heightAt, roadZ, roadY, roadDir, roadD, pathAt, PATHLINE, PATHLEN, GAP, YARD } from './ground.js';
 
 const add3 = (g, m, o = {}) => { const e = new THREE.Mesh(g, m); e.receiveShadow = true; e.castShadow = !!o.cast; e.matrixAutoUpdate = false; return e; };
 function surface(cols, rows, pos, tex) { // generic grid surface; tex -> [layerA, layerB, mix, tint]
@@ -72,20 +72,24 @@ export class Outdoors {
     const solid = (lod, reach = 0) => { const id = 'solid' + lod + ',' + reach; if (!made.has(id)) made.set(id, lit({}, { array: true, inst: true, sway: 'max(0.,position.y-1.)*.011', lod, reach })); return made.get(id); };
     this.fol = { leaf: fol('leaf', 0) }; const KIT = floraKit();
     const cells = new Map(); const C = 40, R = rng(77); const put = (k, x, z, s, ry, tint = 1) => { const id = Math.floor(x / C) + ',' + Math.floor(z / C); let c = cells.get(id); if (!c) cells.set(id, c = { x: (Math.floor(x / C) + .5) * C, z: (Math.floor(z / C) + .5) * C, k: {} }); (c.k[k] ??= []).push([x, heightAt(x, z), z, s, ry, tint]); };
-    // trees between the parked car and the lit window stay below the line of sight, so the light shows over their tops
-    const TALL = { s1: 16, s2: 21, s3: 12, b1: 12, b2: 9.5 }, limit = (x, z) => { const t = (122 - z) / 103; if (t < -.08 || t > 1) return 99; const c = lerp(15, 16.4, t), w = lerp(12, 5, t); if (Math.abs(x - c) > w) return 99; return lerp(14.2, 16.6, t) - .8 - heightAt(x, z); };
+    // The hollow is oak and elm, whose crowns hide the house. The lit window shows only from a few places on the path: PEEK, as shares of its length.
+    const PEEK = [.22, .47, .49, .84].map(t => { let l = t * PATHLEN; for (let i = 0; i < PATHLINE.length - 1; i++) { const [a, b] = PATHLINE[i], [c, d] = PATHLINE[i + 1], m = Math.hypot(c - a, d - b); if (l <= m) return [a + (c - a) * l / m, b + (d - b) * l / m]; l -= m; } }), WIN = [16.4, 17.35, 19.2];
+    const under = (k, s, x, z) => { for (const [px, pz] of PEEK) { const dx = WIN[0] - px, dz = WIN[2] - pz, L2 = dx * dx + dz * dz, t = ((x - px) * dx + (z - pz) * dz) / L2; if (t < 0 || t > 1) continue; const off = Math.hypot(px + dx * t - x, pz + dz * t - z), [H, W] = CROWN[k]; if (off > W * s + .15) continue; s = Math.min(s, (lerp(heightAt(px, pz) + 1.6, WIN[1], t) - .7 - heightAt(x, z)) / H); } return s; };
     // how far a plant's leaves and twigs reach sideways below head height, so that nothing brushes the face of whoever keeps to the path
     const wide = (k, s) => { let r = 0; const h = 2.3 / s; for (const g of [KIT[k].near.t, KIT[k].near.f]) if (g) { const p = g.attributes.position.array; for (let i = 0; i < p.length; i += 3) if (p[i + 1] < h) r = Math.max(r, Math.hypot(p[i], p[i + 2])); } return r * s; }, wides = new Map(), clear = (k, s, d) => { for (; s >= .3; s -= .1) { const n = Math.round(s * 10) / 10, id = k + n; if (!wides.has(id)) wides.set(id, wide(k, n)); if (wides.get(id) < d - .35) return n; } return 0; };
-    const tree = (x, z, thick) => { const q = R(); let k = q < .36 ? 's1' : q < .62 ? 's2' : q < .8 ? 's3' : q < .92 ? 'b1' : 'b2'; let s = R.range(.75, 1.25); const m = limit(x, z); if (m < 40) { if (TALL[k] * s > m) { k = 's3'; s = Math.min(s, m / TALL.s3); } if (s < .3) return; } const d = pathAt(x, z).d; if (d < 9) { let n = clear(k, s, d); if (n < s * .6 && m > 40) { k = R() < .5 ? 'b1' : 'b2'; n = clear(k, s, d); } if (!n) return; s = Math.min(s, n); } put(k, x, z, s, R() * 6.28, R.range(.75, 1.15)); if (thick) this.colliders.push({ x, z, r: .32 * s }); };
+    const tree = (x, z, thick, front) => {
+      let q = R(), s = R.range(.75, 1.25), k; const low = roadD(x, z) < -7 && Math.abs(x) < 165; if (!low) { if (x < 330 && R() < .3) k = q < .5 ? 'b3' : q < .8 ? 'b4' : 'b5'; else k = q < .36 ? 's1' : q < .62 ? 's2' : q < .8 ? 's3' : q < .92 ? 'b1' : 'b2'; put(k, x, z, s, R() * 6.28, R.range(.75, 1.15)); return; }
+      k = front && q < .5 ? 'b6' : q < .62 ? 'b3' : q < .8 ? 'b4' : q < .95 ? 'b5' : 'b1'; const d = pathAt(x, z).d, fit = k => { let n = under(k, s, x, z); if (d < 9) n = Math.min(n, clear(k, s, d)); return n; }; let n = fit(k); if (n < .55 && k !== 'b6') n = fit(k = 'b6'); if (n < .35) return; put(k, x, z, n, R() * 6.28, R.range(.75, 1.15)); if (thick) this.colliders.push({ x, z, r: (k === 'b6' ? .14 : .38) * n });
+    };
     // drive corridor
     for (let x = -300; x < 1490; x += 4.6) for (let d = -58; d < 62; d += 4.6) { const X = x + R.range(-2, 2), D = d + R.range(-2, 2); if (Math.abs(D) < 8.6) continue; if (R() < (Math.abs(D) > 34 ? .5 : .22)) continue; const q = roadDir(X), xx = X - q.s * D, zz = roadZ(X) + q.c * D; if (Math.abs(xx) < 165 && D < 0) continue; if (Math.abs(roadD(xx, zz)) < 8) continue; tree(xx, zz); }
     for (let x = -300; x < 1490; x += 1.5) for (const s of [-1, 1]) { const D = s * R.range(5.6, 11), q = roadDir(x), xx = x - q.s * D, zz = roadZ(x) + q.c * D; if (s < 0 && Math.abs(x - GAP.x) < 3.4) continue; if (Math.abs(roadD(xx, zz)) > 5.5) put(R() < .55 ? 'tuft' : R() < .7 ? 'fern' : 'bush', xx, zz, R.range(.7, 1.5), R() * 6.28, R.range(.6, 1)); }
     // the hollow: dense near the path so the trail feels walled in
-    for (let x = -160; x < 160; x += 3.1) for (let z = -106; z < 122; z += 3.1) { const X = x + R.range(-1.4, 1.4), Z = z + R.range(-1.4, 1.4); const iy = Math.max(Math.abs(X) - YARD.x, Z - YARD.z1, YARD.z0 - Z); if (iy < 2.2 || roadD(X, Z) > -8) continue; const p = pathAt(X, Z); if (p.d < 6) continue; const dn = p.d < 16 ? .5 : iy < 14 ? .72 : .34; if (R() < dn) tree(X, Z, p.d < 9); }
+    for (let x = -160; x < 160; x += 3.1) for (let z = -106; z < 122; z += 3.1) { const X = x + R.range(-1.4, 1.4), Z = z + R.range(-1.4, 1.4); const iy = Math.max(Math.abs(X) - YARD.x, Z - YARD.z1, YARD.z0 - Z); if (iy < 2.2 || roadD(X, Z) > -8) continue; const p = pathAt(X, Z); if (p.d < 6) continue; const dn = p.d < 16 ? .34 : iy < 14 ? .5 : .2; if (R() < dn) tree(X, Z, p.d < 9); }
     // two rows of trunks and a hedge of brush on both sides shut the path in
     const beside = (i, u, d) => { const [ax, az] = PATHLINE[i], [bx, bz] = PATHLINE[i + 1], l = Math.hypot(bx - ax, bz - az); return [ax + (bx - ax) * u - (bz - az) / l * d, az + (bz - az) * u + (bx - ax) / l * d]; };
     for (let i = 1; i < PATHLINE.length - 1; i++) for (const s of [-1, 1]) {
-      for (const [lo, hi, n] of [[2.7, 3.5, 1], [4.1, 5.8, 2]]) for (let k = 0; k < n; k++) { const [x, z] = beside(i, (k + R()) / n, s * R.range(lo, hi)); if (z < 50 || pathAt(x, z).d < lo * .95 || roadD(x, z) > -7.5) continue; tree(x, z, true); }
+      for (const [lo, hi, n] of [[2.7, 3.5, 1], [4.1, 5.8, 2]]) for (let k = 0; k < n; k++) { const [x, z] = beside(i, (k + R()) / n, s * R.range(lo, hi)); if (z < 50 || pathAt(x, z).d < lo * .95 || roadD(x, z) > -7.5) continue; tree(x, z, true, lo < 3); }
       for (let k = 0; k < 9; k++) { const d = R.range(1.75, 4.6), [x, z] = beside(i, R(), s * d); const e = pathAt(x, z).d; if (z < 49 || e < 1.7 || roadD(x, z) > -5.8) continue; const w = e > 2.2 && R() < .66, kind = w ? 'bush' : R() < .6 ? 'fern' : 'tuft', size = Math.min(w ? R.range(.9, 1.5) : R.range(.7, 1.25), clear(kind, 1.5, e + .5)); if (size < .3) continue; put(kind, x, z, size, R() * 6.28, R.range(.55, 1)); }
     }
     for (let i = 0; i < 6600; i++) { const x = R.range(-46, 72), z = R.range(47, 124); const p = pathAt(x, z); if (p.d < 2 || p.d > 20 || roadD(x, z) > -5.6) continue; if (R() < p.d / 26) continue; const k = R(); put(k < .42 ? 'fern' : k < .86 ? 'tuft' : 'bush', x, z, R.range(.6, 1.45), R() * 6.28, R.range(.6, 1.05)); }
@@ -126,6 +130,6 @@ export class Outdoors {
   update(cam, dt, far = 1) {
     U.uEye.value.copy(cam); const nl = this.nl; if (!nl || nl.k !== U.uLod.value || (nl.x - cam.x) ** 2 + (nl.z - cam.z) ** 2 > .6) { this.nearby(cam); this.nl = { x: cam.x, z: cam.z, k: U.uLod.value }; }
     this.dome.position.copy(cam); this.dome.updateMatrixWorld(); this.ridges.position.set(cam.x, cam.y - 6, cam.z); const n = this.skyU.night.value; for (const e of this.ridges.children) e.material.color.copy(e.material.userData.base).multiplyScalar(1 - n * .82 + this.skyU.flash.value * 1.5).lerp(this.g_fog ??= this.skyU.fogc.value, e.userData.far ?? .45);
-    if ((this.tk = (this.tk || 0) - dt) > 0) return; this.tk = .25; for (const c of this.cells) c.m.visible = Math.hypot(c.x - cam.x, c.z - cam.z) < c.r * far + 29;
+    if ((this.tk = (this.tk || 0) - dt) > 0) return; this.tk = .25; for (const c of this.cells) c.m.visible = Math.hypot(c.x - cam.x, c.z - cam.z) < c.r * far * (c.r === 150 ? U.uFar.value : 1) + 29;
   }
 }
