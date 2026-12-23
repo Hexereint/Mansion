@@ -1,6 +1,6 @@
 # Horroric Dream Mansion
 
-A first-person horror game built entirely in three.js. You drive a mountain road at dusk, the car dies beside a broken barrier, and a forest path leads to a very large house. All models and textures are made in code. The sounds are cut from public-domain (CC0) recordings, credited in `docs/SOUNDS.md`.
+A first-person horror game built entirely in three.js. You drive a mountain road at dusk, the car dies beside a broken barrier, and a forest path leads to a very large house. Nearly all models and textures are made in code; the three torches are models in `art/torches`. The sounds are cut from public-domain (CC0) recordings, credited in `docs/SOUNDS.md`.
 
 ## Run it
 
@@ -19,12 +19,13 @@ Desktop browser with keyboard, mouse and WebGL 2.
 | --- | --- |
 | W A S D, mouse | walk and look (the drive at the start plays by itself; Space skips it) |
 | Shift | hurry |
-| E | doors, keys, telephone, car |
+| E | doors, drawers, keys, telephone, car |
 | F | torch |
 | Tab | what you carry |
 | Esc or P | pause, settings |
 | Q | Rationalist: beam or lantern. Coward: strike or blow out a match |
 | R | Stranger: hold to wind the torch. The others: change batteries |
+| V | light or put out a candle (lighting one takes a match) |
 | T, then click, C, G, M | Rationalist's phone: photograph, camera, gallery, music |
 
 ## What is in this version
@@ -35,15 +36,17 @@ Desktop browser with keyboard, mouse and WebGL 2.
 - The mansion is built and sent to the graphics card behind the title, the drive and the walk, a few thousandths of a second per frame. If a slow machine is not ready when the car stops, the stop lasts up to 7 seconds longer.
 - Autosaves. Death puts you back at the latest one. You can walk out, go back to the car and leave at any time.
 
-The way up: grand stairs, stair C, a locked gate on floor 2 (the key is in the Nursery), stair B, the fourth-floor maze, stair A.
+The way up: grand stairs, then stair A on the west side, which climbs all the way to floor 5. Stair C on the east side goes to floor 4, past a locked gate on floor 2 (the key is in the Nursery, or unbolt it from above). Stair B is a third way between floors 3 and 4.
+
+The mansion has no working lights. Batteries (rare), matches and candles lie about in a few rooms and in some of the drawers.
 
 ## Changing things
 
-- `data/balance.json`: torch reach and side spill, haze (`roadFog` for the end of the drive, `footFog` for how much of it is left on foot, `nightFog`), moonlight, colour strength, how far the eyes adjust (`look`), battery life, winding time, matches, walking speeds, where the meadow ends, what is found where, sound timing.
+- `data/balance.json`: torch reach and side spill, haze (`roadFog` for the end of the drive, `footFog` for how much of it is left on foot, `nightFog`), moonlight, colour strength, how far the eyes adjust (`look`), battery life, winding time, matches, candles, what the drawers hold, walking speeds, where the meadow ends, what is found where, sound timing.
 - `data/dialogue.json`: every line. Lines marked as drafts were written to fill gaps and should be replaced from Haunted_Mansion.md.
 - `data/layout.json`: rooms, doors and stairs, taken from the floor plans by `tools/extract-plan.mjs`.
 - `tools/sculpt/`: the three characters, sculpted in code from scratch. `node tools/sculpt/pack.mjs` rebuilds `src/game/cast.json` after a change.
-- `tools/bake/`: works out the stored light and surfaces in `public/g` and `public/t`. After changing a hand or torch model, run `npm run build && node tools/bake/hold.mjs`, then build again. `tools/bake/sound.py` downloads, cuts and levels the recordings into `public/s/sounds.json` and writes `docs/SOUNDS.md`; what to cut and how loud is listed in the script, and how loud each is played is at the top of `src/core/audio.js`.
+- `tools/bake/`: works out the stored light and surfaces in `public/g` and `public/t`. `python3 tools/bake/torches.py` turns the torch models into what the game loads. After changing a hand or torch, run `npm run build && node tools/bake/hold.mjs`, then build again. `tools/bake/sound.py` downloads, cuts and levels the recordings into `public/s/sounds.json` and writes `docs/SOUNDS.md`; what to cut and how loud is listed in the script, and how loud each is played is at the top of `src/core/audio.js`.
 - `src/world/recipes.js`: one line per room saying what it is furnished with.
 
 ## Where the plans needed a decision
