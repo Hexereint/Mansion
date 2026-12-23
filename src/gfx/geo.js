@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { L, LAYERS } from './textures.js';
 import { split } from './surface.js';
 import { MAT } from './material.js';
-export const XN = ['glass', 'contents', 'glaze', 'enamel', 'burlap', 'castiron', 'copper', 'steel', 'lid', 'label', 'crate', 'card', 'tape', 'nail', 'counter', 'chrome', 'cloth']; XN.forEach((n, i) => { L[n] = 1000 + i; LAYERS[1000 + i] = { name: n, tile: 1, rough: .5, grain: ['crate', 'counter'].includes(n) }; });
+export const XN = ['glass', 'contents', 'glaze', 'enamel', 'burlap', 'castiron', 'copper', 'steel', 'lid', 'label', 'crate', 'card', 'tape', 'nail', 'counter', 'chrome', 'cloth', ...['rationalist', 'stranger', 'coward'].flatMap(k => [3, 5, 7].map(r => `torch_${k}_${r}`))]; XN.forEach((n, i) => { L[n] = 1000 + i; LAYERS[1000 + i] = { name: n, tile: 1, rough: .5, grain: ['crate', 'counter'].includes(n) }; });
 export const X = { inst: 0, smooth: false };
 const roundProf = (pr, smooth) => { const n = pr.length; if (n < 3) return pr; const out = [];
   if (smooth) { for (let i = 0; i < n - 1; i++) { const p0 = pr[Math.max(0, i - 1)], p1 = pr[i], p2 = pr[i + 1], p3 = pr[Math.min(n - 1, i + 2)]; for (let k = 0; k < 4; k++) { const t = k / 4, t2 = t * t, t3 = t2 * t; const f = e => .5 * (2 * p1[e] + (p2[e] - p0[e]) * t + (2 * p0[e] - 5 * p1[e] + 4 * p2[e] - p3[e]) * t2 + (3 * p1[e] - p0[e] - 3 * p2[e] + p3[e]) * t3); out.push([Math.max(0, f(0)), f(1)]); } } out.push(pr[n - 1]); return out; }

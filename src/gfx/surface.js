@@ -4,14 +4,15 @@ import { G, LIGHT, LAMPS, PROBES, NP, idx, HELD, DOORWAY } from './light.js';
 import { LAYERS } from './textures.js';
 import { fbm } from '../core/util.js';
 import { shade, HOLD } from './hold.js';
+import { TORCH } from './torches.js';
 const VERT = `
 in vec4 tint; out vec3 vP,vN,vQ,vM; out vec2 vUv; out vec4 vC; flat out float vS;
 #ifdef HAND
-in vec4 aSelf,aLan; out vec4 vBent; out float vLan;
+uniform float uAOn; in vec4 aSelf,aLan; out vec4 vBent; out float vLan;
 #endif
 void main(){ vec4 w=modelMatrix*vec4(position,1.); vP=w.xyz; vQ=position; vM=normal.xyz; vN=mat3(modelMatrix)*normal.xyz; vUv=uv; vC=tint; vS=floor(aSp*127.+127.5); gl_Position=projectionMatrix*viewMatrix*w;
 #ifdef HAND
- gl_Position.z=gl_Position.z*.08-gl_Position.w*.92; vBent=vec4(mat3(modelMatrix)*aSelf.xyz,aSelf.w); vLan=aLan.x;
+ if(uAOn>-.5) gl_Position.z=gl_Position.z*.08-gl_Position.w*.92; /* in a mirror they stand where they really are */ vBent=vec4(mat3(modelMatrix)*aSelf.xyz,aSelf.w); vLan=aLan.x;
 #endif
 }`.replace('in vec4 tint;', 'in vec4 tint; in float aSp;');
 const FRAG = `
@@ -140,7 +141,7 @@ void main(){
   #endif
   float fr=.04+.96*pow(1.-nv,5.); oC=vec4(c,clamp(dst+fr*.7+pow(1.-nv,2.)*.22,0.,.92)); return;
 #endif
-  oC=vec4(min(c,vec3(200.)),1.);
+  oC=vec4(min(c,vec3(uAOn<-.5?6.:200.)),1.); // no glints in a mirror
 }`;
 const D = (tex, o = {}) => ({ tex, ...o });
 const wood = { M: ['M_UV', 'TINT'], dust: .4 }, wall = (t, n, o = {}) => D(t, { n, M: ['M_WORLD', 'FREEV', 'TINT'], still: 1, f0: .025, ...o }), floor = (t, o = {}) => D(t, { M: ['M_WORLD', 'FREEV', 'TINT'], still: 1, f0: .024, dust: .30, rk: 1.15, ...o }), block = (t, o = {}) => D(t, { M: ['M_WORLD', 'FREEV', 'TINT'], still: 1, f0: .02, ...o }), pic = (t, o = {}) => D('!' + t, { n: 'oil', M: ['M_UV', 'WHOLE', 'M_IMG', 'TINT'], rough: .42, f0: .03, k: [1.5, 1.45, 1.3], ...o }), sheet = (t, o = {}) => D('!' + t, { M: ['M_IMG', 'TINT'], rough: .85, f0: .02, ...o }), metal = { M: ['M_BLEND', 'MASKMETAL'], dust: .4 };
@@ -159,6 +160,7 @@ export const DEF = {
   fabric: D('fabric', { M: ['M_UV', 'TINT'], f0: .012, dust: .25 }), linen: D('linen', { M: ['M_UV', 'TINT'], f0: .012, k: [.72, .70, .64], dust: .2 }), cloth: D('fabric', { M: ['M_UV', 'TINT'], f0: .012 }), leather: D('leather', { M: ['M_UV', 'TINT'], f0: .035, dust: .4 }), tartan: D('tartan', { M: ['M_UV', 'TINT'], f0: .012, dust: .2 }), fur: D('fur', { M: ['M_BLEND', 'TINT'], f0: .015, dust: .2 }), dustsheet: D('dustsheet', { M: ['M_BLEND', 'TINT'], f0: .012, dust: .3 }),
   label: D('!label', { M: ['M_IMG'], rough: .8, f0: .02 }), labels: sheet('labels', { rough: .7 }), clock: D('!clock', { M: ['M_IMG'], rough: .3, flip: 1 }), paper: D('!note', { M: ['M_IMG', 'TINT'], rough: .85, f0: .02, flip: 1 }), news: sheet('news'), map: sheet('map'), calendar: sheet('calendar'), sheetmusic: sheet('sheetmusic'), keys: sheet('keys', { rough: .25, f0: .045 }), stain: sheet('stain', { rough: .15, f0: .05 }), books: D('books', { M: ['M_UV', 'WHOLE', 'TINT'], f0: .03, dust: .5 }),
   ...Object.fromEntries('p_vale p_sea p_wood p_tree p_house p_man p_woman p_boy p_old p_lady p_still'.split(' ').map(n => [n, pic(n)])),
+  ...Object.fromEntries(['rationalist', 'stranger', 'coward'].flatMap(k => [3, 5, 7].map(r => [`torch_${k}_${r}`, D('!torch_' + k, { M: ['M_UV', 'WHOLE'], rk: { 3: .58, 5: .84, 7: 1.2 }[r], f0: r === 7 ? .02 : .035, k: [.62, .62, .62] })]))),
   glaze: D(null, { M: ['TINT'], rough: .28, f0: .045 }), glass: D(null, { M: ['GLASS', 'TINT'], rough: .09, k: [.35, .38, .33], dust: .5 }), plain: D(null, { M: ['TINT'], rough: .55 }), eyes: D(null, { M: [], k: [.01, .01, .01], rough: .12 }), tape: D(null, { M: [], k: [.2, .135, .06], rough: .42 }), skin: D(null, { M: ['TINT'], rough: .52, k: [1.25, 1.36, 1.45], f0: .028 }),
 };
 export const TINY = new Set(['nail', 'label', 'labels', 'brass', 'lid', 'contents', 'tape', 'paper', 'news', 'sheetmusic', 'calendar', 'stain', 'clock', 'keys', ...Object.keys(DEF).filter(k => k.startsWith('p_'))]);
@@ -204,7 +206,7 @@ export function* splitG(b, o = {}) {
 // a part that can light up: hands back something with an emissiveIntensity that every piece of it shares
 export const glowing = () => { const v = { value: 0 }; return { glow: v, userData: {}, get emissiveIntensity() { return v.value; }, set emissiveIntensity(k) { v.value = k; } }; };
 export async function initSurfaces(r, { samples = [16, 40], half = false } = {}) {
-  SURF.q = samples; SURF.half = half; SURF.an = Math.min(8, r.capabilities.getMaxAnisotropy()); SURF.info = await (await fetch(SURF.base + 'mats.json')).json(); try { HOLD.read(await (await fetch(SURF.base + 'hold.json')).json()); } catch { /* worked out on the spot instead */ }
+  SURF.q = samples; SURF.half = half; SURF.an = Math.min(8, r.capabilities.getMaxAnisotropy()); SURF.info = await (await fetch(SURF.base + 'mats.json')).json(); await TORCH.load(SURF.base); try { HOLD.read(await (await fetch(SURF.base + 'hold.json')).json()); } catch { /* worked out on the spot instead */ }
   const S = 256, d = new Uint8Array(S * S * 4), c = v => Math.max(0, Math.min(1, (v - .5) * 1.7 + .5)) * 255; for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const u = x / S, v = y / S, i = (y * S + x) * 4; d[i] = c(fbm(u * 4, v * 4, 6, 4)); d[i + 1] = c(fbm(u * 8 + 8, v * 8, 5, 8)); d[i + 2] = c(fbm(u * 16, v * 16 + 16, 4, 16)); d[i + 3] = 255; }
   const t = new THREE.DataTexture(d, S, S); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = SURF.an; t.needsUpdate = true; SURF.detail.value = t; const b = SURF.env.value = new THREE.WebGLCubeRenderTarget(1).texture; void b; SURF.ready = true;
 }
