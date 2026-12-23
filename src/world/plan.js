@@ -19,8 +19,8 @@ const RUN = 2.6; export const SH = {
   B4: { xs: 3.95, end: .08, dir: -1, z1: [-12.65, -11.5], z2: [-13.95, -12.75], face: 1 },
 };
 // flights that can be walked: [shaft, lower floor, part]  part: 'full' | 'low' (first half only) | 'high' (second half only)
-export const FLIGHTS = [['A', 0, 'full'], ['A', 1, 'full'], ['A', 4, 'full'], ['C', 0, 'full'], ['C', 1, 'full'], ['C', 2, 'full'], ['B', 0, 'full'], ['B3', 3, 'low'], ['B4', 3, 'high']].map(([k, f, part]) => ({ k, f, part, s: SH[k], H: LV[f + 1] - LV[f], run: RUN, x2: SH[k].xs + SH[k].dir * RUN }));
-export const shaftsOf = f => f < 3 ? ['A', 'C'].concat(f < 2 ? ['B'] : []) : f === 3 ? ['C', 'B3'] : f === 4 ? ['A', 'B4'] : ['A'];
+export const FLIGHTS = [['A', 0, 'full'], ['A', 1, 'full'], ['A', 2, 'full'], ['A', 3, 'full'], ['A', 4, 'full'], ['C', 0, 'full'], ['C', 1, 'full'], ['C', 2, 'full'], ['C', 3, 'full'], ['B', 0, 'full'], ['B3', 3, 'low'], ['B4', 3, 'high']].map(([k, f, part]) => ({ k, f, part, s: SH[k], H: LV[f + 1] - LV[f], run: RUN, x2: SH[k].xs + SH[k].dir * RUN }));
+export const shaftsOf = f => f < 3 ? ['A', 'C'].concat(f < 2 ? ['B'] : []) : f === 3 ? ['A', 'C', 'B3'] : f === 4 ? ['A', 'C', 'B4'] : ['A'];
 const within = (v, a, b) => v >= Math.min(a, b) && v <= Math.max(a, b);
 export function stairY(F, x, z) { // height of the tread at a point, or null
   const s = F.s; if (!within(x, s.xs, s.end)) return null; const t = Math.min(1, Math.abs(x - s.xs) / F.run), h = F.H / 2, b = LV[F.f], mid = (s.z1[1] < s.z2[0] ? (s.z1[1] + s.z2[0]) / 2 : (s.z1[0] + s.z2[1]) / 2), one = Math.abs(z - (s.z1[0] + s.z1[1]) / 2) < Math.abs(z - (s.z2[0] + s.z2[1]) / 2);

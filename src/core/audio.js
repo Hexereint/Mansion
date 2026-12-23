@@ -5,7 +5,7 @@ import { rng } from './util.js';
 const GAIN = { wood: .48, stone: .55, carpet: .48, gravel: .46, forest: .44, grass: .62, asphalt: .44, creak: .42, timber: .55, door: .75, doorShut: .7, slam: 1, locked: .8, unlock: .8, steps: .8, stall: .75, starter: .9, cough: .9, catch: 1, relay: .7, carDoor: .85, carOpen: .8, gasp: 1, sigh: 1, whisper: .9, wake: 1, bird: .32, crow: .30, glass: 1, thud: 1, trip: .8, click: .7, crank: .8, pick: .8, keys: .8, match: 1, puff: .5, shutter: .9, beep: 7, dial: 6 };
 // beds: which loops, how loud, and how wide they sit
 const BEDS = { wind: ['wind', .85, .8], howl: ['howl', .55, .5], leaves: ['leaves', .45, .9], crickets: ['crickets', .42, .8], rain: ['rain', 1.3, .9], rainIn: ['rainIn', 1.1, .7], rainCar: ['rainCar', 1, .5], fire: ['fire', 1, 0], engine: ['engine', 1.5, 0], idle: ['idle', 1.2, 0], tyres: ['road', 2.0, .5], pant: ['pant', 1.2, 0], breath: ['breath', .7, 0], falling: ['fall', 2.2, .7] };
-const ALIAS = { tick: 'relay', flick: 'click' }, SURFACE = { dirt: 'forest', leaves: 'forest' };
+const ALIAS = { tick: 'relay', flick: 'click' }, SURFACE = { tile: 'stone', dirt: 'forest', leaves: 'forest' };
 const hear = fetch('./s/sounds.json').then(r => r.json()).catch(() => null);
 export class Audio {
   constructor() { this.on = false; this.vol = .8; this.loops = {}; this.R = rng(5); this.B = {}; this.last = {}; this.who = 'm'; this.loaded = this.load(); }
@@ -59,7 +59,7 @@ export class Audio {
   play(name, pos, v = 1) {
     if (!this.on) return; const o = this.gain(v); o.connect(this.out(pos)); if (this[`s_${name}`]) { o.gain.value = v * (GAIN[name] ?? 1); return this[`s_${name}`](o); } const k = ALIAS[name] || name, n = this.B[k] ? k : this.B[`${k}_${this.who}`] ? `${k}_${this.who}` : `${k}_f`, body = /^(gasp|sigh|whisper|wake|catch|stall|starter)/.test(k); this.clip(n, o, { v: (GAIN[k] ?? 1) * (name === 'flick' ? .35 : 1), vary: body ? .02 : .06 });
   }
-  step(surf, v = 1) { if (!this.on) return; const o = this.gain(v * (.85 + Math.random() * .3)); o.connect(this.send); const k = SURFACE[surf] || (this.B[surf] ? surf : 'forest'); this.clip(k, o, { v: GAIN[k], vary: .09 }); if (surf === 'wood' && Math.random() < .07) this.clip('timber', o, { v: .22, vary: .2, t: .06 }); }
+  step(surf, v = 1) { if (!this.on) return; const o = this.gain(v * (.85 + Math.random() * .3)); o.connect(this.send); const k = SURFACE[surf] || (this.B[surf] ? surf : 'wood'); this.clip(k, o, { v: GAIN[k], vary: .09 }); if (surf === 'wood' && Math.random() < .07) this.clip('timber', o, { v: .22, vary: .2, t: .06 }); }
   // near: 0 far away .. 1 overhead
   thunder(near, inside) { if (!this.on) return; const o = this.filt('lowpass', inside ? 380 + near * 900 : 900 + near * 9000); o.connect(this.send); if (near > .5) this.clip('thunderNear', o, { v: (.55 + near * .75) * (inside ? .85 : 1), r: .92, vary: .1 }); this.clip('thunderFar', o, { v: (.5 + near * .5) * (inside ? .9 : 1), vary: .12, t: near > .5 ? .5 : 0 }); if (Math.random() < .6) this.clip('thunderFar', o, { v: .4 + near * .2, r: .8, vary: .1, t: 1.6 + Math.random() * 1.6 }); }
   s_beep(o) { this.tn(o, { f: 1320, d: .06, v: .05 }); }
