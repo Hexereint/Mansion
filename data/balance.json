@@ -224,6 +224,10 @@
       "_about": "away: seconds out of the room before more of the meal is eaten.",
       "away": 12
     },
+    "bath": {
+      "_about": "near: metres from which it begins to rise, for rise seconds. deep: metres it starts below, stops: how far under the surface it ends. murk: how fast the water hides what is in it. drain: seconds until the bath is empty.",
+      "near": 2.6, "rise": 16, "deep": 0.3, "stops": 0.012, "murk": 26, "drain": 13
+    },
     "telephone": {
       "_about": "hears: metres around the telephone, for after seconds, before it rings. ring: seconds from one ring to the next. gives: seconds until it gives up, and again until it tries once more. cord: metres the cord reaches. call and rattle: how long each lasts.",
       "hears": 9, "after": 9, "ring": 4.2, "gives": 46, "again": 150, "cord": 1.9, "call": 11.4, "rattle": 3.4
