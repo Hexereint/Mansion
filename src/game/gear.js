@@ -67,7 +67,7 @@ export class Gear {
       }
       if (this.swap) { this.swap -= dt; if (this.swap <= 0) { this.swap = 0; S.spares--; S.charge = 1; S.torchOn = true; A.play('click'); this.g.lowSaid = false; } }
       this.handsFull(dt, inp, P);
-      if (S.torchOn && !this.cranking && !this.swap && this.side('torch') && S.charge > 0) { S.charge = Math.max(0, S.charge - dt / T.charge); if (S.charge < T.lowAt && !this.g.lowSaid) { this.g.lowSaid = true; this.g.say('battery_low'); } if (!S.charge) { A.play('click', null, .5); this.g.say('battery_out'); } }
+      if (S.torchOn && !this.cranking && !this.swap && this.side('torch') && S.charge > 0) { if (!this.g.debug.torch) S.charge = Math.max(0, S.charge - dt / T.charge); if (S.charge < T.lowAt && !this.g.lowSaid) { this.g.lowSaid = true; this.g.say('battery_low'); } if (!S.charge) { A.play('click', null, .5); this.g.say('battery_out'); } }
     }
     else for (const s of ['L', 'R']) { const q = this.src[s]; q.on = false; q.power = q.level = 0; }
     // beam

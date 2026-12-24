@@ -213,6 +213,11 @@
     "draughtOutPerSecond": 0.004,
     "runOutPerSecond": 0.25
   },
+  "debug": {
+    "_about": "Only for the debug mode. speed: how many times faster the faster character is. fill: how much light lies in every room while the house lights are on, apart from the lamps themselves.",
+    "speed": 2.2,
+    "fill": 0.16
+  },
   "glow": {
     "_about": "Glow sticks lie in the boot of the car for the easy difficulty only, and never run out.",
     "sticks": 2,

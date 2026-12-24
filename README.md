@@ -57,6 +57,8 @@ The car can be tried again once it has cooled down. It fails five times and star
 
 The figure of whoever is being played shows in mirrors, and nowhere else.
 
+Debug mode: up, up, down, down, left, right, left, right on the arrow keys, then A and B, brings up a menu to be faster and never tired, turn the house lights on, keep the torch from running down, never die, and get any item. Until the page is refreshed it is also in Settings; a refresh turns all of it off.
+
 ## Changing things
 
 - `data/balance.json`: torch reach and side spill, haze (`roadFog` for the end of the drive, `footFog` for how much of it is left on foot, `nightFog`), moonlight, colour strength, how far the eyes adjust (`look`), battery life, winding time, matches, candles, glow sticks, which rooms are locked and where their keys lie, what the drawers, wardrobes and beds hold, walking speeds, where the meadow ends, what is found where, sound timing.
@@ -83,6 +85,8 @@ node tests/loading.mjs                 # the drive hides the loading: rooms read
 node tests/peek.mjs                    # the lit window is hidden from most of the path and shows in a few places
 node tests/carry.mjs                   # controls, inventory, dropping, physics, wardrobes, crouching, the ending by car
 node tests/stairs.mjs                  # both side stairs, every floor, up and down
+node tests/figures.mjs                 # who stands in the mirrors
+node tests/debug.mjs                   # the debug mode, and that a refresh clears it
 node tests/rules.mjs                   # torches, matches, candles, keys, mirrors, wind, death
 ```
 
