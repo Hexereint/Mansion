@@ -17,7 +17,7 @@ export class RedGirl extends Anomaly {
   update(dt, P) {
     const v = this.v, f = this.fig; if (this.st === 'away') { if (this.s.n >= v.times || this.floor !== 3 || (this.wait -= dt) > 0) return; this.wait = 1; if (!this.kit.corners(3) || !this.H.S(this.hall(3)).built) return void (this.wait = 0); if (P.space !== this.hall(3) || !this.A.turn(this)) return; if (!f) { this.fig = this.kit.spawn('girl'); return void this.A.over(this); } if (this.s.n && Math.random() > v.again) { this.wait = 40; return this.A.over(this); } const c = this.pick(); if (c) this.stand(c); else this.A.over(this); return; }
     this.t += dt; const pts = this.kit.body(this.pos, 1.1), d = Math.hypot(this.pos.x - P.p.x, this.pos.z - P.p.z), see = this.kit.sees(pts, .1);
-    if (see && !this.seen) { this.seen = 1; this.s.n = (this.s.n || 0) + 1; }
+    if (see && !this.seen) { this.seen = 1; this.s.n = (this.s.n || 0) + 1; this.A.saw(this); }
     if (this.st === 'stands') {
       f.bend('head', .06 * Math.sin(this.t * .5), Math.sin(this.t * .31) * .05); f.bend('spine3', -.012 * Math.sin(this.t * 1.6)); if (this.floor !== 3 || (!see && (this.t > 90 || d > 34))) { if (!this.kit.watched(pts)) this.leave(); return; }
       if (d < this.shy && this.kit.clear(this.kit.eye, pts[2])) { this.st = 'walks'; }

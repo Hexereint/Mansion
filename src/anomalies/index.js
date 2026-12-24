@@ -34,13 +34,18 @@ export class Anomalies {
   // things that come and go take turns, with a while between them
   turn(a) { if (this.busy && this.busy !== a || this.g.time - this.last < this.v.between) return false; this.busy = a; return true; }
   over(a) { if (this.busy === a) { this.busy = null; this.last = this.g.time; } }
+  // what the player has to say about it. The Coward screams at whatever he sees, once for each of them; the Rationalist has an
+  // explanation, and gives each of his only once. n: what he says
+  saw(a, n) { const g = this.g, s = a.s; if (n) g.say(n, { once: true }); if (s.told) return; if (g.say('anomaly_seen', { gap: this.v.scream })) s.told = 1; }
+  // something moved by itself
+  moved(n) { if (n) this.g.say(n, { once: true }); this.g.say('poltergeist', { gap: this.v.scream }); }
   update(dt) {
     const g = this.g, H = g.house, P = g.player; if (g.mode !== 'foot' || !H?.active || g.paused) return; if (this.dying) return this.die(dt);
     if (P.space && !this.asked) { this.asked = 1; this.kit.sounds(); this.kit.all(this.figures); for (const a of this.all) a.load?.(); }
     if (H.meadow.holds(P.p.x, P.p.z, P.p.y)) return; this.kit.look(); this.still = P.speed < .15 ? (this.still || 0) + dt : 0;
     for (const a of this.all) try { a.update(dt, P); } catch (e) { if (!this.err[a.id]) { this.err[a.id] = 1; console.error(`anomaly ${a.id}: ${e.stack || e.message}`); } }
   }
-  trigger(id) { const a = this.by[id], g = this.g; if (!a || !g.house?.active || g.mode !== 'foot') return false; this.dying = null; if (this.busy && this.busy !== a) { this.busy.reset(); this.busy = null; } this.last = -999; a.reset(true); return !!a.trigger(); }
+  trigger(id) { const a = this.by[id], g = this.g; if (!a || !g.house?.active || g.mode !== 'foot') return false; this.dying = null; if (this.busy && this.busy !== a) { this.busy.reset(); this.busy = null; } this.last = -999; a.s.told = 0; a.reset(true); return !!a.trigger(); }
   go(x, z, f, yaw = 0, pitch = 0) { const g = this.g, P = g.player; P.put(x, z, LV[f], yaw); P.pitch = pitch; P.space = g.house.idAt(x, z, LV[f] + .1); g.house.enter(P, -1); g.house.stale = 1; P.camera(0); return true; }
   // from: {p: () => Vector3 the eyes are pulled to, time, down: how far they sink, end: sound, look: how fast they turn}
   kill(id, from = {}) { const g = this.g; if (g.debug?.noDeath || this.dying || g.mode !== 'foot') return false; this.dying = { id, t: 0, time: 1.2, look: 9, down: 0, ...from, at: g.player.p.clone(), y: 0 }; this.deaths = (this.deaths || 0) + 1; g.bag.show(false); return true; }

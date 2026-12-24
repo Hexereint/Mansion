@@ -1,0 +1,14 @@
+// What the Rationalist and the Coward say about the anomalies: the author's words, at the right moment, not over and over.
+import fs from 'node:fs'; import { start } from './anom.mjs';
+const D = JSON.parse(fs.readFileSync('data/dialogue.json')).characters; let g = await start(), { ev, check } = g; const page = () => ev(() => { window.SAID = []; const u = __game.ui, say = u.say; u.say = function (t) { SAID.push(t); return say.apply(this, arguments); }; });
+const R = Object.fromEntries(['shadow_crosses', 'chair_moves', 'portrait_changes', 'name_whispered'].map(k => [k, D.rationalist.lines[k][0].t])); await page();
+const has = async (t, n = 1) => await ev(([t, n]) => SAID.filter(q => q === t).length === n, [t, n]);
+await ev(() => { const G = __game; G.anomalies.trigger('rocking'); const a = G.anomalies.by.rocking; Q.look({ x: a.at.x, y: a.at.y + .6, z: a.at.z }); Q.run(2); Q.run(20); }); check('Rationalist: the chair', await has(R.chair_moves), await ev(() => SAID));
+await ev(() => { const a = __game.anomalies.by.frame; __game.anomalies.trigger('frame'); const c = a.cur; a.drop(c); a.s.n = 1; a.cur = a.hang(c.s, 2); Q.run(2); }); check('not yet at the second picture', await has(R.portrait_changes, 0), '');
+await ev(() => { const a = __game.anomalies.by.frame, c = a.cur; a.drop(c); a.s.n = 2; a.cur = a.hang(c.s, 3); Q.look(a.cur.mid); Q.run(2.5); }); check('Rationalist: the portrait', await has(R.portrait_changes), await ev(() => SAID));
+await ev(() => { const G = __game, a = G.anomalies.by.peripheral; G.anomalies.trigger('peripheral'); Q.run(2.2); G.player.yaw += Math.PI / 5 * Math.sign(a.angle(a.pos)); Q.run(4); G.player.yaw += Math.PI; Q.run(2); }); check('Rationalist: the shadow, once it has gone', await has(R.shadow_crosses), await ev(() => SAID)); check('no scream from him', await has('(loud scream)', 0), '');
+await g.page.evaluate(() => { const G = __game; SAID.length = 0; G.S = G.fresh('coward'); G.setChar('coward'); G.house.reset(G.S); G.mode = 'foot'; G.S.torchOn = true; G.S.flags.inside = 1; for (let i = 0; i < 6; i++) G.S.flags['save:floor' + i] = G.S.flags['floor' + i] = 1; G.anomalies.reset(); G.anomalies.go(0, 13, 0); });
+let r = await ev(() => { const G = __game, a = G.anomalies.by.redgirl; G.anomalies.trigger('redgirl'); Q.run(4); return { seen: a.seen, SAID }; }); check('Coward: a loud scream when he sees one', await has('(loud scream)'), r);
+await ev(() => { Q.run(3); __game.anomalies.by.redgirl.st = 'stands'; __game.anomalies.saw(__game.anomalies.by.redgirl); __game.anomalies.saw(__game.anomalies.by.potter); }); check('and not again at once', await has('(loud scream)'), await ev(() => SAID));
+await ev(() => { const G = __game; G.anomalies.trigger('rocking'); const a = G.anomalies.by.rocking; Q.look({ x: a.at.x, y: a.at.y + .6, z: a.at.z }); Q.run(3); }); check('Coward: a short one when a thing moves by itself', await has('(short jumpy scream)'), await ev(() => SAID));
+await g.end();

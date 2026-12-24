@@ -21,7 +21,7 @@ export class Mannequin extends Anomaly {
   update(dt, P) {
     const H = this.H, r = this.r, on = H.vis.has(r.id) && this.built(r.id); if (!on) { this.fig?.show(false); if (this.way && this.i && !this.near(r, 14)) this.reset(); return; }
     if (!this.way) { if (!this.plan()) { this.way = null; return; } this.box = this.kit.solid(r.x0, r.z0, r.x1, r.z1, r.y, 1.7); } if (!this.fig) { if (!(this.fig = this.kit.spawn('mannequin'))) return; this.stand(this.i); } this.fig.show(); if (this.st === 'strike') { this.t += dt; if (!this.A.dying && this.t > 1.5) this.reset(); return; }
-    const v = this.v, w = this.w, d = Math.hypot(P.p.x - w.x, P.p.z - w.z), body = this.kit.body({ x: w.x, y: r.y, z: w.z }, 1.7), look = this.kit.watched(body), inside = P.space === r.id; if (look) { this.seen = true; this.out = 0; return; } this.out += dt;
+    const v = this.v, w = this.w, d = Math.hypot(P.p.x - w.x, P.p.z - w.z), body = this.kit.body({ x: w.x, y: r.y, z: w.z }, 1.7), look = this.kit.watched(body), inside = P.space === r.id; if (look) { if (this.atDoor && !this.s.told && this.kit.sees(body)) this.A.saw(this); this.seen = true; this.out = 0; return; } this.out += dt;
     if (this.i && d < v.strike && this.out > v.blink && this.kit.clear(this.kit.eye, body[2], .3)) return this.strike(); // too close, and not looking
     if (!inside || !this.seen || this.out < v.pause || d < v.strike) return; // it moves only after it has been seen where it is
     if (this.atDoor) { if (this.out < v.tires || d < v.leave) return; for (const i of [1, 2, 0, 3]) { this.move(i); if (!this.atDoor) return; } return; } this.move(this.i + 1);

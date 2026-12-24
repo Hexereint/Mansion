@@ -187,10 +187,11 @@
     "air": 6e-05
   },
   "anomalies": {
-    "_about": "One entry for each anomaly, by the name it has in src/anomalies. between: seconds of peace after one that comes and goes, before the next may begin. wakeAfter: seconds of black after a death.",
+    "_about": "One entry for each anomaly, by the name it has in src/anomalies. between: seconds of peace after one that comes and goes, before the next may begin. wakeAfter: seconds of black after a death. scream: the Coward screams at most once in so many seconds.",
     "meadow": true,
     "between": 75,
     "wakeAfter": 1.6,
+    "scream": 60,
     "sleeper": {
       "_about": "Her sleep runs from 1 down to 0. walk, run, crouch, object, drawer, close: how much a second of it costs next to her, falling off to nothing at 'hears'. door: a door swinging all the way. shut and slam: a door closing. recover: what a second of quiet gives back.",
       "hears": 5.5, "walk": 0.1, "run": 0.95, "crouch": 0.015, "object": 0.4, "drawer": 0.14, "tooClose": 0.95, "close": 0.16,

@@ -47,7 +47,7 @@ export class Frame extends Anomaly {
     if (!P.space || !this.load()) return; for (const c of [this.cur, this.old]) if (c) c.m.visible = this.H.vis.has(c.s.space); if ((this.s.n || 0) >= 5) return; const c = this.cur;
     if (!c) { if ((this.wait -= dt) > 0 || (this.tk -= dt) > 0) return; this.tk = .5; const L = this.choose((this.s.n || 0) + 1); if (!L.length) return; this.put(L[Math.floor(Math.random() * L.length)]); return; }
     if (this.old && !this.kit.watched([this.old.mid], .6)) { this.drop(this.old); this.old = null; } // the picture is as it was
-    if (!c.seen) { if (this.makes(c)) { if ((this.look += dt) > this.v.look) { c.seen = true; this.s.n = c.n; this.wait = this.v.wait; } } else { this.look = Math.max(0, this.look - dt); if (c.mid.distanceTo(P.p) > this.v.near * 1.5 && !this.kit.watched([c.mid], .6)) { this.used.delete(c.s); this.drop(c); this.cur = null; } } return; }
+    if (!c.seen) { if (this.makes(c)) { if ((this.look += dt) > this.v.look) { c.seen = true; this.s.n = c.n; if (c.n === 3) this.g.say('portrait_changes', { once: true }); if (c.n === 5) this.A.saw(this); this.wait = this.v.wait; } } else { this.look = Math.max(0, this.look - dt); if (c.mid.distanceTo(P.p) > this.v.near * 1.5 && !this.kit.watched([c.mid], .6)) { this.used.delete(c.s); this.drop(c); this.cur = null; } } return; }
     this.wait -= dt; if (this.wait > 0 || (this.tk -= dt) > 0) return; this.tk = .5; const L = this.choose(c.n + 1); if (!L.length) return; if (this.old) return; this.old = c; this.put(L[Math.floor(Math.random() * L.length)]);
   }
   put(s) { this.used.add(s); if (this.used.size > 30) this.used = new Set([s]); this.look = 0; this.cur = this.hang(s, Math.min(5, (this.s.n || 0) + 1)); }

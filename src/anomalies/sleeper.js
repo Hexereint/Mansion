@@ -38,7 +38,7 @@ export class Sleeper extends Anomaly {
       f.bend('spine2', -.035 * this.chest); f.bend('spine3', -.05 * this.chest); if (this.stage === 2) f.bend('head', 0, Math.sin(this.g.time * 1.7) * .05); if (this.sleep <= 0) this.wake();
     } else if (awake) { this.t += dt; if (!this.A.dying) this.rise(dt); }
   }
-  wake() { this.st = 'awake'; this.t = 0; this.g.shake(.25); this.kit.play('lunge', this.head, 1.15, { ref: 3 }); if (!this.A.kill(this.id, { time: this.v.killTime, look: 7, p: () => this.head })) this.spared = 1; }
+  wake() { this.st = 'awake'; this.t = 0; this.A.saw(this); this.g.shake(.25); this.kit.play('lunge', this.head, 1.15, { ref: 3 }); if (!this.A.kill(this.id, { time: this.v.killTime, look: 7, p: () => this.head })) this.spared = 1; }
   mask(off) { for (const k of ['face', 'fringe']) this.fig.part(k, !off); for (const k of ['ghoul', 'ghoulEye', 'ghoulTeeth']) this.fig.part(k, off); }
   // she comes off the bed at whoever is there
   rise(dt, k = clamp(this.t / this.v.killTime)) {

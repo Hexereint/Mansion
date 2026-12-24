@@ -42,6 +42,10 @@
           { "t": "The smell is only wax and wet wool.", "src": "draft" },
           { "t": "Every window dark but one. Somebody is economising.", "src": "draft" }
         ],
+        "shadow_crosses": [{ "t": "Peripheral vision is notoriously unreliable in low-light conditions.", "src": "spec" }],
+        "chair_moves": [{ "t": "Uneven flooring, perhaps. The entire foundation could be shifting.", "src": "spec" }],
+        "name_whispered": [{ "t": "Auditory hallucination. I've barely slept this week.", "src": "spec" }],
+        "portrait_changes": [{ "t": "An optical illusion caused by the direction of the light.", "src": "spec" }],
         "room:Taxidermy": [{ "t": "Glass eyes. They catch the light, nothing more.", "src": "draft" }],
         "room:Masks room": [{ "t": "Papier-mâché. Badly stored.", "src": "draft" }],
         "room:Mirror store": [{ "t": "Infinite regress. Entertaining for about a second.", "src": "draft" }],
@@ -104,6 +108,8 @@
           { "t": "(sighs)", "src": "draft", "v": "sigh" }
         ],
         "gasp": [{ "t": "(gasps)", "src": "draft", "v": "gasp" }],
+        "anomaly_seen": [{ "t": "(loud scream)", "src": "spec" }],
+        "poltergeist": [{ "t": "(short jumpy scream)", "src": "spec" }],
         "room:Taxidermy": [{ "t": "They're not looking at me. They're not looking at me.", "src": "draft", "v": "gasp" }],
         "room:Masks room": [{ "t": "Nope. Nope nope nope.", "src": "draft", "v": "gasp" }],
         "room:Puppet room": [{ "t": "Who would keep this many?", "src": "draft", "v": "gasp" }],

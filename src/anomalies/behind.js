@@ -17,7 +17,7 @@ export class Behind extends Anomaly {
     if (!P.space) return; const v = this.v, m = this.glass(); this.rest -= dt; this.steps(dt, P);
     if (!this.at) { if (!m) { this.tried = null; return; } if (this.rest > 0 || this.tried === m || this.g.time < 1) return; this.tried = m; if (!this.fig && !this.body()) { this.tried = null; return; } if (this.s.n && Math.random() > v.chance || !this.stand(m)) return; this.m = m; this.seen = 0; return; }
     this.fig.show(false); if (m && this.kit.lit(m.p) > .01) this.seen += dt; // she keeps her distance from the glass, and does not move while she is seen
-    if (m === this.m && this.seen > v.look && !this.air && this.at.d < v.breath) this.air = this.kit.play('exhale', v3(this.at.x, P.p.y + 1.5, this.at.z), .5, { ref: 1, vary: 0 });
+    if (m === this.m && this.seen > v.look) this.A.saw(this); if (m === this.m && this.seen > v.look && !this.air && this.at.d < v.breath) this.air = this.kit.play('exhale', v3(this.at.x, P.p.y + 1.5, this.at.z), .5, { ref: 1, vary: 0 });
     if (m !== this.m) { this.air?.stop(.02); this.air = null; if (this.seen > v.look) { this.s.n = (this.s.n || 0) + 1; this.rest = v.wait; if (Math.random() < v.follows) this.follow = v.follow; } this.at = null; this.m = null; }
   }
   body() { if (!this.fig && (this.fig = this.kit.spawn('behind'))) for (const k in this.fig.parts) for (const q of this.fig.parts[k]) if (q.layers.mask & 1) q.material = shape; return !!this.fig; }

@@ -29,7 +29,7 @@ export class Peripheral extends Anomaly {
     const nx = p.x + dx / d * v.speed * dt, nz = p.z + dz / d * v.speed * dt; if (!this.kit.free(nx, nz, p.y, .2)) return this.vanish('blocked'); p.x = nx; p.z = nz; this.ph += v.speed * dt / .62 * Math.PI; this.fig.pose('stand').stride(this.ph, .8, .22); this.fig.put(p.x, p.y + .02, p.z, Math.atan2(dx, dz));
   }
   come(q) { this.on = true; this.pos = q; this.t = 0; this.ph = 0; this.fig.pose('stand').put(q.x, q.y + .02, q.z, Math.atan2(this.p.x - q.x, this.p.z - q.z), this.P.space).show(); this.s.n = (this.s.n || 0) + 1; }
-  vanish(why) { this.why = why; this.fig.show(false); this.on = false; this.hold = 0; this.next = lerp(...this.v.every, Math.random()); this.A.over(this); }
+  vanish(why) { if (this.t > 1.5) this.g.after(1.2, () => this.g.say('shadow_crosses', { once: true })); this.why = why; this.fig.show(false); this.on = false; this.hold = 0; this.next = lerp(...this.v.every, Math.random()); this.A.over(this); }
   trigger() {
     if (!this.body()) return false; const g = this.g, P = this.P, G = g.gear; g.S.torchOn = true; G.k = 1; G.prof(); this.A.turn(this); const turn = near => { for (let i = 0; i < 24; i++) { P.yaw += Math.PI / 12; P.pitch = 0; P.camera(0); this.kit.look(); const q = this.place(near); if (q) { G.dir.set(0, 0, -1).applyQuaternion(g.camera.quaternion); this.come(q); return true; } } return false; };
     if (P.space && turn(4.5)) return true; this.go(0, 13, 2, 0); this.H.furnish(this.H.S(P.space)); this.H.show(this.H.flood()); return turn(4.5) || turn(0);
