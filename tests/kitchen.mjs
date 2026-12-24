@@ -1,0 +1,25 @@
+// The maze in the Central kitchen: every door on foot, every crawl way both ways, nobody stands up into a table or gets stuck, and what lies there.
+import { open } from './lib.mjs'; import fs from 'node:fs';
+const t = await open({ w: 320, h: 180, port: 4731 }); let bad = 0; const check = (n, ok, x = '') => { console.log((ok ? 'ok   ' : 'FAIL ') + n, ok ? '' : JSON.stringify(x)); if (!ok) bad++; };
+await t.page.addScriptTag({ content: fs.readFileSync('tests/walker.js', 'utf8') });
+const r = await t.page.evaluate(() => {
+  const g = __game, H = g.house, P = g.player, o = {}; g.drive.parked(); g.S = g.fresh('stranger'); g.setChar('stranger'); H.reset(g.S); g.mode = 'foot'; g.anomalies.off = true; g.debug.safe = true;
+  const s = [...H.sp.values()].find(s => s.name === 'Central kitchen'); H.furnish(s); const M = s.maze, st = .1, K = (x, z) => Math.round(x / st) + ',' + Math.round(z / st);
+  const flood = low => { const q = [[0, -6.6]], D = new Map([[K(0, -6.6), 0]]); for (const [x, z] of q) { const d = D.get(K(x, z)); for (const [a, b] of [[st, 0], [-st, 0], [0, st], [0, -st]]) { const X = x + a, Z = z + b, k = K(X, Z); if (D.has(k) || H.idAt(X, Z, 0) !== s.id || H.hits(X, Z, 0, .27, low)) continue; D.set(k, d + st); q.push([X, Z]); } } return D; };
+  const F = flood(false), C = flood(true); o.doors = s.doors.map(d => { const m = (d.a + d.b) / 2, w = d.wall, e = w.p === s.id ? .55 : -.55; return +(F.get(w.ax === 'x' ? K(m, w.at + e) : K(w.at + e, m)) ?? -1).toFixed(1); });
+  o.cells = M.cells.filter(a => !a.pocket && !F.has(K(a.x, a.z))).length; o.pockets = M.cells.filter(a => a.pocket).map(a => [F.has(K(a.x, a.z)), C.has(K(a.x, a.z))]); o.dead = M.cells.filter(a => a.ways === 1).length;
+  // crawl through each empty table, both ways, with the player's own legs
+  const hold = (k, n) => { for (const c of k) g.input.k.add(c); for (let i = 0; i < n; i++) g.frame(1 / 30); for (const c of k) g.input.k.delete(c); }, tap = k => { g.input.hit.add(k); g.input.k.add(k); g.frame(1 / 30); g.input.k.delete(k); }, rd = g.post.render; g.post.render = () => { };
+  o.crawl = []; o.shut = []; o.stood = []; for (const q of M.pieces) { const ax = q.ax === 'x', n = Math.max(1, Math.round((q.hi - q.lo) / 1.85)); for (let i = 0; i < n; i++) { const m = q.lo + (q.hi - q.lo) * (i + .5) / n; for (const d of [-1, 1]) { const at = e => ax ? [m, q.p + e] : [q.p + e, m], [x, z] = at(-d * .85), yaw = ax ? (d > 0 ? Math.PI : 0) : (d > 0 ? -Math.PI / 2 : Math.PI / 2); if (H.hits(x, z, 0, .27) || q.kind === 'open' && H.hits(...at(d * .85), 0, .27)) continue; P.put(x, z, 0, yaw); if (P.solid(...at(-d * .85), 0)) continue; hold([], 2); hold(['KeyW'], 45); let e = (ax ? P.p.z : P.p.x) - q.p; if (e * d > 0 && Math.abs(P.p[ax ? 'x' : 'z'] - m) < .5) o.shut.push([q.kind, 'on foot', m, q.p]); P.put(x, z, 0, yaw); tap('KeyC'); hold([], 12);
+    if (q.kind !== 'open') { hold(['KeyW'], 60); e = (ax ? P.p.z : P.p.x) - q.p; if (e * d > 0 && Math.abs(P.p[ax ? 'x' : 'z'] - m) < .5) o.shut.push([q.kind, 'crawling', m, q.p]); continue; }
+    let up = 0; for (let k = 0; k < 90 && (e = (ax ? P.p.z : P.p.x) - q.p, e * d < .8); k++) { hold(['KeyW'], 1); if (Math.abs(e) < .3) { tap('KeyC'); tap('ShiftLeft'); if (!P.crouch) up++; } } o.crawl.push(+(e * d).toFixed(2)); if (e * d < .8) o.stood.push(['no way', q.ax, m, q.p, d, P.p.x, P.p.z]); if (up) o.stood.push([m, q.p]); tap('KeyC'); hold([], 10); if (P.crouch && !H.under(P.p.x, P.p.z, 0, .3) || P.solid(P.p.x, P.p.z, 0)) o.stood.push(['stuck', m, q.p]); } } }
+  // waking up under a table
+  const q = M.pieces.find(q => q.kind === 'open'); P.put(q.x, q.z, 0, 0); o.woke = P.crouch; g.post.render = rd;
+  const n = o.loot = {}; for (const k of ['all', 'spots', 'robes']) for (const d of H.drawers[k] || []) if (d.s === s && d.loot) n[d.loot] = (n[d.loot] || 0) + 1; o.keys = g.bal.pickups.keys.some(k => /itchen/.test(k.in)); o.kinds = M.pieces.reduce((a, p) => (a[p.kind] = (a[p.kind] || 0) + 1, a), {}); return o;
+});
+console.log(JSON.stringify(r.loot), JSON.stringify(r.kinds), 'metres on foot from the back door to each door', r.doors);
+check('every door is reached on foot', r.doors.length === 3 && r.doors.every(d => d >= 0), r.doors); check('every lane is reached on foot', r.cells === 0, r.cells);
+check('there are places only a crawling player reaches', r.pockets.length > 1 && r.pockets.every(p => !p[0] && p[1]), r.pockets); check('there are dead ends', r.dead > 4, r.dead);
+check('every empty table is crawled under, both ways', r.crawl.length > 30 && r.crawl.every(e => e >= .8), r.crawl); check('nobody gets through a full table, nor under any on foot', !r.shut.length, r.shut); check('nobody stands up under a table or is stuck after it', !r.stood.length, r.stood);
+check('who wakes under a table is on their knees', r.woke); check('more matches, batteries still rare, no key', r.loot.matches >= 14 && (r.loot.battery || 0) <= 2 && !r.keys, r.loot);
+check('no errors', !t.errors.length, t.errors.slice(0, 3)); await t.close(); process.exit(bad ? 1 : 0);

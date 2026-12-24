@@ -117,6 +117,8 @@
       { "opens": "4:Vault", "name": "Key to the vault", "way": "Vault, 5", "from": ["3", "4"] }
     ],
     "beds": { "battery": 0.03, "matches": 0.12, "candle": 0.14, "holder": 0.02, "letter": 0.05 },
+    "_kitchen": "Table tops in the Central kitchen, one place on each table.",
+    "kitchen": { "battery": 0.02, "matches": 0.17, "candle": 0.05, "holder": 0.01, "letter": 0 },
     "wardrobes": { "battery": 0.03, "matches": 0.14, "candle": 0.14, "holder": 0.04, "letter": 0.06 },
     "drawers": {
       "battery": 0.008,
@@ -211,6 +213,14 @@
     "redgirl": {
       "_about": "far: how long a corridor must be. shy: at what part of the torch's reach she turns to go, at most shyMost metres. times: how often in one game. again: the chance each time after the first.",
       "far": 12, "shy": 0.55, "shyMost": 10, "speed": 1.0, "times": 3, "again": 0.35, "wait": 200
+    },
+    "the_maid": {
+      "_about": "from, to: how far off she keeps, as parts of the reach of the player's own torch. after: seconds in the kitchen before she can be there. chance: for each visit. again: for the same visit, after pause seconds. fade: seconds the dark needs to have her when somebody runs at her. dark: how little light still counts as seen. time: how long she stays. gloom: how much of her shows at the most, where the torch still gives 'full'.",
+      "from": 0.7, "to": 0.98, "after": 14, "chance": { "rationalist": 0.12, "stranger": 0.6, "coward": 0.65 }, "again": 0.35, "pause": [40, 110], "speed": 0.55, "fade": 0.5, "dark": 0.0006, "time": 45, "gloom": 0.07, "full": 0.12
+    },
+    "utensils": {
+      "_about": "every: seconds in the kitchen between one fall and the next. near, far: metres from the player. stay: how often something is left lying. most: how many lie there in one game.",
+      "every": [45, 130], "near": 3, "far": 15, "stay": 0.55, "most": 12, "loud": 0.8
     },
     "footsteps": {
       "_about": "climbed: metres of height before it can start. chance: for each climb after the first time. from: how far below they begin. every: seconds between steps at the start and at the end. hush: how loud the rest of the house stays while it is quiet, for 'silence' seconds.",
