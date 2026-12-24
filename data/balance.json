@@ -227,8 +227,8 @@
       "climbed": 0.8, "chance": 0.3, "time": 4.6, "from": 17, "every": [0.36, 0.17], "silence": 3.4, "hush": 0.12
     },
     "peripheral": {
-      "_about": "after: seconds inside the house before the first. steady: degrees the torch may drift and still count as held one way, for 'hold' seconds. inner: degrees from the middle of the picture he keeps away. cone: the same as a part of the torch's own cone. every: seconds until the next. gloom: how much of the room's light his outline gives back.",
-      "after": 1200, "steady": 9, "hold": 9, "inner": 30, "cone": 1.06, "speed": 0.55, "nearest": 1.5, "time": 9, "every": [90, 240], "gloom": 0.032
+      "_about": "after: seconds inside the house before the first. steady: degrees the torch may drift and still count as held one way, for 'hold' seconds. from, to: the ring of the torch's light he keeps to, as parts of its half angle. core: he is gone when the light nearer the middle than this touches him. wall: how much light must lie on what is behind him. black: how much of it he takes away.",
+      "after": 1200, "steady": 9, "hold": 9, "from": 0.6, "to": 0.82, "core": 0.38, "wall": 0.008, "black": 0.8, "speed": 0.55, "nearest": 1.5, "time": 9, "every": [90, 240]
     },
     "rocking": {
       "_about": "swing: how far it tips, in radians, seen from beyond far metres. still: at this distance it has stopped. settle: how fast it runs down. period: seconds for once back and forth.",

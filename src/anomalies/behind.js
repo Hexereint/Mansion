@@ -1,8 +1,10 @@
 // 3. The One Behind. A woman's shape stands behind whoever looks into a mirror, and only there: she is put into the house for the
 // moment a mirror is drawn and taken out again. Each time she is nearer. Between mirrors, somebody seems to walk a step behind.
+import * as THREE from 'three';
 import { Anomaly } from './anomaly.js';
 import { v3 } from './kit.js';
-import { outline } from './peripheral.js';
+// Black on black would not be seen at all: the outline catches a trace of what the room gives back from the torch, the rest nothing
+const outline = k => new THREE.ShaderMaterial({ uniforms: { k }, vertexShader: '#include <common>\n#include <skinning_pars_vertex>\nvarying vec3 n,v; varying float h; void main(){ vec3 transformed=position, objectNormal=normal;\n#include <skinbase_vertex>\n#include <skinnormal_vertex>\n#include <skinning_vertex>\n vec4 p=modelViewMatrix*vec4(transformed,1.); n=normalize(normalMatrix*objectNormal); v=-p.xyz; h=(modelMatrix*vec4(transformed,1.)).y-modelMatrix[3].y; gl_Position=projectionMatrix*p; }', fragmentShader: 'uniform float k; varying vec3 n,v; varying float h; void main(){ float r=pow(1.-abs(dot(normalize(n),normalize(v))),1.6); gl_FragColor=vec4(vec3(1.,.97,.9)*(r*.35+.45)*k*smoothstep(.05,.75,h),1.); }' });
 const faint = { value: 0 }, shape = outline(faint);
 export class Behind extends Anomaly {
   id = 'behind'; n = 3; name = 'The One Behind'; where = 'Mirrors throughout the mansion'; figures = ['behind'];
