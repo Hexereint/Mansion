@@ -104,17 +104,17 @@
     "never": ["2:Sewing room", "4:Gallery", "5:Maid's room", "5:Broken chamber"],
     "letterRooms": ["1.5:Study", "Breakfast room", "Governess", "Letter room", "Record room", "Scriptorium", "Private study", "Office"],
     "keys": [
-      { "in": "1.5:Cloak room", "name": "Black iron key", "look": "hooks", "opens": ["grille:C2"] },
-      { "in": "2:Nursery", "name": "Red tin key", "look": "tin", "opens": ["grille:A3"] },
-      { "in": "3:Key room", "name": "Old iron key", "look": "iron", "opens": ["B:3"] },
-      { "in": "4:Vestry", "name": "Brass key with a cross", "look": "cross", "opens": ["grille:A5"] },
-      { "in": "5:Music parlour", "name": "Silver key with a lyre", "look": "lyre", "opens": ["gate:B5", "gate:B4", "B:2", "B:1.5", "B:1", "back", "glass:Lback", "glass:Lfront", "glass:Rback", "glass:Rfront"] }
+      { "in": "1.5:Cloak room", "name": "Black iron key", "way": "stair C, 2 to 3", "look": "hooks", "opens": ["grille:C2"] },
+      { "in": "2:Nursery", "name": "Red tin key", "way": "stair A, 3 to 4", "look": "tin", "opens": ["grille:A3"] },
+      { "in": "3:Key room", "name": "Old iron key", "way": "stair B, 4 to 5", "look": "iron", "opens": ["B:3"] },
+      { "in": "4:Vestry", "name": "Brass key with a cross", "way": "stair A, 5 to 6", "look": "cross", "opens": ["grille:A5"] },
+      { "in": "5:Music parlour", "name": "Silver key with a lyre", "way": "the way out", "look": "lyre", "opens": ["gate:B5", "gate:B4", "B:2", "B:1.5", "B:1", "back", "glass:Lback", "glass:Lfront", "glass:Rback", "glass:Rfront"] }
     ],
     "supply": [
-      { "opens": "1:Wine store", "name": "Key to the wine store", "from": ["1"] },
-      { "opens": "3:Silver room", "name": "Key to the silver room", "from": ["2", "3"] },
-      { "opens": "4:Locked study", "name": "Key to the locked study", "from": ["3", "4"] },
-      { "opens": "4:Vault", "name": "Key to the vault", "from": ["3", "4"] }
+      { "opens": "1:Wine store", "name": "Key to the wine store", "way": "Wine store, 1", "from": ["1"] },
+      { "opens": "3:Silver room", "name": "Key to the silver room", "way": "Silver room, 4", "from": ["2", "3"] },
+      { "opens": "4:Locked study", "name": "Key to the locked study", "way": "Locked study, 5", "from": ["3", "4"] },
+      { "opens": "4:Vault", "name": "Key to the vault", "way": "Vault, 5", "from": ["3", "4"] }
     ],
     "beds": { "battery": 0.03, "matches": 0.12, "candle": 0.14, "holder": 0.02, "letter": 0.05 },
     "wardrobes": { "battery": 0.03, "matches": 0.14, "candle": 0.14, "holder": 0.04, "letter": 0.06 },

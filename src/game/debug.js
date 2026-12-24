@@ -12,10 +12,10 @@ export class Debug {
   get speed() { return this.fast ? this.g.bal.debug.speed : 1; }
   // everything that can be picked up: [name, what it is]
   items() {
-    const g = this.g, B = g.bal, S = g.S, o = [['Batteries', { k: 'battery' }], [`Box of ${B.match.perBox} matches`, { k: 'matches', n: B.match.perBox }], ['Candle', { k: 'candle', t: B.candle.burn }], ['Candle holder', { k: 'holder' }], ['Glow stick', { k: 'glow' }], ['Letter', { k: 'letter' }], ...[...B.pickups.keys, ...B.pickups.supply].map(q => [q.name, { k: 'key', name: q.name }])];
+    const g = this.g, B = g.bal, S = g.S, o = [['Batteries', { k: 'battery' }], [`Box of ${B.match.perBox} matches`, { k: 'matches', n: B.match.perBox }], ['Candle', { k: 'candle', t: B.candle.burn }], ['Candle holder', { k: 'holder' }], ['Glow stick', { k: 'glow' }], ['Letter', { k: 'letter' }], ...[...B.pickups.keys, ...B.pickups.supply].map(q => [`${q.name} (${q.way})`, { k: 'key', name: q.name }])];
     for (const [k, n] of [['torch', 'Torch'], ['phone', 'Phone']]) if ((k === 'torch' || g.C.phone) && !g.gear.count(k)) o.push([n, { k }]); return o;
   }
-  give(i) { const g = this.g, q = this.items()[i]; if (!q) return ''; const [n, it] = q; if (it.k === 'key' && g.gear.hasKey(it.name)) return `You already have the ${n.toLowerCase()}.`; g.gear.keep({ ...it }); g.gear.fit(); g.audio.play('pick', null, .5); return `${n}: in your pockets now.`; }
+  give(i) { const g = this.g, q = this.items()[i]; if (!q) return ''; const [n, it] = q; if (it.k === 'key' && g.gear.hasKey(it.name)) return `You already have the ${it.name.toLowerCase()}.`; g.gear.keep({ ...it }); g.gear.fit(); g.audio.play('pick', null, .5); return `${n}: in your pockets now.`; }
   set(k, v) { const g = this.g; this[k] = v; if (k === 'lights') g.house?.light(v); if (k === 'torch' && v) { g.S.charge = 1; g.lowSaid = false; } if (k === 'fast') { g.player.wind = 1; g.player.spent = false; } }
   // starts one of the seventeen from its beginning. Its figure may still have to arrive, so it is asked again until it can
   start(id) { this.next = { id, t: this.g.time }; }
