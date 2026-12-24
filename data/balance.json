@@ -199,6 +199,10 @@
     "redgirl": {
       "_about": "far: how long a corridor must be. shy: at what part of the torch's reach she turns to go, at most shyMost metres. times: how often in one game. again: the chance each time after the first.",
       "far": 12, "shy": 0.55, "shyMost": 10, "speed": 1.0, "times": 3, "again": 0.35, "wait": 200
+    },
+    "footsteps": {
+      "_about": "climbed: metres of height before it can start. chance: for each climb after the first time. from: how far below they begin. every: seconds between steps at the start and at the end. hush: how loud the rest of the house stays while it is quiet, for 'silence' seconds.",
+      "climbed": 0.8, "chance": 0.3, "time": 4.6, "from": 17, "every": [0.36, 0.17], "silence": 3.4, "hush": 0.12
     }
   },
   "stamina": {
