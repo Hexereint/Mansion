@@ -1,4 +1,4 @@
-// The four keys to the supply rooms. Each game puts each of them in another room (game/deal.js), on a small stool against a wall
+// The four keys to the supply rooms, and what the Lady's chamber holds. Each game puts each of them in another room (game/deal.js), on a small stool against a wall
 // where somebody can walk up to it, or on the floor where there is no such place.
 import * as THREE from 'three';
 import { Geo } from '../gfx/geo.js';
@@ -6,7 +6,9 @@ import { MAT } from '../gfx/material.js';
 import { rng } from '../core/util.js';
 import { LV, T } from './plan.js';
 import { PROP } from './props.js';
-import { deal } from '../game/deal.js';
+import { deal, CHAMBER } from '../game/deal.js';
+import { LADY } from './antiques.js';
+import { LOOT, lootGeo } from './drawers.js';
 import { keyFlat, keyId } from './keys.js';
 const ST = .12, W = .19, D = .37;
 export const lower = n => n[0].toLowerCase() + n.slice(1);
@@ -14,15 +16,20 @@ export class Supply {
   constructor(H) { this.H = H; this.g = H.g; this.all = []; this.n = 0; }
   // a new game or a save: where they lie this time
   reset(S) {
-    const at = deal(S.seed).keys; if (!this.all.length) this.all = this.g.bal.pickups.supply.map(q => ({ q, name: q.name, key: null, s: null }));
+    const D = deal(S.seed, this.g.bal.characters[S.id]?.torch.kind === 'crank'), at = D.keys; this.pairs = !D.lady; this.batteries(); if (!this.all.length) this.all = this.g.bal.pickups.supply.map(q => ({ q, name: q.name, key: null, s: null }));
     for (const e of this.all) { if (e.key !== at[e.name]) { if (e.G) { e.G.removeFromParent(); e.G.traverse(m => m.geometry?.dispose()); e.G = null; } e.key = at[e.name]; e.on = 0; e.s = [...this.H.sp.values()].find(s => s.key === e.key); if (e.T) this.H.T.splice(this.H.T.indexOf(e.T), 1); e.T = null; } if (!e.G && e.s.built && !e.s.job) this.place(e); this.show(e); }
   }
-  built(s) { for (const e of this.all) if (e.s === s && !e.G) this.place(e); }
+  built(s) { for (const e of this.all) if (e.s === s && !e.G) this.place(e); if (s.key === CHAMBER) this.batteries(s); }
+  // the Lady's chamber without a key: two batteries on the little table on the far side of her bed, each of them for the taking
+  batteries(s) {
+    const H = this.H, r = LADY.reward, y = LV[5] + r.top, G = this.g; if (s && !this.two) this.two = [-.11, .11].map((o, i) => { const b = new Geo(s.id), id = 'battery:lady' + i, z = r.z - Math.sin(r.ry) * o, x = r.x + Math.sin(r.ry) * .24; b.push(x, y, z, r.ry + .3 - i * .7); lootGeo(b, 'battery'); b.pop(); const m = b.mesh(MAT.std); m.updateMatrixWorld(); s.g.add(m); const ok = () => this.pairs && !G.S.taken[id]; (s.picks ??= []).push({ m, ok });
+      H.T.push({ sp: [s.id], p: new THREE.Vector3(x, y + .03, z), r: 2, a: .8, lady: 1, on: ok, label: LOOT.battery.label, act: () => { G.S.taken[id] = 1; G.audio.play('pick', null, .6); LOOT.battery.take(G); } }); m.visible = ok(); return m; });
+  }
   show(e) { if (e.key3) e.key3.visible = !this.g.S.taken[keyId(e.name)]; }
   place(e) {
-    const H = this.H, s = e.s, p = e.p = this.spot(s, rng(e.name + this.g.S.seed)), G = e.G = new THREE.Group(), token = e.on = ++this.n, y = LV[s.f]; s.g.add(G); const mesh = f => { const b = new Geo(s.id); b.push(p.x, y, p.z, p.ry ?? 0); f(b); b.pop(); const m = b.mesh(MAT.std); m.updateMatrixWorld(); G.add(m); return m; };
-    if (p.box) { mesh(b => PROP.pickspot[3](b, rng(1), { pick() { } })); H.solidBox(...p.box, y, y + .47, () => e.on === token).supply = 1; } e.key3 = mesh(b => { b.push(0, p.box ? .466 : .004, p.box ? .2 : 0, .6); keyFlat(b, e.name); b.pop(); });
-    const c = Math.cos(p.ry ?? 0), n = Math.sin(p.ry ?? 0), o = p.box ? .2 : 0; e.T = { sp: [s.id], p: new THREE.Vector3(p.x + n * o, y + (p.box ? .5 : .03), p.z + c * o), r: 2, a: .8, supply: e, on: () => !this.g.S.taken[keyId(e.name)], label: 'Take the ' + lower(e.name), act: () => H.takeKey(e.name) }; H.T.push(e.T); this.show(e); H.g.lamps.dirty();
+    const H = this.H, s = e.s, p = e.p = s.key === CHAMBER ? LADY.reward : this.spot(s, rng(e.name + this.g.S.seed)), G = e.G = new THREE.Group(), token = e.on = ++this.n, y = LV[s.f]; s.g.add(G); const mesh = f => { const b = new Geo(s.id); b.push(p.x, y, p.z, p.ry ?? 0); f(b); b.pop(); const m = b.mesh(MAT.std); m.updateMatrixWorld(); G.add(m); return m; };
+    if (p.box) { mesh(b => PROP.pickspot[3](b, rng(1), { pick() { } })); H.solidBox(...p.box, y, y + .47, () => e.on === token).supply = 1; } e.key3 = mesh(b => { b.push(0, p.box ? .466 : p.top ?? .004, p.box ? .2 : p.top ? .24 : 0, .6); keyFlat(b, e.name); b.pop(); });
+    const c = Math.cos(p.ry ?? 0), n = Math.sin(p.ry ?? 0), o = p.box ? .2 : p.top ? .24 : 0; e.T = { sp: [s.id], p: new THREE.Vector3(p.x + n * o, y + (p.box ? .5 : (p.top ?? 0) + .03), p.z + c * o), r: 2, a: .8, supply: e, on: () => !this.g.S.taken[keyId(e.name)], label: 'Take the ' + lower(e.name), act: () => H.takeKey(e.name) }; H.T.push(e.T); this.show(e); H.g.lamps.dirty();
   }
   // a place in a furnished room: {x, z, ry, box} for a stool with its back to a wall, {x, z} for the floor
   spot(s, R) {

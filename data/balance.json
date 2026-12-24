@@ -101,7 +101,9 @@
     "candles": 5,
     "holderRooms": ["1.5:Dining hall", "3:Brandy room", "4:Chapel", "4:Seance room", "5:Chapel"],
     "holders": 3,
-    "never": ["2:Sewing room", "4:Gallery", "5:Maid's room", "5:Broken chamber"],
+    "_chamber": "How often the Lady's chamber holds a key to a supply room; otherwise it holds two batteries.",
+    "chamberKey": 0.5,
+    "never": ["2:Sewing room", "4:Gallery", "5:Lady's chamber", "5:Broken chamber"],
     "letterRooms": ["1.5:Study", "Breakfast room", "Governess", "Letter room", "Record room", "Scriptorium", "Private study", "Office"],
     "keys": [
       { "in": "1.5:Cloak room", "name": "Black iron key", "way": "stair C, 2 to 3", "look": "hooks", "opens": ["grille:C2"] },
@@ -206,9 +208,8 @@
     "wakeAfter": 1.6,
     "scream": 60,
     "sleeper": {
-      "_about": "Her sleep runs from 1 down to 0. walk, run, crouch, object, drawer, close: how much a second of it costs next to her, falling off to nothing at 'hears'. door: a door swinging all the way. shut and slam: a door closing. recover: what a second of quiet gives back.",
-      "hears": 5.5, "walk": 0.1, "run": 0.95, "crouch": 0.015, "object": 0.4, "drawer": 0.14, "tooClose": 0.95, "close": 0.16,
-      "door": 0.1, "shut": 0.16, "slam": 1, "recover": 0.055, "breath": 3.8, "killTime": 1.25, "reach": 0.56
+      "_about": "Her sleep runs from 1 down to 0, and only the player's noise takes from it. loud: one thing dropped or knocked over, or one slammed door. unsettled: once she has lost this much, the next loud sound wakes her. run, wind: a second of running, or of winding the torch, in her room. faint: knocks quieter than this do not count. recover: what a second of quiet gives back. hears: how far from her open door a sound still gets in.",
+      "loud": 0.52, "unsettled": 0.25, "run": 0.42, "wind": 0.24, "faint": 0.1, "recover": 0.032, "hears": 7, "breath": 4.2, "killTime": 1.25, "reach": 0.56
     },
     "redgirl": {
       "_about": "far: how long a corridor must be. shy: at what part of the torch's reach she turns to go, at most shyMost metres. times: how often in one game. again: the chance each time after the first.",

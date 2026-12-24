@@ -193,7 +193,7 @@ Music parlour|wp_gold/wood_dark|parquet+rug_red|-|piano sofa:throw cello armchai
 Master bedchamber|wp_red/wood_dark|floor_dark+rug_red|-||||i:shoes i:book basketL i:hatbox
 Master bath|tile_mosaic|tile_mosaic|x|bath basin toilet chest:medicine|chair|mirror towel towel|basketL i:shoes
 Dressing room|wp_rose|carpet_blue|-|vanity:lamp gowns wardrobe mirrorstand screen mannequin|chaise|small mirrorbig|i:shoes i:shoes i:hatbox
-Lady's chamber|wp_floral|carpet_blue|-|bed2 night:lamp wardrobe vanity:dead chest chaise|table:perfume|facebig small cluster|i:shoes i:book basketL i:hatbox
+Lady's chamber|wp_floral|carpet_blue|-|wardrobe vanity:dead chest chaise|-|facebig small cluster|i:shoes i:book basketL i:hatbox
 Private study|wp_green/wood_dark|floor_dark+rug_red|-|desk:papers+lamp bookcase bookcase armchair:leather globe case:curios|table:books|face map clock|i:books i:paper i:paper
 Private sitting room|wp_gold/wood_dark|floor_oak+rug_blue|-|fireplace sofa:throw armchair sidetable:lamp tv:off bookcase|table:tea|facebig cluster|magazines i:cup i:books
 Private dining|wp_red/wood_dark|parquet|c~|sideboard:silver case:china clock chair|dining:candles|land still|i:plate i:cup
@@ -210,7 +210,7 @@ Broken chamber|plaster|floor_worn|-|||
 `;
 const map = new Map(); for (const l of T.trim().split('\n')) { const [n, wp, floor, light, wall = '', mid = '', hung = '', loose = ''] = l.split('|'); const w = s => s.split(' ').filter(q => q && q !== '-'); map.set(n, { wp: wp.split('/'), floor: floor.split('+'), light, wall: w(wall), mid: w(mid), hung: w(hung), loose: w(loose) }); }
 // this one is furnished by hand with real antiques (antiques.js)
-Object.assign(map.get('Master bedchamber'), { set: 'master' });
+Object.assign(map.get('Master bedchamber'), { set: 'master' }); Object.assign(map.get('Lady\'s chamber'), { set: 'lady' });
 export function recipe(floor, name) { return map.get(`${floor}:${name}`) || map.get(name) || (name.startsWith('Guest room') ? map.get('Guest room') : null); }
 // the corridors of each floor
 export const HALLS = [

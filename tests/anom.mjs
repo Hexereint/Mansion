@@ -8,5 +8,5 @@ export async function start(o = {}) {
   const check = (n, ok, x = '') => { console.log(ok ? 'ok  ' : 'FAIL', n, x === '' ? '' : typeof x === 'string' ? x : JSON.stringify(x)); if (!ok) bad++; };
   const ev = (f, a) => g.page.evaluate(f, a); let n = 0;
   const pic = async name => { await g.page.evaluate(() => { const G = __game; document.querySelector('.load').style.display = 'none'; const P = G.player, k = [P.p.x, P.p.z]; for (let i = 0; i < 4; i++) G.frame(.0001); }); fs.mkdirSync('tests/shots', { recursive: true }); await g.page.screenshot({ path: `tests/shots/${name}.png` }); n++; };
-  return { ...g, ev, check, pic, async end() { check('no errors', !g.errors.length, g.errors.slice(0, 3).join('\n')); await g.close(); process.exit(bad ? 1 : 0); } };
+  return { ...g, ev, check, pic, fails: () => bad, async end() { check('no errors', !g.errors.length, g.errors.slice(0, 3).join('\n')); await g.close(); process.exit(bad ? 1 : 0); } };
 }

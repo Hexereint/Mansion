@@ -1,7 +1,7 @@
 // Realistic surfaces: one shader with a set of switches, one entry per kind of material.
 import * as THREE from 'three';
 import { G, LIGHT, LAMPS, PROBES, idx, HELD, DOORWAY } from './light.js';
-import { LAYERS } from './textures.js';
+import { LAYERS, PAINT_FACE } from './textures.js';
 import { fbm } from '../core/util.js';
 import { shade, HOLD } from './hold.js'; import { unpack } from '../core/pack.js';
 import { CAR } from './carmodel.js';
@@ -78,7 +78,10 @@ void main(){
   #endif
   A.a=clamp((A.a-.4)/.6,0.,1.); vec3 tex=A.rgb*A.rgb*(A.rgb*.3053+.6822)+A.rgb*.0125; float metal=uMetal;
 #else
-  vec3 tex=vec3(1.); float metal=uMetal; A.a=1.; { vec3 d=texture(tDetail,vUv*2.3+inst*5.).rgb,e=texture(tDetail,vQ.xy*1.7+vQ.z*1.3).rgb; tex*=.55+.45*e.r+.25*(d.g-.5); B.z=clamp(uRough+(e.g-.5)*.25,.05,1.); }
+  vec3 tex=vec3(1.); float metal=uMetal; A.a=1.;
+#ifndef SKIN
+  { vec3 d=texture(tDetail,vUv*2.3+inst*5.).rgb,e=texture(tDetail,vQ.xy*1.7+vQ.z*1.3).rgb; tex*=.55+.45*e.r+.25*(d.g-.5); B.z=clamp(uRough+(e.g-.5)*.25,.05,1.); }
+#endif
 #endif
 #ifdef MASKMETAL
   metal=A.a;
@@ -95,8 +98,18 @@ void main(){
 #ifdef GRAIN
   { float h=fract(inst*23.7); tex*=h<.3?vec3(1.):h<.55?vec3(.60,.72,.40):h<.8?vec3(1.2,1.05,.66):vec3(1.25,1.2,1.08); }
 #endif
+#ifdef SKIN
+  // living skin: pores that fade with distance, finely uneven, the lips smoother with small upright lines. The body's own measure (vQ), so it moves with it
+  float lips=clamp((inst-.52)*2.6,0.,1.); { vec3 w=pow(abs(M),vec3(4.)); w/=w.x+w.y+w.z; vec3 q=vQ; float near_=smoothstep(.0011,.00025,max(length(dFdx(vQ)),length(dFdy(vQ))));
+    vec3 a1=texture(tDetail,q.zy*9.).rgb*w.x+texture(tDetail,q.xz*9.).rgb*w.y+texture(tDetail,q.xy*9.).rgb*w.z,a2=texture(tDetail,q.zy*31.).rgb*w.x+texture(tDetail,q.xz*31.).rgb*w.y+texture(tDetail,q.xy*31.).rgb*w.z;
+    vec3 t1=normalize(cross(M,abs(M.y)<.9?vec3(0.,1.,0.):vec3(1.,0.,0.))),t2=cross(M,t1); vec2 b=((a2.gb-.5)*.34+(a1.gb-.5)*.10)*near_*(1.-lips*.6); N=normalize(N+mat3(modelMatrix)*(t1*b.x+t2*b.y));
+    tex*=.93+.14*a1.r; tex*=mix(vec3(1.),vec3(1.05,.97,.95),(a1.g-.5)*2.); rough=mix(uRough+(a2.r-.5)*.16*near_,.30,lips); }
+#endif
   // each object its own shade; large slow stains so tiled textures never read as repeats
-  vec3 big=texture(tDetail,vQ.xz*.19+vQ.y*.23).rgb; vec3 mid=texture(tDetail,vQ.xy*.61+vQ.zy*.37).rgb; tex*=(.84+.28*fract(inst*61.7))*mix(1.,.62+.76*big.r,.75); rough=clamp(rough+(big.g-.5)*.22,.05,1.);
+  vec3 big=texture(tDetail,vQ.xz*.19+vQ.y*.23).rgb; vec3 mid=texture(tDetail,vQ.xy*.61+vQ.zy*.37).rgb; 
+#ifndef SKIN
+  tex*=(.84+.28*fract(inst*61.7))*mix(1.,.62+.76*big.r,.75); rough=clamp(rough+(big.g-.5)*.22,.05,1.);
+#endif
   if(frame){ vec2 b=(B.xy*2.-1.)*uNs; vec2 fine=(texture(tDetail,u*5.7).gb-.5)*.10; b+=fine; N=normalize(N+T*b.x+Bt*b.y); }
   float dust=smoothstep(.55,.98,Ng.y)*uDust*smoothstep(.28,.66,mid.r*.55+big.b*.45)*step(.5,sp); tex=mix(tex,vec3(.17,.15,.12),dust); rough=mix(rough,.95,dust*.8)*uRk; metal*=1.-dust;
   if(sp<.5&&uWet>.01){ float up=smoothstep(.1,.85,Ng.y),w=uWet*(.35+.65*up); tex*=1.-w*.40; rough=mix(rough,mix(.42,.14,smoothstep(.55,.35,mid.g)*up),w*.85); }
@@ -117,7 +130,12 @@ void main(){
   E=vec3(0.); { vec3 T_=uLanP-vP; T_=normalize(T_); float f=vLan*vLan*clamp((dot(N,T_)+.35)/(max(dot(Ng,T_),0.)+.35),0.,1.6); vec3 e=uLanC*f; e/=1.+max(e.r,max(e.g,e.b))/34.; vec3 H=normalize(T_+V); c+=e*(dif/PI_+min(ggx(max(dot(N,H),0.),max(a,.30))*vis(nv,max(dot(N,T_),.05),max(a,.30)),1.2)*F0); }
   #endif
 #endif
-  if(nl>0.&&E.r>1e-5){ float g=dot(Ng,L); if(g>0.){ vec3 s=torchShadow(vP,Ng,g,gl_FragCoord.xy)*smoothstep(0.,.06,g); vec3 H=normalize(L+V); float vh=max(dot(V,H),0.); vec3 F=F0+(1.-F0)*pow(1.-vh,5.); c+=E*nl*s*mix(1.,ao,.35)*(dif/PI_+min(ggx(max(dot(N,H),0.),a)*vis(nv,nl,a),60.)*F);
+  if(nl>0.&&E.r>1e-5){ float g=dot(Ng,L); if(g>0.){ vec3 s=torchShadow(vP,Ng,g,gl_FragCoord.xy)*smoothstep(0.,.06,g); vec3 H=normalize(L+V); float vh=max(dot(V,H),0.); vec3 F=F0+(1.-F0)*pow(1.-vh,5.); 
+#ifdef SKIN
+    vec3 sk=pow(vec3(nl),vec3(.76,.95,1.))*(1.+vec3(.05,.0,-.01)); c+=E*s*mix(1.,ao,.35)*(dif/PI_*sk+nl*min(ggx(max(dot(N,H),0.),a)*vis(nv,nl,a),60.)*F);
+#else
+    c+=E*nl*s*mix(1.,ao,.35)*(dif/PI_+min(ggx(max(dot(N,H),0.),a)*vis(nv,nl,a),60.)*F);
+#endif
 #ifdef RIM
     c+=E*nl*s*rim(max(dot(N,H),0.),nl,nv);
 #endif
@@ -179,7 +197,7 @@ export const DEF = {
   ceramic: D('ceramic', { M: ['M_BLEND', 'TINT'], dust: .5 }), burlap: D('burlap', { M: ['M_UV', 'TINT'], f0: .015 }), card: D('card', { M: ['M_UV', 'TINT'], dust: .45, f0: .02 }), cardboard: D('card', { M: ['M_UV', 'TINT'], dust: .45, f0: .02 }), contents: D('contents', { M: ['M_BLEND', 'GRAIN'], f0: .02 }), wicker: D('wicker', { M: ['M_UV', 'TINT'], dust: .4 }),
   fabric: D('fabric', { M: ['M_UV', 'TINT'], f0: .012, dust: .25 }), linen: D('linen', { M: ['M_UV', 'TINT'], f0: .012, k: [.72, .70, .64], dust: .2 }), cloth: D('fabric', { M: ['M_UV', 'TINT'], f0: .012 }), leather: D('leather', { M: ['M_UV', 'TINT'], f0: .035, dust: .4 }), tartan: D('tartan', { M: ['M_UV', 'TINT'], f0: .012, dust: .2 }), fur: D('fur', { M: ['M_BLEND', 'TINT'], f0: .015, dust: .2 }), dustsheet: D('dustsheet', { M: ['M_BLEND', 'TINT'], f0: .012, dust: .3 }),
   label: D('!label', { M: ['M_IMG'], rough: .8, f0: .02 }), labels: sheet('labels', { rough: .7 }), clock: D('!clock', { M: ['M_IMG'], rough: .3, flip: 1 }), paper: D('!note', { M: ['M_IMG', 'TINT'], rough: .85, f0: .02, flip: 1 }), news: sheet('news'), map: sheet('map'), calendar: sheet('calendar'), sheetmusic: sheet('sheetmusic'), keys: sheet('keys', { rough: .25, f0: .045 }), stain: sheet('stain', { rough: .15, f0: .05 }), books: D('books', { M: ['M_UV', 'WHOLE', 'TINT'], f0: .03, dust: .5 }),
-  ...Object.fromEntries('p_vale p_sea p_wood p_tree p_house p_man p_woman p_boy p_old p_lady p_still'.split(' ').map(n => [n, pic(n)])),
+  ...Object.fromEntries('p_vale p_sea p_wood p_tree p_house p_still'.split(' ').map(n => [n, pic(n)])), ...Object.fromEntries(PAINT_FACE.map(n => [n, pic(n, /lead|kin[124]/.test(n) ? { rough: .86, f0: .012, k: [.78, .77, .74] } : { rough: .8, f0: .012, k: [1.25, 1.2, 1.1] })])), // dull with age, so that black stays black in the beam
   ...Object.fromEntries(['rationalist', 'stranger', 'coward'].flatMap(k => [3, 5, 7].map(r => [`torch_${k}_${r}`, D('!torch_' + k, { M: ['M_UV', 'WHOLE'], rk: { 3: .58, 5: .84, 7: 1.2 }[r], f0: r === 7 ? .02 : .035, k: [.62, .62, .62] })]))),
   ...Object.fromEntries(['rationalist', 'stranger', 'coward'].map(k => [`body_${k}_matt`, D('!body_' + k, { M: ['M_UV', 'WHOLE'], rough: .88, f0: .02 })])),
   // the Stranger's face gives back next to nothing, and only the thin edge of the hair catches a light

@@ -8,6 +8,7 @@ const things = { // what stands about on top of things
   lamp: b => ph(b, 'lamp'), mantel: b => ph(b, 'mantel'), vase: b => ph(b, 'vase'), tv: b => ph(b, 'tv'), books: b => { let y = 0; [1, 2, 3].forEach((n, i) => { const z = [.16, .155, .15][i]; b.push([-.02, .015, -.005][i], y + .018, z / 2, [.05, -.12, .3][i], 0, Math.PI / 2); ph(b, 'books', new RegExp('book0' + n), true); b.pop(); y += [.036, .024, .022][i]; }); } };
 export const OLD = {
   bed: [1.67, 2.32, 1.71, (b, R, c) => { at(b, -.04, 0, 1.19, 0, b => ph(b, 'bed'), 1.12); c.spot(b, .52, .004, 1.15, { low: 1, from: 'beds' }); }, { bed: 1 }],
+  ladybed: [1.5, 2.12, 1.22, (b, R, c) => { phFit(b, 'ironbed', 1.5, 1.22, 2.12); b.mat('linen', 0xd8cfba); b.box(0, .40, 1.06, 1.34, .166, 1.98, { b: .045 }); c.spot(b, .45, .004, 1.15, { low: 1, from: 'beds' }); }, { bed: 1 }], // her pillow and her blanket come with her (tools/bake/beauty.py)
   nightstand: [.60, .45, .70, (b, R, c, k = '') => { at(b, 0, 0, .22, 0, b => ph(b, 'nightstand')); if (k.includes('l')) at(b, .09, .70, .19, .4, things.lamp, .62); if (k.includes('b')) at(b, -.11, .70, .17, .25, things.books); if (k.includes('m')) { b.push(-.13, .70, .25); ITEM.medicine(b, R); b.pop(); } if (k.includes('u')) at(b, .02, .235, .20, -.2, things.books); }],
   commode: [1.22, .60, 1.21, (b, R, c, k) => { b.push(0, 0, .30); ph(b, 'commode', /^body/); for (const n of ['door03', 'door02', 'door01']) { const [x, y, z] = partAt('commode', n); c.drawer(b, x, y - .13, z, 1.0, .26, { key: 'commode', part: n, y0: -.112, dz: -.03 }); } b.pop(); if (k === 'clock') { at(b, -.02, 1.21, .26, .06, things.mantel); at(b, .42, 1.21, .27, 1, things.vase, .8); } else if (k === 'tv') at(b, 0, 1.21, .28, 0, things.tv); }],
   cabinet: [1.74, 1.04, 2.36, (b, R, c) => {
@@ -24,7 +25,11 @@ export const OLD = {
 };
 const PICTURE = { frame1: 1.5, frame2: 1.45 };
 // n s w e: which wall it stands against, and how far along it. x, z, turn: standing free
+// the bed of the Lady's chamber stands free, so that one can walk all round it. Its head is at the left; she looks away from the door.
+// `reward`: the top of the little table on the far side, where something always lies
+export const LADY = { x: 10.16, z: -10.40, ry: Math.PI / 2, w: 1.5, d: 2.12, bed: .57, reward: { x: 9.36, z: -11.52, ry: Math.PI / 2, top: .702 } };
 export const SETS = {
+  lady: { stands: [['ladybed', LADY.x, LADY.z, LADY.ry], ['nightstand:u', LADY.reward.x, LADY.reward.z, LADY.ry], ['nightstand:lm', 9.36, -9.28, LADY.ry]], hangs: [] },
   master: { stands: [['bed', 'w', -10.95], ['nightstand:lm', 'w', -12.22], ['nightstand:bu', 'w', -9.68], ['commode:clock', 'n', -12.15], ['cabinet', 'n', -6.35], ['suitcases', 'n', -8.0], ['console', 'e', -10.35], ['commode:tv', 's', -12.0], ['clock', 's', -7.75], ['armchair', -5.62, -7.45, -2.45], ['sidetable', -6.45, -7.0, 3.1], ['sofa', -9.35, -10.55, 0], ['chair', -5.95, -10.5, 1.9]], hangs: [['frame1', 'n', -9.7, 1.72], ['frame2', 'w', -7.9, 1.72], ['frame1', 'e', -12.7, 1.72]] },
 };
 // ---- the same pieces in every other room, each within the space the piece it replaces took up, so nothing else has to move

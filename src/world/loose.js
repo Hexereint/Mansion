@@ -56,7 +56,7 @@ export class Loose {
     const mid = lo.map((v, a) => (v + hi[a]) / 2), h = lo.map((v, a) => Math.max(.004, (hi[a] - v) / 2)); const d = this.body(e.k, v3(...e.p), new THREE.Quaternion(...e.q), h, e.sp || 0); d.item = e; d.at0 = v3(...mid); d.q0 = new THREE.Quaternion(); const m = d.grp = q.mesh(MAT.std, { dynamic: true, cast: e.k === 'torch' || e.k === 'holder' }); m.matrixAutoUpdate = false; this.g.scene.add(m); this.inv(d); this.drops.push(d);
     if (v) { d.v.copy(v); d.w.set(Math.random() - .5, Math.random() - .5, Math.random() - .5).multiplyScalar(5); this.live.add(d); d.live = true; } return d;
   }
-  drop(it, from, v) { const S = this.g.S, P = this.g.player, q = new THREE.Quaternion().setFromAxisAngle(UP, P.yaw + (Math.random() - .5) * .6); const e = { ...it, lit: 0, p: from.toArray(), q: q.toArray(), sp: P.space || 0 }; delete e.born; delete e.done; (S.out ??= []).push(e); return this.put(e, S, v); }
+  drop(it, from, v) { const S = this.g.S, P = this.g.player, q = new THREE.Quaternion().setFromAxisAngle(UP, P.yaw + (Math.random() - .5) * .6); const e = { ...it, lit: 0, p: from.toArray(), q: q.toArray(), sp: P.space || 0 }; delete e.born; delete e.done; (S.out ??= []).push(e); const d = this.put(e, S, v); d.mine = 1; return d; }
   take(d) { const S = this.g.S, i = S.out.indexOf(d.item); if (i >= 0) S.out.splice(i, 1); this.drops.splice(this.drops.indexOf(d), 1); this.live.delete(d); d.live = false; d.grp.removeFromParent(); d.grp.traverse(m => m.geometry?.dispose()); this.g.lamps.dirty(); return d.item; }
   write(d) { const r = v => +v.toFixed(4), e = d.item; if (!e) return; e.p = d.p.toArray().map(r); e.q = d.q.toArray().map(r); e.sp = d.space; if (d.live) e.air = 1; else delete e.air; }
   // written down before every save
@@ -86,7 +86,7 @@ export class Loose {
   // feet and knees: whatever they meet is pushed ahead. returns how much it holds the walker back
   shove(P, dt) {
     let slow = 1; const vx = P.wx ?? 0, vz = P.wz ?? 0, sp = Math.hypot(vx, vz); if (sp < .15) return 1; const y = P.p.y;
-    const go = d => { if (Math.abs(d.p.x - P.p.x) > d.R + .5 || Math.abs(d.p.z - P.p.z) > d.R + .5) return; const chair = d.kind === 'chair', r = chair ? d.moved ? .29 : .42 : FEET, q = this.deep(d, P.p.x, P.p.z, y, r); if (q <= 0) return; const into = (vx * N.x + vz * N.z); if (into < .1) return; if (d.p.y + d.h[1] < y + .012 && d.h[1] < .006) return; if (!this.wake(d)) return; const c = C.clone(), n = N.clone(); if (!chair) n.y = .18; n.normalize(); D.copy(d.w).cross(c).add(d.v); if (chair) c.y = P.running ? d.h[1] * .3 : -d.h[1] * .45; /* walked into it slides, run into it goes over */ const want = into * (chair ? .95 : 1.15) + (chair ? .1 : .25), have = D.dot(n); if (have < want) this.hit(d, c, n, (want - have) * (chair ? .7 : .8)); if (chair) { d.jam = d.v.lengthSq() < .04 ? (d.jam || 0) + dt : Math.min(d.jam || 0, 1); /* wedged in a doorway: after a moment one squeezes past */ d.jt = this.g.time; slow = .6; d.p.addScaledVector(n, Math.min(q, .02) * .5); } };
+    const go = d => { if (Math.abs(d.p.x - P.p.x) > d.R + .5 || Math.abs(d.p.z - P.p.z) > d.R + .5) return; const chair = d.kind === 'chair', r = chair ? d.moved ? .29 : .42 : FEET, q = this.deep(d, P.p.x, P.p.z, y, r); if (q <= 0) return; const into = (vx * N.x + vz * N.z); if (into < .1) return; if (d.p.y + d.h[1] < y + .012 && d.h[1] < .006) return; if (!this.wake(d)) return; d.mine = 1; const c = C.clone(), n = N.clone(); if (!chair) n.y = .18; n.normalize(); D.copy(d.w).cross(c).add(d.v); if (chair) c.y = P.running ? d.h[1] * .3 : -d.h[1] * .45; /* walked into it slides, run into it goes over */ const want = into * (chair ? .95 : 1.15) + (chair ? .1 : .25), have = D.dot(n); if (have < want) this.hit(d, c, n, (want - have) * (chair ? .7 : .8)); if (chair) { d.jam = d.v.lengthSq() < .04 ? (d.jam || 0) + dt : Math.min(d.jam || 0, 1); /* wedged in a doorway: after a moment one squeezes past */ d.jt = this.g.time; slow = .6; d.p.addScaledVector(n, Math.min(q, .02) * .5); } };
     for (const d of this.around(P.p.x, P.p.z)) go(d); for (const d of this.moved) go(d); return slow;
   }
   // change a body's speed at a point r from its middle by dv along n
@@ -95,7 +95,7 @@ export class Loose {
   // ---- time
   update(dt, P) {
     this.slow = this.shove(P, dt); for (const d of this.moved) if (d.jam && this.g.time - d.jt > 1.5) d.jam = 0; if (!this.live.size) return; this.acc = Math.min(this.acc + dt, .08); while (this.acc >= STEP) { this.acc -= STEP; for (const d of this.live) this.step(d, STEP); }
-    const H = this.H; for (const d of this.live) { this.pose(d); const id = d.p.x === d.p.x ? H.idAt(d.p.x, d.p.z, d.p.y) : 0; if (id !== d.space) { d.space = id; this.skin(d); } if (d.rest > .5 || Math.hypot(d.p.x - P.p.x, d.p.z - P.p.z) > REACH) { d.live = false; d.rest = 0; d.an = null; d.v.set(0, 0, 0); d.w.set(0, 0, 0); this.live.delete(d); this.write(d); } } this.g.lamps.dirty();
+    const H = this.H; for (const d of this.live) { this.pose(d); const id = d.p.x === d.p.x ? H.idAt(d.p.x, d.p.z, d.p.y) : 0; if (id !== d.space) { d.space = id; this.skin(d); } if (d.rest > .5 || Math.hypot(d.p.x - P.p.x, d.p.z - P.p.z) > REACH) { d.live = false; d.mine = 0; d.rest = 0; d.an = null; d.v.set(0, 0, 0); d.w.set(0, 0, 0); this.live.delete(d); this.write(d); } } this.g.lamps.dirty();
   }
   // which of them are in view
   // (bodies put back after a reset stay lifted out, and go on being shown with their room)
@@ -117,7 +117,7 @@ export class Loose {
       D.copy(w).cross(r).add(v); D.addScaledVector(nn, -D.dot(nn)); const s = D.length(); if (s > 1e-4) { D.multiplyScalar(-1 / s); E.copy(r).cross(D); const k = d.im + this.spin(d, E, F).cross(r).dot(D), jt = Math.min(K.f * j, s / k); this.hit(d, r, D.clone(), jt * k); }
     }
     if (dn && deep > .0008) p.addScaledVector(dn, Math.min(.03, (deep - .0006) * .45)); for (const [, nn, dep] of share) if (nn !== UP && dep > .004) { p.addScaledVector(nn, Math.min(.02, dep * .3)); }
-    if (hard > .9 && this.g.time - (d.said ?? -1) > .16) { d.said = this.g.time; const l = clamp(hard / 5, .08, 1) * Math.min(1, .35 + d.m * .2); this.g.audio.play({ chair: 'knock', glass: 'clink', tin: 'tink' }[K.snd] ?? 'tap', p, l); }
+    if (hard > .9 && this.g.time - (d.said ?? -1) > .16) { d.said = this.g.time; const l = clamp(hard / 5, .08, 1) * Math.min(1, .35 + d.m * .2); this.g.audio.play({ chair: 'knock', glass: 'clink', tin: 'tink' }[K.snd] ?? 'tap', p, l); if (d.mine) this.g.anomalies?.by.sleeper.thud(d, l); }
     // rolling and rocking die away, and it lies still
     const sp = v.lengthSq() + w.lengthSq() * d.R * d.R; if (touch && sp < .02) { w.multiplyScalar(1 - 5 * t); v.x *= 1 - 5 * t; v.z *= 1 - 5 * t; } d.rest = sp < .006 ? d.rest + t : 0;
     // or it trembles without getting anywhere

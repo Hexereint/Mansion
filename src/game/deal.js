@@ -9,9 +9,13 @@ const pick = (R, l, n) => { l = [...l]; for (let i = l.length - 1; i > 0; i--) {
 const taken = (name, key) => P.keys.some(q => q.in === key) || P.supply.some(q => q.opens === key) || has(P.never, name, key) || ['batteryRooms', 'matchRooms', 'letterRooms'].some(l => has(P[l], name, key)) || [...P.candleRooms, ...P.holderRooms].includes(key);
 export const roomsFor = q => q.from.flatMap(id => FL[F(id)].rooms.filter(r => !r.stair && !/^(Store|Landing)$/.test(r.name) && FL[F(id)].rooms.filter(o => o.name === r.name).length === 1 && !taken(r.name, id + ':' + r.name)).map(r => id + ':' + r.name));
 let last = null;
-export function deal(seed) {
-  if (last?.seed === seed) return last; const R = rng('deal' + seed), out = { seed, keys: {}, candle: null, holder: null }, used = new Set();
+// The Lady's chamber always holds something: one of the two keys to the supply rooms on the floor below, and then that is where it
+// lies this time, or else two batteries. Whoever winds the torch by hand has no use for batteries: always the key for them.
+export const CHAMBER = '5:Lady\'s chamber';
+export function deal(seed, crank = false) {
+  if (last?.seed === seed && last.crank === crank) return last; const R = rng('deal' + seed), out = { seed, crank, lady: null, keys: {}, candle: null, holder: null }, used = new Set();
   for (const q of P.supply) { const l = roomsFor(q).filter(r => !used.has(r)), r = l[R() * l.length | 0]; used.add(r); out.keys[q.name] = r; }
+  const L = rng('lady' + seed); if (crank || L.chance(P.chamberKey)) out.keys[out.lady = L.pick(P.supply.filter(q => q.opens.startsWith('4:'))).name] = CHAMBER;
   out.candle = new Set(pick(R, P.candleRooms, P.candles)); out.holder = new Set(pick(R, P.holderRooms, P.holders)); return last = out;
 }
 // a drawer, a wardrobe, the floor under a bed: c, h: the odds of a candle and of a holder

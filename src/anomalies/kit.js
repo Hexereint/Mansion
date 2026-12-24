@@ -17,15 +17,15 @@ export const v3 = (x, y, z) => new THREE.Vector3(x, y, z);
 
 // Surfaces of their own. `dark` gives back almost nothing of the torch
 const own = (rough, f0, o = {}) => ({ tex: null, M: ['TINT'], rough, f0, ...o });
-Object.assign(DEF, { a_skin: own(.5, .03), a_wet: own(.2, .05), a_cloth: own(.92, .02), a_hair: own(.46, .035), a_eye: own(.08, .05), a_teeth: own(.22, .045), a_plaster: own(.62, .035), a_leaf: own(.6, .03), a_shoe: own(.3, .04), a_oil: own(.09, .075), a_dark: own(.97, .006), a_canvas: own(.86, .014) });
+Object.assign(DEF, { a_skin: own(.5, .03), a_wet: own(.2, .05), a_cloth: own(.92, .02), a_hair: own(.46, .035), a_eye: own(.08, .05), a_teeth: own(.22, .045), a_plaster: own(.62, .035), a_leaf: own(.6, .03), a_shoe: own(.3, .04), a_oil: own(.09, .075), a_dark: own(.97, .006), a_canvas: own(.86, .014), a_fair: own(.47, .028, { M: ['TINT', 'SKIN'], k: [.47, .455, .44] }), a_strand: own(.40, .045), a_lash: own(.6, .03), a_linen: own(.94, .018, { k: [.40, .39, .37] }) });
 ['a_dark', 'a_wet', 'a_eye', 'a_oil', 'a_cloth', 'a_leaf', 'a_skin', 'a_plaster', 'a_teeth'].forEach((n, i) => { L[n] = 1200 + i; LAYERS[1200 + i] = { name: n, tile: 1, rough: .5 }; }); // so the modelling kit can use them too
-const KIND = { skin: 'a_skin', face: 'a_skin', ghoul: 'a_wet', ghoulEye: 'a_eye', ghoulTeeth: 'a_teeth', cloth: 'a_cloth', hair: 'a_hair', fringe: 'a_hair', eye: 'a_eye', shoe: 'a_shoe', glove: 'a_cloth', plaster: 'a_plaster', leaf: 'a_leaf', oil: 'a_oil', dark: 'a_dark', darkhair: 'a_dark' };
+const KIND = { skin: 'a_skin', face: 'a_skin', ghoul: 'a_wet', ghoulEye: 'a_eye', ghoulTeeth: 'a_teeth', cloth: 'a_cloth', hair: 'a_hair', fringe: 'a_hair', eye: 'a_eye', shoe: 'a_shoe', glove: 'a_cloth', plaster: 'a_plaster', leaf: 'a_leaf', oil: 'a_oil', dark: 'a_dark', darkhair: 'a_dark', fair: 'a_fair', limb: 'a_fair', lash: 'a_lash', strand: 'a_strand', gown: 'a_linen', pillow: 'a_linen', sheet: 'a_linen', blanket: 'a_cloth', thrown: 'a_cloth' };
 // for modelling without chance: always the first or the middle one
 export const calm = Object.assign(() => .5, { pick: a => a[0], range: (a, b) => (a + b) / 2, int: a => a, chance: () => false });
 export const surf = (n, dbl) => SURF.mat(n, {}, 0, dbl);
 
 // the same shape bent the same way, but only its depth: for the torch's shadow and for corner shading
-const depthS = new THREE.ShaderMaterial({ side: THREE.DoubleSide, colorWrite: false, vertexShader: '#include <common>\n#include <skinning_pars_vertex>\nvoid main(){ vec3 transformed=position;\n#include <skinbase_vertex>\n#include <skinning_vertex>\ngl_Position=projectionMatrix*modelViewMatrix*vec4(transformed,1.); }', fragmentShader: 'void main(){ gl_FragColor=vec4(1.); }' });
+const depthS = new THREE.ShaderMaterial({ side: THREE.DoubleSide, colorWrite: false, vertexShader: '#include <common>\n#include <skinning_pars_vertex>\nvoid main(){ vec3 transformed=position-normal.xyz*.0024;\n#include <skinbase_vertex>\n#include <skinning_vertex>\ngl_Position=projectionMatrix*modelViewMatrix*vec4(transformed,1.); }', fragmentShader: 'void main(){ gl_FragColor=vec4(1.); }' });
 export const depthP = new THREE.ShaderMaterial({ side: THREE.DoubleSide, colorWrite: false, vertexShader: 'void main(){ gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'void main(){ gl_FragColor=vec4(1.); }' });
 // give a mesh a twin that only throws a shadow
 export const shadowed = m => { const d = new THREE.Mesh(m.geometry, depthP); d.layers.set(1); d.layers.enable(3); d.frustumCulled = m.frustumCulled; m.add(d); return m; };
@@ -35,7 +35,7 @@ export class Figure {
     this.kit = kit; this.root = new THREE.Group(); this.root.visible = false; this.J = {}; this.parts = {}; const B = [];
     for (const q of j.bones) { const b = new THREE.Bone(); b.position.fromArray(q.t); (q.p < 0 ? this.root : B[q.p]).add(b); B.push(b); this.J[q.n] = b; b.userData = { base: new THREE.Quaternion(), t: b.position.clone() }; }
     this.B = B; this.root.updateMatrixWorld(true); const sk = new THREE.Skeleton(B), id = new THREE.Matrix4(); this.shades = [];
-    for (const q of j.parts) for (const deep of [0, 1]) { const m = new THREE.SkinnedMesh(q.g, deep ? depthS : surf(KIND[q.k] || 'a_cloth', /hair|cloth|leaf|dark/i.test(q.k))); m.frustumCulled = false; if (deep) { m.layers.set(1); m.layers.enable(3); this.shades.push(m); } this.root.add(m); m.bind(sk, id); (this.parts[q.k] ??= []).push(m); }
+    for (const q of j.parts) for (const deep of [0, 1]) { const m = new THREE.SkinnedMesh(q.g, deep ? depthS : surf(KIND[q.k] || 'a_cloth', /hair|cloth|leaf|dark|lash|strand|gown|sheet|blanket|thrown/i.test(q.k))); m.frustumCulled = false; if (deep) { m.layers.set(1); m.layers.enable(3); this.shades.push(m); } this.root.add(m); m.bind(sk, id); (this.parts[q.k] ??= []).push(m); }
     kit.g.scene.add(this.root); this.gs = j.parts.map(q => q.g); this.poses = kit.poses[j.name] || {}; this.yaw = 0;
   }
   get p() { return this.root.position; } get on() { return this.root.visible; }
