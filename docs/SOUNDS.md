@@ -2,6 +2,10 @@
 
 Every recording below was released by its author as CC0 (public domain), so it may be used for anything without asking. They are credited here with thanks. `tools/bake/sound.py` downloads, cuts and layers them into `public/s/sounds.json`.
 
+## Voices
+
+The lines of the Rationalist and the Coward (`public/s/voice`) were made for this game with synthetic voices. The Stranger does not speak.
+
 ## Field recordings, from freesound.org by way of the ESC-50 collection
 
 Only clips whose own source is marked CC0 are used.

@@ -7,7 +7,9 @@ const GAIN = { wood: .48, stone: .55, carpet: .48, gravel: .46, forest: .44, gra
 const BEDS = { wind: ['wind', .85, .8], howl: ['howl', .55, .5], leaves: ['leaves', .45, .9], crickets: ['crickets', .42, .8], rain: ['rain', 1.3, .9], rainIn: ['rainIn', 1.1, .7], rainCar: ['rainCar', 1, .5], fire: ['fire', 1, 0], engine: ['engine', 1.5, 0], idle: ['idle', 1.2, 0], tyres: ['road', 2.0, .5], pant: ['pant', 1.2, 0], breath: ['breath', .7, 0], falling: ['fall', 2.2, .7] };
 // some of the clips do double duty, faster or slower
 const RATE = { tap: 1.45, knock: .82, clink: 1.9, tink: 1.5, smack: 1.25, cupboard: 1.25, cupShut: 1.3 };
-const ALIAS = { tick: 'relay', flick: 'click', tap: 'drawerShut', knock: 'drawerShut', clink: 'click', tink: 'crank', smack: 'thud', cupboard: 'door', cupShut: 'doorShut' }, SURFACE = { tile: 'stone', dirt: 'forest', leaves: 'forest' };
+const ALIAS = { tick: 'relay', flick: 'click', tap: 'drawerShut', knock: 'drawerShut', clink: 'click', tink: 'crank', groan: 'sigh', moan: 'sigh', sob: 'sigh', scream: 'gasp', smack: 'thud', cupboard: 'door', cupShut: 'doorShut' }, SURFACE = { tile: 'stone', dirt: 'forest', leaves: 'forest' };
+// the spoken lines, over the wind and the rain
+const VOICE = 1.5;
 const hear = fetch('./s/sounds.json').then(r => r.json()).catch(() => null);
 export class Audio {
   static alias(k) { return ALIAS[k] || k; }
@@ -63,6 +65,12 @@ export class Audio {
     if (!this.on) return; const o = this.gain(v); o.connect(this.out(pos)); if (this[`s_${name}`]) { o.gain.value = v * (GAIN[name] ?? 1); return this[`s_${name}`](o); } const k = ALIAS[name] || name, n = this.B[k] ? k : this.B[`${k}_${this.who}`] ? `${k}_${this.who}` : `${k}_f`, body = /^(gasp|sigh|whisper|wake|catch|stall|starter)/.test(k); this.clip(n, o, { v: (GAIN[k] ?? 1) * (name === 'flick' ? .35 : 1), r: RATE[name] ?? 1, vary: body ? .02 : .06 });
   }
   step(surf, v = 1) { if (!this.on) return; const o = this.gain(v * (.85 + Math.random() * .3)); o.connect(this.send); const k = SURFACE[surf] || (this.B[surf] ? surf : 'wood'); this.clip(k, o, { v: GAIN[k], vary: .09 }); if (surf === 'wood' && Math.random() < .07) this.clip('timber', o, { v: .22, vary: .2, t: .06 }); }
+  // the recorded lines of whoever is being played. They are fetched when the character is chosen and unpacked as they are spoken;
+  // where one has not arrived, the caller falls back on the plain gasps and whispers
+  cast(id, list) { if (this.castId === id) return; this.castId = id; this.hush(); const V = this.V = {}; this.casting = Promise.all(list.map(async k => { try { const r = await fetch(`./s/voice/${id}/${k}.mp3`); if (r.ok) V[k] = await r.arrayBuffer(); } catch { } })); }
+  has(k) { return !!(this.on && k && this.V?.[k]); }
+  async voice(k) { this.hush(); const V = this.V, me = this.saying = {}; if (!this.has(k)) return; try { const b = await this.ctx.decodeAudioData(V[k].slice(0)); if (this.saying !== me) return; const s = me.s = this.ctx.createBufferSource(), g = me.g = this.gain(VOICE); s.buffer = b; s.connect(g); g.connect(this.send); s.onended = () => { if (this.saying === me) this.saying = null; }; s.start(); me.k = k; } catch (e) { console.warn('voice', k, e); } }
+  hush() { const q = this.saying; this.saying = null; if (q?.s) { q.g.gain.setTargetAtTime(0, this.ctx.currentTime, .02); q.s.stop(this.ctx.currentTime + .12); } }
   // near: 0 far away .. 1 overhead
   thunder(near, inside) { if (!this.on) return; const o = this.filt('lowpass', inside ? 380 + near * 900 : 900 + near * 9000); o.connect(this.send); if (near > .5) this.clip('thunderNear', o, { v: (.55 + near * .75) * (inside ? .85 : 1), r: .92, vary: .1 }); this.clip('thunderFar', o, { v: (.5 + near * .5) * (inside ? .9 : 1), vary: .12, t: near > .5 ? .5 : 0 }); if (Math.random() < .6) this.clip('thunderFar', o, { v: .4 + near * .2, r: .8, vary: .1, t: 1.6 + Math.random() * 1.6 }); }
   s_beep(o) { this.tn(o, { f: 1320, d: .06, v: .05 }); }
