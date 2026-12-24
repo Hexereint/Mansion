@@ -85,6 +85,7 @@
         "runOutPerSecond": 0.35
       },
       "stamina": 10,
+      "pant": { "climb": 2.4, "seconds": 9 },
       "trip": {
         "every": [7, 18],
         "recover": 0.55
@@ -190,7 +191,7 @@
     "meadow": true
   },
   "stamina": {
-    "_about": "Hidden. Each character can jog for 'stamina' seconds, then drops to a walk until 'again' of it is back. A full rest takes 'rest' seconds.",
+    "_about": "Hidden. Each character can jog for 'stamina' seconds, then drops to a walk until 'again' of it is back. A full rest takes 'rest' seconds. With 'pant' a character is out of breath for so many seconds, only after running out or climbing so many metres of stairs.",
     "rest": 16,
     "again": 0.3
   },

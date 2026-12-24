@@ -13,6 +13,7 @@ const M = {
 export function carPart(b, part, kinds) {
   for (const q of CAR.data) { if (q.part !== part || !(kinds ? kinds.includes(q.kind) : M[q.kind])) continue; if (!kinds) b.mat(...(part === 'wheel' && q.kind === 'Chrome' ? ['plain', 0x33363a] : M[q.kind])); const from = b.nv, s = 1 / b.tile;
     for (let i = 0; i < q.p.length / 3; i++) { const x = q.p[i * 3] / 1e4, y = q.p[i * 3 + 1] / 1e4, z = q.p[i * 3 + 2] / 1e4, a = q.n[i * 3] / 127, c = q.n[i * 3 + 1] / 127, d = q.n[i * 3 + 2] / 127, A = Math.abs(a), C = Math.abs(c), D = Math.abs(d), [u, v] = q.u ? [q.u[i * 2] / 65535, q.u[i * 2 + 1] / 65535] : C > A && C > D ? [x * s, z * s] : A > D ? [z * s, y * s] : [x * s, y * s]; b.v(x, y, z, a, c, d, u, v); }
-    for (const k of q.i) b.i.push(from + k); }
+    // the model's screen in the middle of the dash is left out: this car has no map
+    const gone = k => q.kind === 'Screen_Edge' && Math.abs(q.p[k * 3]) < 1600; for (let t = 0; t < q.i.length; t += 3) if (!gone(q.i[t])) b.i.push(from + q.i[t], from + q.i[t + 1], from + q.i[t + 2]); }
   return b;
 }
