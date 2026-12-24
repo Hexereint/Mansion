@@ -10,6 +10,7 @@ flat={'!label':(.42,.33,.2),'!clock':(.5,.45,.34),'!note':(.5,.45,.34)}; Vs=[];A
 for p in J['parts']:
     n=p['n']; P=np.frombuffer(buf[at:at+n*36].tobytes(),'f4').reshape(-1,3,3); at+=n*36; C=np.frombuffer(buf[at:at+n*3].tobytes(),'u1').reshape(-1,3)/255.; at+=n*3
     a=np.array(p['k'],float); t=p['tex']
+    if t and t[1:] in info: t=t[1:]
     if t: a=a*np.array(info[t]['av'] if t in info and 'av' in info[t] else flat.get(t,(.25,.21,.16)))
     c=np.tile(a,(n,1)); 
     if p['tint']: c=c*(1+(C**2-1)*p['tint'])

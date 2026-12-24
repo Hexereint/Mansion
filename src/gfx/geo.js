@@ -12,7 +12,7 @@ const col = new THREE.Color(); const cache = new Map();
 const lin = h => { let c = cache.get(h); if (!c) { col.setHex(h, THREE.SRGBColorSpace); c = [col.r, col.g, col.b]; cache.set(h, c); } return c; };
 export class Geo {
   constructor(space = 0) { this.space = space; this.p = []; this.n = []; this.u = []; this.c = []; this.t = []; this.i = []; this.st = [[1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0]]; this.m = this.st[0]; this.layer = 0; this.rgb = [1, 1, 1]; this.em = 0; this.b2 = 0; this.uo = 0; this.nv = 0; this.fit = false; this.x = []; }
-  mat(name, tint = 0xffffff, em = 0) { this.layer = typeof name === 'number' ? name : L[name]; if (this.layer === undefined) throw Error('no layer ' + name); this.rgb = lin(tint); this.em = em; this.tile = LAYERS[this.layer].tile; this.grain = LAYERS[this.layer].grain; return this; }
+  mat(name, tint = 0xffffff, em = 0) { name = this.swap?.[name] ?? name; this.layer = typeof name === 'number' ? name : L[name]; if (this.layer === undefined) throw Error('no layer ' + name); this.rgb = lin(tint); this.em = em; this.tile = LAYERS[this.layer].tile; this.grain = LAYERS[this.layer].grain; return this; }
   push(x = 0, y = 0, z = 0, ry = 0, rx = 0, rz = 0, s = 1) {
     const cy = Math.cos(ry), sy = Math.sin(ry), cx = Math.cos(rx), sx = Math.sin(rx), cz = Math.cos(rz), sz = Math.sin(rz); const sv = Array.isArray(s) ? s : [s, s, s];
     // R = Ry*Rx*Rz (columns)
