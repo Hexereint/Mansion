@@ -190,7 +190,7 @@ Letter desk|wp_cream|floor_oak|-|desk:papers+lamp chest:papers bookcase|-|small 
 Linen press|plaster/wood_paint|floor_worn|x|shelf:linen rack:linen ironing|table:linen|calendar|basketL
 Candle closet|stone_dark|stone|-|shelf:candles altar chest:candles|-|small|i:candles
 Music parlour|wp_gold/wood_dark|parquet+rug_red|-|piano sofa:throw cello armchair sidetable:lamp gramophone bookcase musicstand|table:tea musicstand chair|facebig land cluster|i:paper i:paper cello
-Master bedchamber|wp_red/wood_dark|ph_floor+rug_red|-||||i:shoes i:book basketL i:hatbox
+Master bedchamber|wp_red/wood_dark|floor_dark+rug_red|-||||i:shoes i:book basketL i:hatbox
 Master bath|tile_mosaic|tile_mosaic|x|bath basin toilet chest:medicine|chair|mirror towel towel|basketL i:shoes
 Dressing room|wp_rose|carpet_blue|-|vanity:lamp gowns wardrobe mirrorstand screen mannequin|chaise|small mirrorbig|i:shoes i:shoes i:hatbox
 Lady's chamber|wp_floral|carpet_blue|-|bed2 night:lamp wardrobe vanity:dead chest chaise|table:perfume|facebig small cluster|i:shoes i:book basketL i:hatbox
@@ -210,7 +210,7 @@ Broken chamber|plaster|floor_worn|-|||
 `;
 const map = new Map(); for (const l of T.trim().split('\n')) { const [n, wp, floor, light, wall = '', mid = '', hung = '', loose = ''] = l.split('|'); const w = s => s.split(' ').filter(q => q && q !== '-'); map.set(n, { wp: wp.split('/'), floor: floor.split('+'), light, wall: w(wall), mid: w(mid), hung: w(hung), loose: w(loose) }); }
 // this one is furnished by hand with real antiques (antiques.js)
-Object.assign(map.get('Master bedchamber'), { set: 'master', swap: { wood_dark: 'ph_wood' } });
+Object.assign(map.get('Master bedchamber'), { set: 'master' });
 export function recipe(floor, name) { return map.get(`${floor}:${name}`) || map.get(name) || (name.startsWith('Guest room') ? map.get('Guest room') : null); }
 // the corridors of each floor
 export const HALLS = [

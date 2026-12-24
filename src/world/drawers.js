@@ -48,11 +48,15 @@ export class Drawers {
   // called while a piece of furniture is built: b stands where its front is modelled, x,y,z the middle of the front's lower edge
   // o: a piece whose drawer is a part of its own, there from the start: { key, part, y0: height of its floor, dz: where its front begins }
   add(b, s, x, y, z, w, h, o) {
-    const m = b.m.slice(), H = this.H, n = s.drawers = (s.drawers || 0) + 1, id = `d${s.id}.${n}`, R = rng(id), P = this.g.bal.pickups.drawers; const k = this.roll(R, P); this.n++;
+    const m = b.m.slice(), H = this.H, n = o?.extra ? 0 : s.drawers = (s.drawers || 0) + 1, P = this.g.bal.pickups.drawers; let id = n ? `d${s.id}.${n}` : `e${s.id}.${s.extra = (s.extra || 0) + 1}`, R = rng(id), k = n ? this.roll(R, P) : null; if (n) this.n++;
+    // a drawer the old piece had and the new one has not: what lay in it goes into the next that is empty
+    if (o?.skip) { if (k) (s.spare ??= []).push([id, R, k]); return; } if (!k && n && s.spare?.length) [id, R, k] = s.spare.shift();
     const at = (a, c, e) => new THREE.Vector3(m[0] * a + m[3] * c + m[6] * e + m[9], m[1] * a + m[4] * c + m[7] * e + m[10], m[2] * a + m[5] * c + m[8] * e + m[11]);
-    const d = { id, s, m, x, y, z, w, h, k: 0, t: 0, loot: k, R, mat: [b.layer, b.rgb, b.tile, b.grain], pull: Math.min(.30, z * .72), out: new THREE.Vector3(m[6], m[7], m[8]).normalize(), mesh: null, front: at(x, y + h / 2, z), p: at(x, y + h / 2, z) }; d.o = at(x, y, z); if (o) { d.part = o; d.pull = .34; this.build(d); }
-    H.T.push({ sp: [s.id], p: d.p, r: 1.55, a: .93, drawer: d, low: () => d.front.y - this.g.player.p.y < .44, label: () => d.t ? this.has(d) && d.k > .6 ? LOOT[k].label : 'Close drawer' : 'Open drawer', act: () => this.use(d) }); (this.all ??= []).push(d);
+    const d = { id, s, m, x, y, z, w, h, k: 0, t: 0, loot: k, R, mat: [b.layer, b.rgb, b.tile, b.grain], pull: Math.min(.30, z * .72), out: new THREE.Vector3(m[6], m[7], m[8]).normalize(), mesh: null, front: at(x, y + h / 2, z), p: at(x, y + h / 2, z) }; d.o = at(x, y, z); if (o) { d.part = o; d.pull = o.pull || .34; this.build(d); }
+    H.T.push({ sp: [s.id], p: d.p, r: 1.55, a: .93, drawer: d, low: () => d.front.y - this.g.player.p.y < .44, label: () => d.t ? this.has(d) && d.k > .6 ? LOOT[d.loot].label : 'Close drawer' : 'Open drawer', act: () => this.use(d) }); (this.all ??= []).push(d);
   }
+  // the room is furnished: what still has no drawer goes into one that stayed empty
+  settle(s) { for (const d of s.spare?.length ? this.all : []) if (d.s === s && !d.loot && s.spare.length) [d.id, d.R, d.loot] = s.spare.shift(); }
   has(d) { return d.loot && !this.g.S.taken[d.id] && LOOT[d.loot].use(this.g); }
   use(d) {
     const g = this.g; if (d.t && d.k > .6 && this.has(d)) return this.collect(d);
@@ -65,7 +69,7 @@ export class Drawers {
   inside(d) { d.full = 1; const q = new Geo(d.s.id), { y0, dz } = d.part, y = d.h / 2 + y0, mid = dz - d.pull / 2; this.left(q, d, d.w - .1, d.h - .03, d.pull, y, mid); if (q.nv) d.mesh.add(q.mesh(MAT.std, { dynamic: true })); this.lay(d, d.w - .1, y, mid); }
   lay(d, W, y, mid) { if (!d.loot) return; const l = new Geo(d.s.id); l.push(W > .3 ? W * .16 : 0, y + (W > .3 ? 0 : .002), mid + .01, d.R.range(-.5, .5)); lootGeo(l, d.loot); l.pop(); d.mesh.add(d.lootM = l.mesh(MAT.std, { dynamic: true })); }
   build(d) {
-    if (d.part) { const q = new Geo(d.s.id); q.push(0, d.h / 2, 0); ph(q, d.part.key, new RegExp('^' + d.part.part), true); q.pop(); d.mesh = new THREE.Group(); d.mesh.add(q.mesh(MAT.std, { dynamic: true })); return this.hang(d); }
+    if (d.part) { const q = new Geo(d.s.id); q.push(0, d.h / 2, 0); ph(q, d.part.key, new RegExp('^' + d.part.part), true, d.part); q.pop(); d.mesh = new THREE.Group(); d.mesh.add(q.mesh(MAT.std, { dynamic: true })); return this.hang(d); }
     const { w, h, R } = d, q = new Geo(d.s.id), W = w - .012, Hh = h - .012, D = d.pull - .03, t = .011, side = Hh * .78; [q.layer, q.rgb, q.tile, q.grain] = d.mat;
     q.box(0, 0, .0005, W, Hh, .016, { b: .004 }); q.mat('brass', 0xffffff); for (const s of w > .5 ? [-.28, .28] : [0]) { q.push(s * w, h / 2 - .006, .018 - .010, 0, Math.PI / 2); q.lathe(0, 0, 0, [[.006, 0], [.005, .012], [.014, .018], [.016, .026], [.010, .033], [0, .034]], 10); q.pop(); }
     q.mat('wood_light', 0xb89c74); const z0 = -.008 - D; for (const s of [-1, 1]) q.box(s * (W / 2 - .012), .006, -.008 - D / 2, t, side, D, { b: .001 }); q.box(0, .006, z0 + t / 2, W - .03, Hh - .008, t, { b: .001 }); q.box(0, .008, -.008 - D / 2, W - .03, .006, D, { b: 0 }); q.mat('wood_light', 0xa08864); q.box(0, .016, -.012, W - .035, side - .012, .006, { b: 0 });
