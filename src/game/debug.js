@@ -17,7 +17,7 @@ export class Debug {
   }
   give(i) { const g = this.g, q = this.items()[i]; if (!q) return ''; const [n, it] = q; if (it.k === 'key' && g.gear.hasKey(it.name)) return `You already have the ${it.name.toLowerCase()}.`; g.gear.keep({ ...it }); g.gear.fit(); g.audio.play('pick', null, .5); return `${n}: in your pockets now.`; }
   set(k, v) { const g = this.g; this[k] = v; if (k === 'lights') g.house?.light(v); if (k === 'torch' && v) { g.S.charge = 1; g.lowSaid = false; } if (k === 'fast') { g.player.wind = 1; g.player.spent = false; } }
-  // starts one of the seventeen from its beginning. Its figure may still have to arrive, so it is asked again until it can
+  // starts one of the anomalies from its beginning. Its figure may still have to arrive, so it is asked again until it can
   start(id) { this.next = { id, t: this.g.time }; }
   haunt() {
     const g = this.g, n = this.next, A = g.anomalies; if (!n || !A) return; if (g.mode !== 'foot' && g.mode !== 'black' || g.time - n.t > 30) { this.next = null; if (g.mode === 'foot') g.ui.help('It could not be started', 3); return; } if (g.paused || g.mode !== 'foot') return;

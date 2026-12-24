@@ -89,6 +89,7 @@ node tests/sound.mjs                   # every sound exists, decodes and loops c
 node tests/voice.mjs                   # every spoken line has its recording, and is heard with its subtitle
 node tests/loading.mjs                 # the drive hides the loading: rooms ready in time, in small slices, nothing pops in
 node tests/peek.mjs                    # the lit window is hidden from most of the path and shows in a few places
+node tests/wayout.mjs                 # the shut courtyard, the path to the road, the climb and The Deja Vu
 node tests/carry.mjs                   # controls, inventory, dropping, physics, wardrobes, crouching, the ending by car
 node tests/stairs.mjs                  # stairs A, B and C, every flight that can be used, up and down, and that the rest cannot be passed
 node tests/route.mjs                   # which floors can be reached with which keys, where the supply keys land over many games

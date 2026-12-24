@@ -278,6 +278,7 @@
     "silhouette": {
       "_about": "Nothing to set: where they stand is found out by the game, and listed in src/anomalies/silhouette.js."
     },
+    "dejavu": { "_about": "What the player did at the car, played back once. most: seconds kept of it. play: seconds shown, the last ones. stands: seconds the figure stands at the car when nothing was recorded. gone: metres into the woods before it is gone. limit: the feet are never held longer than this. patience: seconds to wait for the figure to load.", "most": 30, "play": 23, "stands": 3.4, "gone": 17, "limit": 36, "patience": 5 },
     "rudedoor": {
       "_about": "oneIn: one opened door in so many slams. after: only when the player has been in the room for more than so many seconds. clear: and is at least so many metres away from it. speed: how fast it closes; an ordinary door has 1.9.",
       "oneIn": 6, "after": 3, "clear": 1.1, "speed": 5
