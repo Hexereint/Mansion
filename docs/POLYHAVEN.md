@@ -25,14 +25,11 @@ Downloaded 24 December 2026.
 | [Book Encyclopedia Set 01](https://polyhaven.com/a/book_encyclopedia_set_01) | John Malcolm | books |
 | [Television 01](https://polyhaven.com/a/Television_01) | Gabriel Radić | tv |
 | [Side Table Tall 01](https://polyhaven.com/a/side_table_tall_01) | James Ray Cock | sidetable |
-| [Floral Jacquard](https://polyhaven.com/a/floral_jacquard) | colormass, Rico Cilliers | wall covering: the pattern, enlarged and dyed |
-| [Decrepit Wallpaper](https://polyhaven.com/a/decrepit_wallpaper) | Rob Tuytel | wall covering: its stains and wear |
 | [Old Wooden Floor 02](https://polyhaven.com/a/old_wooden_floor_02) | Charlotte Baglioni, Jenelle van Heerden | floor |
 | [Dark Wood](https://polyhaven.com/a/dark_wood) | Dario Barresi, Dimitrios Savva, Rico Cilliers | panelling, skirting and door frames |
-| [Plaster Grey 04](https://polyhaven.com/a/plaster_grey_04) | Rob Tuytel | ceiling |
 
-Changed for the game by `tools/bake/polyhaven.mjs` and `src/gfx/polyhaven.js`: the heavier pieces have fewer triangles, colours are darker and duller, the cloth is stained, the cabinet's doors start shut, the oil lamp has no flame, and the pictures are smaller files. `src/world/antiques.js` says what opens, what is solid, what can be pushed and where each piece stands.
+Changed for the game by `tools/bake/polyhaven.mjs` and `src/gfx/polyhaven.js`: the heavier pieces have fewer triangles, colours are darker and duller, the cloth is stained (its blotches are taken from [Plaster Grey 04](https://polyhaven.com/a/plaster_grey_04) by Rob Tuytel), the cabinet's doors start shut, the oil lamp has no flame, and the pictures are smaller files. `src/world/antiques.js` says what opens, what is solid, what can be pushed and where each piece stands.
 
-Still the game's own in this room, because Poly Haven has no match: the rug, laundry baskets, shoes, hatboxes, linen, medicine bottle, the door, and a working mirror behind the Poly Haven frame.
+Still the game's own in this room: the peeling wallpaper and the stained ceiling, which suit an abandoned house better, and, because Poly Haven has no match, the rug, laundry baskets, shoes, hatboxes, linen, medicine bottle, the door, and a working mirror behind the Poly Haven frame.
 
 To make the files again: install `sharp` and `meshoptimizer` in a folder outside the game, then `node tools/bake/polyhaven.mjs cacheDir modulesDir`.
