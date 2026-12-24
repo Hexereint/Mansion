@@ -16,6 +16,7 @@ import { Loose } from './loose.js';
 import { PROP, HUNG, ITEM, fill, tableLamp, phone, drape, bx } from './props.js';
 import { Mirrors } from '../gfx/mirrors.js';
 import { Grounds } from './grounds.js';
+import { Switches } from './switches.js';
 import { Meadow, meadowY } from './meadow.js';
 const TAU = Math.PI * 2, v3 = (x, y, z) => new THREE.Vector3(x, y, z);
 const COL = { p: 0xffd2a0, b: 0xffdcb4, f: 0xdfe8e4, c: 0xffd0a0, r: 0xff2a14 }, POW = { p: 8, b: 7, f: 10, c: 12, r: 7 };
@@ -28,7 +29,7 @@ const SCANNED = new Set([0, 1, 2, 3, 4, 5]);
 // and of floors; carpets, white bathroom tiles and the kitchen keep the game's own
 const FLOORS = { floor_worn: 'ph_boards', floor_dark: 'ph_floor', floor_oak: 'ph_oak', parquet: 'ph_parquet', tile_check: 'ph_check', tile_terra: 'ph_terra', tile_mosaic: 'ph_mosaic', stone: 'ph_stone' };
 export class House {
-  constructor(g) { this.g = g; this.scene = g.scene; this.root = new THREE.Group(); this.root.name = 'house'; g.scene.add(this.root); this.sp = new Map(); this.doors = []; this.hash = new Map(); this.T = []; this.emit = []; this.vis = new Set(); this.active = false; this.ease = 0; this.f = 0; this.mirrors = new Mirrors(g); this.drawers = new Drawers(this); this.loose = new Loose(this); this.mats = []; }
+  constructor(g) { this.g = g; this.scene = g.scene; this.root = new THREE.Group(); this.root.name = 'house'; g.scene.add(this.root); this.sp = new Map(); this.doors = []; this.hash = new Map(); this.T = []; this.emit = []; this.vis = new Set(); this.active = false; this.ease = 0; this.f = 0; this.mirrors = new Mirrors(g); this.drawers = new Drawers(this); this.loose = new Loose(this); this.switches = new Switches(this); this.mats = []; }
   S(id) { return this.sp.get(id); }
   solidBox(x0, z0, x1, z1, y0, y1, on) { const o = { x0, z0, x1, z1, y0, y1, on }; for (let i = Math.floor((x0 - .3) / 2); i <= Math.floor((x1 + .3) / 2); i++) for (let j = Math.floor((z0 - .3) / 2); j <= Math.floor((z1 + .3) / 2); j++) { const k = i * 1000 + j; let a = this.hash.get(k); if (!a) this.hash.set(k, a = []); a.push(o); } return o; }
   // ---------------------------------------------------------------- build
@@ -43,7 +44,7 @@ export class House {
   // one buffer per 13 m tile in corridors, one per room otherwise
   geo(s, x, z) { const k = s.hall ? Math.floor((x + 40) / 13) + ',' + Math.floor((z + 40) / 13) : 'r'; let q = s.geo.get(k); if (!q) { s.geo.set(k, q = new Geo(s.id)); if (SCANNED.has(s.f) && s.name !== 'Broken chamber') { q.fine = true; if (!s.moved) q.swap = SHELL; } q.ctx = () => this.ctx(s); } return q; }
   flush(s) { finish(this.flushG(s)); this.g.lamps.dirty(); }
-  *flushG(s) { for (const [k, q] of [...s.geo]) { if (!q.empty) { const m = yield* splitG(q, { cast: true, tile: s.hall ? 6.5 : 0, lit: MAT.std }); m.updateMatrixWorld(); s.g.add(m); (s.raw ??= []).push(m); (s.parts ??= []).push(m); } s.geo.delete(k); } }
+  *flushG(s) { if (s.moved && !s.sw) { yield; this.switches.put(s); yield; } for (const [k, q] of [...s.geo]) { if (!q.empty) { const m = yield* splitG(q, { cast: true, tile: s.hall ? 6.5 : 0, lit: MAT.std }); m.updateMatrixWorld(); s.g.add(m); (s.raw ??= []).push(m); (s.parts ??= []).push(m); } s.geo.delete(k); } }
   recOf(s) { const r = this.rec0(s); return !SCANNED.has(s.f) || s.name === 'Broken chamber' || s.id === sid(0, KIT) || /^Kitchen/.test(s.name) || !FLOORS[r.floor[0]] ? r : { ...r, floor: [FLOORS[r.floor[0]], ...r.floor.slice(1)] }; }
   rec0(s) { const H = HALLS[s.f]; if (s.hall && s.id !== sid(0, KIT)) return { wp: H.wp, floor: H.floor, light: H.light[0], wall: [], mid: [], hung: [], loose: [] }; if (s.id === sid(0, KIT)) return { wp: ['tile_white'], floor: ['tile_check'], light: 'p', wall: [], mid: [], hung: [], loose: [] }; if (s.stair) return { wp: [SH[s.stair].open ? 'plaster' : 'wp_cream', 'wood_paint'], floor: ['floor_dark'], light: 'b', wall: [], mid: [], hung: [], loose: [] }; return recipe(FL[s.f].id, s.name) || recipe(FL[s.f].id, 'Storage'); }
   floor(f) {
@@ -106,6 +107,8 @@ export class House {
   dim(l, s) { const K = this.g.bal.look.house; l.full = l.moon || l.candle ? 0 : l.power; if (s.name === 'Broken chamber') return; if (l.moon) l.power = l.p0 = K.moon; else if (l.candle) { l.power = l.range > 7 ? K.fire : K.candle; l.range = Math.min(l.range, 7); } else if (l.tv) l.power = K.tv; else if (l.color === COL.r) { l.power = K.red; l.range = 6; } else if (l.flicker >= .5) { l.power = K.dying; l.range = 6.5; l.flicker = 1; l.glowK = .3; } else l.power *= K.electric; if (!l.moon) l.on = l.power > 0; }
   lamp(s, x, y, z, o = {}) { const src = { x, y, z, space: s.id, color: 0xffc07a, power: 7, range: 11, on: true, prio: 1, glowPower: 2.2, home: s, ...o }; this.dim(src, s); src.on0 = src.on; src.dead = src.power; src.fl = src.flicker ?? 0; if (this.allOn) this.wake(src, true); src.portals = this.portalsOf(s.id); this.g.lamps.add(src); s.lamps.push(src); return src; }
   wake(l, on) { if (l.home.name === 'Broken chamber' || !l.full) return; l.power = on ? l.full : l.dead; l.flicker = on ? 0 : l.fl; l.on = on || l.on0; }
+  // a light switch that works does this for its own room
+  power(s, on) { for (const l of s.lamps) this.wake(l, on || this.allOn); this.g.lamps.tick = 0; this.g.lamps.dirty(); }
   light(on) { this.allOn = on; for (const s of this.sp.values()) for (const l of s.lamps) this.wake(l, on); this.g.lamps.tick = 0; this.g.lamps.dirty(); }
   portalsOf(id) { const s = this.S(id); if (!s) return id === 0 ? (this.outPortals ??= this.doors.filter(d => d.outside && d.f === 0).map(d => ({ min: d.min, max: d.max, open: () => d.k, space: d.spaces.find(q => q) }))) : []; s.portals ??= []; this.fillPortals(s); return s.portals; }
   fillPortals(s) { if (s.portals.length === s.doors.length) return; s.portals.length = 0; for (const d of s.doors) s.portals.push({ min: d.min, max: d.max, open: () => d.k, space: d.spaces[0] === s.id ? d.spaces[1] : d.spaces[0] }); }
@@ -288,7 +291,7 @@ export class House {
   skyAt(x, z, y) { let e = 0; const f = floorOf(y); for (const id of this.vis) { const s = this.S(id); if (s?.f !== f) continue; for (const w of s.wins || []) { const d = Math.hypot((w.ax === 'x' ? (w.a + w.b) / 2 : w.at) - x, (w.ax === 'x' ? w.at : (w.a + w.b) / 2) - z); if (d < 26 && 1.15 - d / 26 > e) e = Math.max(e, this.sight(x, z, w, y) * Math.min(1, 1.15 - d / 26)); } } return e; }
   sees(q) { return this.vis.has(q.space) || (q.space === 0 && this.outVisible); }
   things() { const P = this.g.player; return this.T.filter(t => t.sp.some(q => q === P.space) || (t.sp.some(q => this.vis.has(q)) && !t.door)).map(t => { if (t.lift) t.p.copy(t.lift()); return t; }).concat(this.loose.things()); }
-  reset(S) { for (const d of this.doors) { d.t = d.k = 0; if (d.key) d.locked = !S.flags['open:' + d.key.opens]; this.swing(d); } for (const s of this.sp.values()) for (const l of s.lamps) { l.on = l.on0; if (this.allOn) this.wake(l, true); } this.meadow.reset(); this.drawers.reset(); this.loose.reset(S); this.slam = null; this.hop = 0; this.active = true; this.g.lamps.dirty(); this.ease = 0; this.calm = false; }
+  reset(S) { for (const d of this.doors) { d.t = d.k = 0; if (d.key) d.locked = !S.flags['open:' + d.key.opens]; this.swing(d); } for (const s of this.sp.values()) for (const l of s.lamps) { l.on = l.on0; if (this.allOn) this.wake(l, true); } this.meadow.reset(); this.drawers.reset(); this.switches.reset(); this.loose.reset(S); this.slam = null; this.hop = 0; this.active = true; this.g.lamps.dirty(); this.ease = 0; this.calm = false; }
   leave() { this.active = false; this.show(new Set()); this.outVisible = true; this.g.out.g.visible = true; }
   useDoor(d) { const g = this.g, p = v3(d.x, d.y + 1, d.z); if (d.locked) { if (d.key && g.gear.hasKey(d.key.name)) { g.S.flags['open:' + d.key.opens] = 1; for (const q of this.doors) if (q.key === d.key) q.locked = false; return g.audio.play('unlock', p, .9); } g.audio.play('locked', p, 1); if (d.key) g.ui.help('Locked', 2); return g.say('locked', { gap: 4 }); } d.t = d.t ? 0 : 1; d.known = 1; if (d.t) { for (const q of d.spaces) { const s = this.S(q); if (s) this.furnish(s); } g.audio.play('door', p, .9); } else d.shutting = 1; }
   usePhone() { const g = this.g; g.audio.play('dial', null, .8); g.after(1.4, () => { g.say('phone_dead', { gap: 6 }); if (g.S.obj === 'phone') g.setObj('up'); }); }
@@ -326,14 +329,14 @@ export class House {
     const g = this.g, S = g.S; for (const d of this.doors) if (d.k !== d.t) { const o = d.k, nk0 = d.past, nk = d.t > d.k ? Math.min(d.t, d.k + dt * (d.fast ? 5 : d.outside ? .42 : 1.5)) : Math.max(d.t, d.k - dt * (d.fast || (d.outside ? .55 : 1.9))); if ((d.k = nk0 ? nk : this.move(d, nk, P)) === o) { if ((d.held = (d.held || 0) + dt) > .5) d.past = 1; continue; } d.held = 0; this.swing(d); g.lamps.dirty(); if (!d.k && o) { g.audio.play(d.fast ? 'slam' : 'doorShut', v3(d.x, d.y + 1, d.z), d.fast ? 1.4 : .8); d.fast = 0; } this.stale = 1; }
     // a door and somebody who hold each other up: after half a second they get past one another
     for (const d of this.doors) if (d.past && d.k === d.t && (d.k < .02 || Math.abs(d.y - P.p.y) > 1.7 || this.leafGap(d, d.k, P.p.x, P.p.z) > .30)) d.past = 0;
-    this.drawers.update(dt); this.loose.update(dt, P); this.ready(dt); if ((this.vt = (this.vt || 0) - dt) < 0 || this.stale) { this.vt = .12; this.stale = 0; this.show(this.flood()); g.out.g.visible = this.grounds.g.visible = this.outVisible && !this.meadow.on; }
+    this.drawers.update(dt); this.switches.update(dt); this.loose.update(dt, P); this.ready(dt); if ((this.vt = (this.vt || 0) - dt) < 0 || this.stale) { this.vt = .12; this.stale = 0; this.show(this.flood()); g.out.g.visible = this.grounds.g.visible = this.outVisible && !this.meadow.on; }
     // the wind takes the front door
     if (this.slam === 1 && P.space === sid(0, HALL) && P.p.z < 15.6) { const d = this.front ??= this.doors.find(q => q.double && q.outside); if (d.t) { this.slam = 2; d.t = 0; d.fast = 5; g.shake(.35); g.after(.9, () => g.say('door_slam')); } }
     this.quiet = P.speed < .15 ? (this.quiet || 0) + dt : 0; // how long nobody has moved: only then is a creak worth a word
     if (P.space && (this.tm = (this.tm ?? 45) - dt) < 0) { this.tm = lerp(...g.bal.ambient.timberCreakEvery, Math.random()); g.audio.play('timber', { x: P.p.x + (Math.random() - .5) * 12, y: P.p.y + 3.2, z: P.p.z + (Math.random() - .5) * 12 }, .9); if (g.bal.ambient.footstepsUpstairs && this.f < 5) { const x = P.p.x, z = P.p.z; for (let i = 0; i < 6; i++) g.after(1 + i * .62, () => g.audio.play('steps', { x: x + i * .6 - 2, y: P.p.y + 3.2, z }, .8)); g.after(4, () => g.say('footsteps_upstairs', { gap: 60 })); } else if (this.quiet > 1.2) g.after(.9, () => { if (this.quiet > 2) g.say('footsteps_upstairs', { gap: 200, quiet: true }); }); }
     if (P.space && S.id === 'rationalist' && (g.tk = (g.tk ?? 40) - dt) < 0) { g.tk = lerp(...g.bal.ambient.talkEvery, Math.random()); g.say('idle', { random: true, quiet: true }); }
     { const s = this.S(P.space); this.hemi = damp(this.hemi ?? 1, this.meadow.holds(P.p.x, P.p.z, P.p.y) ? 13 : 1, 2, dt); }
-    this.sound(dt, P); this.mirrors.update(this, P); this.grounds.update(dt, P); this.meadow.update(dt, P);
+    this.sound(dt, P); this.mirrors.update(this, P); this.grounds.update(dt, P); this.grounds.bellMove(dt); this.meadow.update(dt, P);
   }
   sound(dt, P) { const A = this.g.audio, m = { tv: 0, fire: 0, fridge: 0 }; let tick = null, td = 7; for (const e of this.emit) { if (Math.abs(e.p.y - P.p.y) > 3) continue; const d = e.p.distanceTo(P.p), k = this.vis.has(e.s) ? 1 : .28; if (e.k === 'tick') { if (d < td && k === 1) { td = d; tick = e; } continue; } m[e.k] = Math.max(m[e.k], e.v * k / (1 + d * d * .09)); } for (const k in m) A.bed(k, m[k], .4); const t = Math.floor(this.g.time); if (t !== this.lt) { this.lt = t; if (tick) A.play('tick', tick.p, .5); } }
 }

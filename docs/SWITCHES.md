@@ -1,0 +1,264 @@
+# Light switches
+
+Every room but the meadow room has one. None of them works. To make one work, copy its id into the list `working` in `data/switches.json`.
+
+## Floor 1
+
+- `1:Boot room`
+- `1:Breakfast room`
+- `1:Central kitchen`
+- `1:Cold store`
+- `1:Conservatory`
+- `1:Flower room`
+- `1:Garden store`
+- `1:Hall`
+- `1:Larder`
+- `1:Laundry`
+- `1:Main lounge`
+- `1:Pantry`
+- `1:Potting room`
+- `1:Scullery`
+- `1:Staff bedroom`
+- `1:Stair A`
+- `1:Stair B`
+- `1:Stair C`
+- `1:Washroom`
+- `1:Wine store`
+
+## Floor 1.5
+
+- `1.5:Billiard room`
+- `1.5:Breakfast room`
+- `1.5:Card room`
+- `1.5:China room`
+- `1.5:Cloak room`
+- `1.5:Coat room`
+- `1.5:Conservatory`
+- `1.5:Dining hall`
+- `1.5:Drawing room`
+- `1.5:Drinks room`
+- `1.5:Gallery`
+- `1.5:Garden store`
+- `1.5:Hall`
+- `1.5:Kitchen`
+- `1.5:Linen room`
+- `1.5:Main lounge`
+- `1.5:Map room`
+- `1.5:Music room`
+- `1.5:Pantry`
+- `1.5:Portraits`
+- `1.5:Reading room`
+- `1.5:Record room`
+- `1.5:Serving room`
+- `1.5:Sewing store`
+- `1.5:Sitting room`
+- `1.5:Staff bedroom`
+- `1.5:Stair A`
+- `1.5:Stair B`
+- `1.5:Stair C`
+- `1.5:Study`
+- `1.5:Sun parlour`
+- `1.5:Trophy room`
+- `1.5:Washroom`
+- `1.5:Writing room`
+
+## Floor 2
+
+- `2:Attendant`
+- `2:Bath 2`
+- `2:Bath 3`
+- `2:Bathroom`
+- `2:Child's room 1`
+- `2:Child's room 2`
+- `2:Cloak room`
+- `2:Cot store`
+- `2:Dressing`
+- `2:Family room`
+- `2:Governess`
+- `2:Guest room 10`
+- `2:Guest room 11`
+- `2:Guest room 12`
+- `2:Guest room 1`
+- `2:Guest room 2`
+- `2:Guest room 3`
+- `2:Guest room 4`
+- `2:Guest room 5`
+- `2:Guest room 6`
+- `2:Guest room 7`
+- `2:Guest room 8`
+- `2:Guest room 9`
+- `2:Hall`
+- `2:Ironing room`
+- `2:Linen room`
+- `2:Linen store`
+- `2:Music nursery`
+- `2:Nanny's room`
+- `2:Night pantry`
+- `2:Nursery`
+- `2:Powder room`
+- `2:Prayer nook`
+- `2:Reading nook`
+- `2:Sewing room`
+- `2:Stair A`
+- `2:Stair C`
+- `2:Toy room`
+- `2:Trunk room`
+- `2:Tutor's room`
+- `2:Washstand`
+
+## Floor 3
+
+- `3:Brandy room`
+- `3:Cabinet room`
+- `3:Candle store`
+- `3:Chess room`
+- `3:China store`
+- `3:Cigar store`
+- `3:Clock room`
+- `3:Clock store`
+- `3:Closet`
+- `3:Costume room`
+- `3:Curio room`
+- `3:Drum room`
+- `3:Frame store`
+- `3:Fur store`
+- `3:Glass room`
+- `3:Globe room`
+- `3:Gun room`
+- `3:Hall`
+- `3:Hunting room`
+- `3:Ink store`
+- `3:Kettle room`
+- `3:Key room`
+- `3:Ledger room`
+- `3:Letter room`
+- `3:Map room`
+- `3:Mask store`
+- `3:Match store`
+- `3:Music box room`
+- `3:Music store`
+- `3:Night nursery`
+- `3:Old study`
+- `3:Pipe room`
+- `3:Portrait room`
+- `3:Puppet room`
+- `3:Quiet room`
+- `3:Rope store`
+- `3:Rug room`
+- `3:Saddle room`
+- `3:Sewing store`
+- `3:Sick room`
+- `3:Silver room`
+- `3:Spice store`
+- `3:Stair A`
+- `3:Stair B`
+- `3:Stair C`
+- `3:Stamp room`
+- `3:Storage`
+- `3:Toy room`
+- `3:Trophy room`
+- `3:Trunk store`
+- `3:Weapon room`
+- `3:Weaving room`
+
+## Floor 4
+
+- `4:Alchemy room`
+- `4:Archive`
+- `4:Bell room`
+- `4:Bone cabinet`
+- `4:Cage room`
+- `4:Chapel`
+- `4:Cipher room`
+- `4:Coil room`
+- `4:Coin room`
+- `4:Cradle room`
+- `4:Darkroom`
+- `4:Dust room`
+- `4:Film room`
+- `4:Gallery`
+- `4:Hall`
+- `4:Herb store`
+- `4:Herbarium`
+- `4:Ink room`
+- `4:Lamp room`
+- `4:Ledger vault`
+- `4:Library`
+- `4:Locked study`
+- `4:Map annex`
+- `4:Map vault`
+- `4:Masks room`
+- `4:Mirror store`
+- `4:Moth room`
+- `4:Music archive`
+- `4:Observatory`
+- `4:Office`
+- `4:Plate room`
+- `4:Prayer cell`
+- `4:Printing room`
+- `4:Records`
+- `4:Relic store`
+- `4:Reliquary`
+- `4:Salt room`
+- `4:Scale room`
+- `4:Scriptorium`
+- `4:Seance room`
+- `4:Silent room`
+- `4:Slide room`
+- `4:Specimens`
+- `4:Stair A`
+- `4:Stair B`
+- `4:Stair C`
+- `4:Study`
+- `4:Taxidermy`
+- `4:Tool store`
+- `4:Vault`
+- `4:Vestry`
+- `4:Wax room`
+- `4:Workshop`
+
+## Floor 5
+
+- `5:Bath house`
+- `5:Boudoir`
+- `5:Candle closet`
+- `5:Chapel`
+- `5:Dressing room`
+- `5:Fan room`
+- `5:Fitting room`
+- `5:Glove room`
+- `5:Gown store`
+- `5:Hall`
+- `5:Hat room`
+- `5:Heirlooms`
+- `5:Jewel room`
+- `5:Lace room`
+- `5:Lady's bath`
+- `5:Lady's chamber`
+- `5:Letter desk`
+- `5:Letter room`
+- `5:Linen press`
+- `5:Maid's room`
+- `5:Master bath`
+- `5:Master bedchamber`
+- `5:Music parlour`
+- `5:Night linen`
+- `5:Perfumery`
+- `5:Portraits`
+- `5:Powder room`
+- `5:Private dining`
+- `5:Private sitting room`
+- `5:Private study`
+- `5:Sewing nook`
+- `5:Shawl room`
+- `5:Shoe room`
+- `5:Silver room`
+- `5:Snug`
+- `5:Stair A`
+- `5:Study annex`
+- `5:Sun room`
+- `5:Tea nook`
+- `5:Trunk room`
+- `5:Valet`
+- `5:Vigil room`
+- `5:Wardrobe hall`

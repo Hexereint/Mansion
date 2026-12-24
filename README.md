@@ -62,6 +62,7 @@ Debug mode: up, up, down, down, left, right, left, right on the arrow keys, then
 ## Changing things
 
 - `data/balance.json`: torch reach and side spill, haze (`roadFog` for the end of the drive, `footFog` for how much of it is left on foot, `nightFog`), moonlight, colour strength, how far the eyes adjust (`look`), battery life, winding time, matches, candles, glow sticks, which rooms are locked and where their keys lie, what the drawers, wardrobes and beds hold, walking speeds, where the meadow ends, what is found where, sound timing.
+- `data/switches.json`: which light switches work (none, for now). `docs/SWITCHES.md` lists them.
 - `data/dialogue.json`: every line. Lines marked as drafts were written to fill gaps and should be replaced from Haunted_Mansion.md.
 - `data/layout.json`: rooms, doors and stairs, taken from the floor plans by `tools/extract-plan.mjs`.
 - `tools/sculpt/`: earlier figures of the three characters, sculpted in code from scratch. The ones in the mirrors are Hexen's own, in `art/characters/`. `node tools/sculpt/pack.mjs` rebuilds `src/game/cast.json` after a change.
@@ -87,6 +88,7 @@ node tests/carry.mjs                   # controls, inventory, dropping, physics,
 node tests/stairs.mjs                  # both side stairs, every floor, up and down
 node tests/figures.mjs                 # who stands in the mirrors
 node tests/debug.mjs                   # the debug mode, and that a refresh clears it
+node tests/switches.mjs                # a dead light switch in every room, and a doorbell that does not ring
 node tests/rules.mjs                   # torches, matches, candles, keys, mirrors, wind, death
 ```
 
