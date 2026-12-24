@@ -215,6 +215,10 @@
     "faces": {
       "_about": "margin: metres around a head that must be out of the picture before it may move, for pause seconds. turn: radians a second. most: how far they turn, in radians. creak: how often one creaks.",
       "margin": 0.35, "pause": 0.4, "turn": 0.55, "most": 1.25, "creak": 0.5
+    },
+    "nextdoor": {
+      "_about": "after: seconds in a guest room before they are heard. muffled: what gets through the wall, in Hz. stops: seconds until they are silent once the door moves. times: how often in one game, wait seconds apart; again: the chance each time after the first.",
+      "after": 6, "muffled": 520, "loud": 1.5, "stops": 0.12, "times": 3, "again": 0.5, "wait": 240, "time": 150
     }
   },
   "stamina": {

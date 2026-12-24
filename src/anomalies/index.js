@@ -14,11 +14,12 @@ import { Footsteps } from './footsteps.js';
 import { Peripheral } from './peripheral.js';
 import { Rocking } from './rocking.js';
 import { Faces } from './faces.js';
-const ALL = [Sleeper, RedGirl, Footsteps, Peripheral, Rocking, Faces];
+import { NextDoor } from './nextdoor.js';
+const ALL = [Sleeper, RedGirl, Footsteps, Peripheral, Rocking, Faces, NextDoor];
 const V = new THREE.Vector3();
 export class Anomalies {
   constructor(g) { this.g = g; this.kit = new Kit(g); this.all = ALL.map(C => new C(this)); this.by = Object.fromEntries(this.all.map(a => [a.id, a])); this.list = this.all.map(({ id, n, name, where }) => ({ id, n, name, where })); this.figures = [...new Set(this.all.flatMap(a => a.figures || []))]; this.last = -999; this.err = {}; }
-  get v() { return balance.anomalies; }
+  LV = LV; get v() { return balance.anomalies; }
   // a new game, or waking at the last save: nothing in the house remembers
   reset() { this.dying = null; this.busy = null; this.kit.hush(); this.last = this.g.time; for (const a of this.all) a.reset(); }
   // things that come and go take turns, with a while between them
