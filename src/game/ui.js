@@ -1,7 +1,7 @@
 const $ = (t, c, p, h = '') => { const e = document.createElement(t); if (c) e.className = c; e.innerHTML = h; p.appendChild(e); return e; };
 export class UI {
   constructor(root) {
-    this.root = root; this.sub = $('div', 'sub', root); this.obj = $('div', 'obj', root); this.mark = $('div', 'mark', root, '<i></i><b></b>'); this.dot = $('div', 'dot', root); this.inv = $('div', 'inv', root); this.hint = $('div', 'hint', root); this.card = $('div', 'card', root); this.menu = $('div', 'menu', root); this.q = []; this.t = 0;
+    this.root = root; this.sub = $('div', 'sub', root); this.obj = $('div', 'obj', root); this.mark = $('div', 'mark', root, '<i></i><b></b>'); this.dot = $('div', 'dot', root); this.hint = $('div', 'hint', root); this.card = $('div', 'card', root); this.menu = $('div', 'menu', root); this.q = []; this.t = 0;
     for (const e of [this.sub, this.obj]) e.setAttribute('aria-live', 'polite');
   }
   say(text, dur) { this.q.push([text, dur ?? 1.7 + text.length * .055]); }

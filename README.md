@@ -18,17 +18,16 @@ Desktop browser with keyboard, mouse and WebGL 2.
 | Key | Action |
 | --- | --- |
 | W A S D, mouse | walk and look (the drive at the start plays by itself; Space skips it) |
-| Shift | hurry |
-| E | doors, drawers, keys, telephone, car |
-| F | torch |
-| Tab | what you carry |
-| Esc or P | pause, settings |
-| 1 | strike a match, or put it out and away |
-| 2 (or V) | take out a candle, or put it away. Held down with one burning: light another candle from it |
-| 3 | Rationalist: one glow stick, two, none |
-| Q | Rationalist: beam or lantern. The others: a match, like 1 |
-| R | Stranger: hold to wind the torch. The others: change batteries |
-| T, then click, C, G, M | Rationalist's phone: photograph, camera, gallery, music |
+| Shift | run |
+| C | crouch, or stand up again: for low drawers and for looking under beds |
+| E | use and pick up: doors, drawers, wardrobes, things that lie about, telephone, car |
+| Tab | inventory. The mouse (or the arrow keys and Enter) takes a thing in hand or puts it away, F drops it |
+| Left click | light what is held, or put it out: torch, match, candle. With the phone: photograph, or the next thing in what it shows |
+| Right click | the torch's second function. Rationalist: beam or lantern. Stranger: hold to wind it. Coward: a smack, which steadies the flicker for a while. With the phone in the right hand: camera, gallery, music |
+| Q | swap hands |
+| F | drop what is held |
+| R | change batteries (Rationalist and Coward) |
+| Esc | pause, settings |
 
 ## What is in this version
 
@@ -40,22 +39,27 @@ Desktop browser with keyboard, mouse and WebGL 2.
 
 The way up: grand stairs, then stair A on the west side, which climbs all the way to floor 5. Stair C on the east side goes to floor 4. Stair B is a third way between floors 3 and 4.
 
-The mansion has no working lights. Batteries (rare), boxes of matches, candles, candle holders and letters lie about in a few rooms and in some of the drawers. Four rooms are locked, and each key lies in another room; nothing behind them is needed to reach the top. The letters have nothing written in them yet.
+The mansion has no working lights. Batteries (rare), boxes of matches, candles, candle holders and letters lie about in a few rooms, in some drawers and wardrobes, and under some beds. A box of matches and a candle always lie on the small table beside the grand stairs. Four rooms are locked, and each key lies in another room; nothing behind them is needed to reach the top. The letters have nothing written in them yet.
 
 What the hands hold:
 
-- One thing in each hand, and no limit on what is carried. The right hand has the torch, the left one takes everything else. When both are needed (a match to a candle, a second candle, a second glow stick) the torch goes into a pocket and comes back afterwards.
+- One thing in each hand, and no limit on what is carried. The right hand is used first. What is taken from the inventory goes there, and what it held moves to the left hand. A torch that has to make room for a match goes into a pocket and comes back afterwards.
+- Everything can be dropped. It falls, stays where it lands, is saved, and can be picked up again.
 - Everybody starts with a box of 10 matches. A match burns for 20 seconds.
-- Only a lit match or another burning candle lights a candle. A candle has 5 minutes of wax. Without a holder the flame reaches the fingers after 4 minutes and the candle is dropped; with a holder it burns to the end.
+- Only a lit match or another burning candle lights a candle. Clicking with an unlit candle strikes a match in the other hand. A candle has 5 minutes of wax. Without a holder the flame reaches the fingers after 4 minutes and the candle is dropped; with a holder it burns to the end.
 - Putting a match or candle away puts it out and stops its time. It has to be lit again.
 - Winding the torch, or changing its batteries, takes both hands, so whatever is held is put away first.
 - On the easy difficulty two glow sticks lie in the boot of the car. They never run out, and give a weak green light.
+
+Chairs, boots, bottles, books and other small things can be pushed and knocked over; heavy furniture stays put. Only what is moving, and near the player, is worked out (`src/world/loose.js`). After a death or a reload the house is back as it was, apart from what has been dropped.
+
+The car can be tried again once it has cooled down. It fails five times and starts on the sixth.
 
 The figure of whoever is being played shows in mirrors, and nowhere else.
 
 ## Changing things
 
-- `data/balance.json`: torch reach and side spill, haze (`roadFog` for the end of the drive, `footFog` for how much of it is left on foot, `nightFog`), moonlight, colour strength, how far the eyes adjust (`look`), battery life, winding time, matches, candles, glow sticks, which rooms are locked and where their keys lie, what the drawers hold, walking speeds, where the meadow ends, what is found where, sound timing.
+- `data/balance.json`: torch reach and side spill, haze (`roadFog` for the end of the drive, `footFog` for how much of it is left on foot, `nightFog`), moonlight, colour strength, how far the eyes adjust (`look`), battery life, winding time, matches, candles, glow sticks, which rooms are locked and where their keys lie, what the drawers, wardrobes and beds hold, walking speeds, where the meadow ends, what is found where, sound timing.
 - `data/dialogue.json`: every line. Lines marked as drafts were written to fill gaps and should be replaced from Haunted_Mansion.md.
 - `data/layout.json`: rooms, doors and stairs, taken from the floor plans by `tools/extract-plan.mjs`.
 - `tools/sculpt/`: earlier figures of the three characters, sculpted in code from scratch. The ones in the mirrors are in `art/characters/`. `node tools/sculpt/pack.mjs` rebuilds `src/game/cast.json` after a change.
@@ -77,6 +81,8 @@ node tests/limits.mjs                  # every material fits what any graphics c
 node tests/sound.mjs                   # every sound exists, decodes and loops cleanly
 node tests/loading.mjs                 # the drive hides the loading: rooms ready in time, in small slices, nothing pops in
 node tests/peek.mjs                    # the lit window is hidden from most of the path and shows in a few places
+node tests/carry.mjs                   # controls, inventory, dropping, physics, wardrobes, crouching, the ending by car
+node tests/stairs.mjs                  # both side stairs, every floor, up and down
 node tests/rules.mjs                   # torches, matches, candles, keys, mirrors, wind, death
 ```
 

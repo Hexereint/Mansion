@@ -6,7 +6,7 @@ export class Input {
     document.addEventListener('pointerlockchange', () => { this.locked = document.pointerLockElement === el; this.onlock?.(this.locked); });
     el.addEventListener('mousedown', e => { if (!this.enabled) return; if (!this.locked) { this.drag = true; this.px = e.clientX; this.py = e.clientY; if (!this.noLock) this.lock(); } this.hit.add('Mouse' + e.button); this.k.add('Mouse' + e.button); });
     addEventListener('mouseup', e => { this.drag = false; this.k.delete('Mouse' + e.button); });
-    addEventListener('mousemove', e => { if (this.locked) { if (Math.abs(e.movementX) < 400) { this.dx += e.movementX; this.dy += e.movementY; } } else if (this.drag) { this.dx += (e.clientX - this.px) * 1.6; this.dy += (e.clientY - this.py) * 1.6; this.px = e.clientX; this.py = e.clientY; } });
+    addEventListener('mousemove', e => { this.cx = e.clientX; this.cy = e.clientY; this.cn = (this.cn || 0) + 1; if (this.locked) { if (Math.abs(e.movementX) < 400) { this.dx += e.movementX; this.dy += e.movementY; } } else if (this.drag) { this.dx += (e.clientX - this.px) * 1.6; this.dy += (e.clientY - this.py) * 1.6; this.px = e.clientX; this.py = e.clientY; } });
     addEventListener('wheel', e => { this.wheel += Math.sign(e.deltaY); }, { passive: true }); addEventListener('contextmenu', e => { if (e.target === el) e.preventDefault(); });
   }
   async lock() { try { const p = this.el.requestPointerLock?.(); if (p?.then) await p; } catch { this.noLock = true; } }

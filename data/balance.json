@@ -67,6 +67,7 @@
       "torch": {
         "kind": "battery",
         "flicker": 0.55,
+        "smack": [28, 45],
         "charge": 210,
         "spares": 2,
         "lowAt": 0.2,
@@ -103,10 +104,12 @@
       { "in": "3:Key room", "opens": "3:Silver room", "name": "Key to the silver room", "holds": "candle" },
       { "in": "4:Vestry", "opens": "4:Vault", "name": "Key to the vault", "holds": "battery" }
     ],
+    "beds": { "battery": 0.03, "matches": 0.12, "candle": 0.14, "holder": 0.02, "letter": 0.05 },
+    "wardrobes": { "battery": 0.03, "matches": 0.14, "candle": 0.14, "holder": 0.04, "letter": 0.06 },
     "drawers": {
       "battery": 0.008,
-      "matches": 0.035,
-      "candle": 0.04,
+      "matches": 0.08,
+      "candle": 0.08,
       "holder": 0.01,
       "letter": 0.025
     }
@@ -121,7 +124,7 @@
   },
   "car": {
     "coolSeconds": 40,
-    "triesToStart": 3
+    "triesToStart": 6
   },
   "meadow": {
     "safeDistance": 15,
@@ -200,7 +203,7 @@
     "outdoors": 9
   },
   "match": {
-    "_about": "Everybody starts with one box. A stick burns for so many seconds; putting it out early keeps what is left of it, but it has to be struck again. 1 strikes one.",
+    "_about": "Everybody starts with one box. A stick burns for so many seconds; putting it out early keeps what is left of it, but it has to be struck again.",
     "perBox": 10,
     "burn": 20,
     "reach": 4.5,

@@ -7,4 +7,5 @@ window.__game = game; window.__three = THREE; // handles for the headless tests 
 game.boot().catch(e => { console.error(e); document.querySelector('.load b').textContent = 'Could not start: ' + e.message; window.__err = e.stack; });
 import { DEF, TINY } from './gfx/surface.js';
 import { spaceAt } from './world/plan.js';
-window.__bake = { DEF, TINY, spaceAt, HOLD }; // for tools/bake
+import { ITEM } from './world/props.js';
+window.__bake = { DEF, TINY, spaceAt, HOLD, ITEM }; // for tools/bake

@@ -6,7 +6,7 @@ const names = new Set([...src.matchAll(/(?:audio|\bA)\.play\(([^,)]+)/g)].flatMa
 const g = await open({ port: +(process.env.PORT || 4410), w: 320, h: 180 });
 const r = await g.page.evaluate(async names => {
   const A = __game.audio, out = [], bad = (n, w) => out.push(`${n}: ${w}`); const n = await A.loaded; A.start(); await new Promise(r => setTimeout(r, 50));
-  for (const k of names) for (const w of ['m', 'f']) { A.who = w; const K = { tick: 'relay', flick: 'click' }[k] || k; if (!A['s_' + k] && !A.B[K] && !A.B[`${K}_m`] && !A.B[`${K}_f`]) bad(k, 'no sound'); try { A.play(k, null, 1); } catch (e) { bad(k, e.message); } }
+  for (const k of names) for (const w of ['m', 'f']) { A.who = w; const K = A.constructor.alias(k); if (!A['s_' + k] && !A.B[K] && !A.B[`${K}_m`] && !A.B[`${K}_f`]) bad(k, 'no sound'); try { A.play(k, null, 1); } catch (e) { bad(k, e.message); } }
   const clip = A.clip; for (const [s, k] of Object.entries({ wood: 'wood', stone: 'stone', tile: 'stone', carpet: 'carpet', gravel: 'gravel', asphalt: 'asphalt', grass: 'grass', dirt: 'forest', leaves: 'forest' })) { let got = null; A.clip = (n, ...a) => { got ??= n; return clip.call(A, n, ...a); }; A.step(s, 1); if (got !== k || !A.B[k]) bad(s, 'steps sound like ' + got); } A.clip = clip;
   // every floor in the house must name one of those
   for (const s of __game.house.sp.values()) { const r = s.rect ?? { x0: 0, x1: 0, z0: 9, z1: 9 }, w = __game.house.surfaceAt({ x: (r.x0 + r.x1) / 2, y: 0, z: (r.z0 + r.z1) / 2 }, s.id); if (!['wood', 'stone', 'tile', 'carpet', 'grass'].includes(w)) bad(s.name || 'hall ' + s.f, 'floor is ' + w); }
