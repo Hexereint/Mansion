@@ -3,3 +3,4 @@ dist
 *.log
 tests/shots
 dist-single
+tools/bake/__pycache__/
