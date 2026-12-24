@@ -207,6 +207,10 @@
     "peripheral": {
       "_about": "after: seconds inside the house before the first. steady: degrees the torch may drift and still count as held one way, for 'hold' seconds. inner: degrees from the middle of the picture he keeps away. cone: the same as a part of the torch's own cone. every: seconds until the next. gloom: how much of the room's light his outline gives back.",
       "after": 1200, "steady": 9, "hold": 9, "inner": 30, "cone": 1.06, "speed": 0.55, "nearest": 1.5, "time": 9, "every": [90, 240], "gloom": 0.032
+    },
+    "rocking": {
+      "_about": "swing: how far it tips, in radians, seen from beyond far metres. still: at this distance it has stopped. settle: how fast it runs down. period: seconds for once back and forth.",
+      "swing": 0.17, "far": 5.5, "still": 2.2, "settle": 1.6, "period": 2.2
     }
   },
   "stamina": {

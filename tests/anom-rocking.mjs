@@ -1,0 +1,9 @@
+// 9. The Rocking Chair: it rocks as long as one is far away, slows down as one comes nearer, and stands still in the end.
+import { start } from './anom.mjs';
+const pics = process.argv[2] === 'pics', g = await start(pics ? { w: 1280, h: 720 } : {}), { ev, check, pic } = g;
+let r = await ev(() => { const A = __game.anomalies, ok = A.trigger('rocking'), a = A.by.rocking; let hi = 0; Q.run(5, [], () => { hi = Math.max(hi, Math.abs(a.now)); }); const P = __game.player.p; return { ok, hi, d: Math.hypot(P.x - a.at.x, P.z - a.at.z), h: Q.heard('rock'), at: a.at }; });
+check('it rocks when seen from far away', r.ok && r.hi > .12 && r.d > 5.5 && r.h >= 3, r); if (pics) { await ev(() => { const a = __game.anomalies.by.rocking; Q.run(6, [], () => a.now > .16); }); await pic('a09-1-far'); await ev(() => { const a = __game.anomalies.by.rocking; Q.run(6, [], () => a.now < -.16); }); await pic('a09-2-far'); }
+r = await ev(() => { const a = __game.anomalies.by.rocking, P = __game.player, w = [], sx = P.p.x, sz = P.p.z, D = Math.hypot(sx - a.at.x, sz - a.at.z); for (const d of [5, 4, 3, 1.4]) { const t = d / D, x = a.at.x + (sx - a.at.x) * t, z = a.at.z + (sz - a.at.z) * t; P.put(x, z, a.at.y, P.yaw); let hi = 0; Q.run(1); Q.run(2.5, [], () => { hi = Math.max(hi, Math.abs(a.now)); }); w.push(+hi.toFixed(4)); } Q.look({ x: a.at.x, y: a.at.y + .5, z: a.at.z }); Q.run(1); return { w, now: a.now }; });
+check('nearer, it moves less and less', r.w[0] > r.w[1] && r.w[1] > r.w[2] && r.w[2] >= r.w[3], r); check('and stops', Math.abs(r.now) < .002, r); if (pics) await pic('a09-3-near');
+r = await ev(() => { const a = __game.anomalies.by.rocking; const P = __game.player.p; return { solid: !!a.kit.g.house.hits(a.at.x, a.at.z, a.at.y, .2), stay: (Q.run(3), a.now) }; }); check('the chair is solid and stays quiet', r.solid && Math.abs(r.stay) < .002, r);
+await g.end();

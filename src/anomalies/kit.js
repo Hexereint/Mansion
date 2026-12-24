@@ -5,6 +5,9 @@ import { SURF, DEF } from '../gfx/surface.js';
 import { idx } from '../gfx/light.js';
 import { LV, FLIGHTS, stairY, grandY } from '../world/plan.js';
 import { clamp } from '../core/util.js';
+import { Geo } from '../gfx/geo.js';
+import { MAT } from '../gfx/material.js';
+import { L, LAYERS } from '../gfx/textures.js';
 
 const bytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 const raw = (s, T) => new T(bytes(s).buffer);
@@ -14,6 +17,7 @@ export const v3 = (x, y, z) => new THREE.Vector3(x, y, z);
 // Surfaces of their own. `dark` gives back almost nothing of the torch
 const own = (rough, f0, o = {}) => ({ tex: null, M: ['TINT'], rough, f0, ...o });
 Object.assign(DEF, { a_skin: own(.5, .03), a_wet: own(.2, .05), a_cloth: own(.92, .02), a_hair: own(.46, .035), a_eye: own(.08, .05), a_teeth: own(.22, .045), a_plaster: own(.62, .035), a_leaf: own(.6, .03), a_shoe: own(.3, .04), a_oil: own(.07, .05), a_dark: own(.97, .006) });
+['a_dark', 'a_wet', 'a_eye', 'a_oil', 'a_cloth', 'a_leaf', 'a_skin', 'a_plaster', 'a_teeth'].forEach((n, i) => { L[n] = 1200 + i; LAYERS[1200 + i] = { name: n, tile: 1, rough: .5 }; }); // so the modelling kit can use them too
 const KIND = { skin: 'a_skin', face: 'a_skin', ghoul: 'a_wet', ghoulEye: 'a_eye', ghoulTeeth: 'a_teeth', cloth: 'a_cloth', hair: 'a_hair', fringe: 'a_hair', eye: 'a_eye', shoe: 'a_shoe', glove: 'a_cloth', plaster: 'a_plaster', leaf: 'a_leaf', oil: 'a_oil', dark: 'a_dark', darkhair: 'a_dark' };
 export const surf = (n, dbl) => SURF.mat(n, {}, 0, dbl);
 
@@ -72,6 +76,10 @@ export class Kit {
   async sounds() {
     const A = this.g.audio, X = window.OfflineAudioContext || window.webkitOfflineAudioContext; if (this.heard || !X) return this.heard; return this.heard = (async () => { const d = await (await fetch('./s/anomalies.json')).json(), c = new X(1, 1, 44100), one = b => new Promise((f, r) => c.decodeAudioData(bytes(b).buffer, f, r)?.catch?.(r)); let n = 0; for (const [k, v] of Object.entries(d.clips)) { try { const a = []; for (const b of v) a.push(await one(b)); A.B[k] = d.loops.includes(k) ? a.map(b => A.ring(c, b)) : a; n += a.length; } catch (e) { console.warn('sound', k, e); } } return n; })().catch(e => { console.warn('No sounds: ' + e.message); return 0; });
   }
+  // something modelled here, standing in a room. f(b) builds it round its own origin; move it with its position and rotation
+  prop(space, f, o = {}) { const b = new Geo(space); f(b); const m = b.mesh(o.mat || MAT.std, { dynamic: true, ...o }); m.traverse(q => { q.matrixAutoUpdate = true; }); m.userData.space = space; (o.in || this.g.scene).add(m); return m; }
+  // a solid box that can be moved about inside a rectangle. set(x, z, half width, half depth) or off()
+  solid(x0, z0, x1, z1, y, h) { const s = { on: false }, o = this.g.house.solidBox(x0, z0, x1, z1, y, y + h, () => s.on); s.set = (x, z, w, d = w) => { s.on = true; o.x0 = x - w; o.x1 = x + w; o.z0 = z - d; o.z1 = z + d; }; s.off = () => { s.on = false; }; return s; }
   // ---------------------------------------------------------------- sound
   // one clip at a place (null: in the head). low: only what gets through a wall, in Hz
   play(n, pos, v = 1, o = {}) { const A = this.g.audio; (this.log ??= []).push([n, +this.g.time.toFixed(2), pos && [pos.x, pos.y, pos.z].map(q => +q.toFixed(1)), v]); if (this.log.length > 400) this.log.shift(); if (!A.on || !A.B[n]) return null; const out = A.gain(1); let d = A.out(pos, o.ref); if (o.low) { const f = A.filt('lowpass', o.low, .5); f.connect(d); d = f; } out.connect(d); const s = A.clip(n, out, { v, r: o.r ?? 1, vary: o.vary ?? .04, t: o.t ?? 0 }); return s && { stop: (t = .05) => { out.gain.setTargetAtTime(0, A.ctx.currentTime, t); try { s.stop(A.ctx.currentTime + t * 6); } catch { } } }; }
