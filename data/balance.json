@@ -195,6 +195,10 @@
       "_about": "Her sleep runs from 1 down to 0. walk, run, crouch, object, drawer, close: how much a second of it costs next to her, falling off to nothing at 'hears'. door: a door swinging all the way. shut and slam: a door closing. recover: what a second of quiet gives back.",
       "hears": 5.5, "walk": 0.1, "run": 0.95, "crouch": 0.015, "object": 0.4, "drawer": 0.14, "tooClose": 0.95, "close": 0.16,
       "door": 0.1, "shut": 0.16, "slam": 1, "recover": 0.055, "breath": 3.8, "killTime": 1.25, "reach": 0.56
+    },
+    "redgirl": {
+      "_about": "far: how long a corridor must be. shy: at what part of the torch's reach she turns to go, at most shyMost metres. times: how often in one game. again: the chance each time after the first.",
+      "far": 12, "shy": 0.55, "shyMost": 10, "speed": 1.0, "times": 3, "again": 0.35, "wait": 200
     }
   },
   "stamina": {

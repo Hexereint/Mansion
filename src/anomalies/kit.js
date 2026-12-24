@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { SURF, DEF } from '../gfx/surface.js';
 import { idx } from '../gfx/light.js';
-import { LV } from '../world/plan.js';
+import { LV, FLIGHTS, stairY, grandY } from '../world/plan.js';
 import { clamp } from '../core/util.js';
 
 const bytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
@@ -43,6 +43,10 @@ export class Figure {
   toward(p, rate, dt, only) { return this.pose(p, 1 - Math.exp(-rate * dt), only); }
   // on top of the pose, until the next one
   bend(n, x = 0, y = 0, z = 0) { const b = this.J[n]; if (b) b.quaternion.copy(b.userData.base).multiply(Q.setFromEuler(E.set(x, y, z))); return this; }
+  // the same, but about the axes of the standing figure
+  swing(n, x = 0, y = 0, z = 0) { const b = this.J[n]; if (b) b.quaternion.setFromEuler(E.set(x, y, z)).multiply(b.userData.base); return this; }
+  // one moment of a walk. ph runs by pi with every step, a: how long the steps are
+  stride(ph, a = 1, arms = .35) { const s = Math.sin(ph), c = Math.cos(ph); for (const [q, k] of [['.L', 1], ['.R', -1]]) { this.swing('thigh' + q, -s * k * .42 * a - Math.max(0, c * k) * .16 * a); this.swing('calf' + q, Math.max(0, c * k) * .75 * a + .05); this.swing('foot' + q, -Math.max(0, c * k) * .2 * a); this.swing('uarm' + q, s * k * arms * a); } this.lift('pelvis', 0, -Math.abs(s) * .025 * a, 0); this.bend('spine1', 0, s * .05 * a, 0); return this; }
   lift(n, x = 0, y = 0, z = 0) { const b = this.J[n]; b.position.copy(b.userData.t); b.position.x += x; b.position.y += y; b.position.z += z; return this; }
   // where a bone is in the house
   at(n, o = v3()) { this.root.updateMatrixWorld(true); return this.J[n].getWorldPosition(o); }
@@ -85,22 +89,28 @@ export class Kit {
   // is any of a ball round p inside the picture
   framed(p, r = .3) { this.ball.center.copy(p); this.ball.radius = r; return this.fr.intersectsSphere(this.ball); }
   // is a point inside something solid (furniture and walls at their real height, doors as they stand)
-  inside(x, y, z) { const H = this.g.house, a = H.hash.get(Math.floor(x / 2) * 1000 + Math.floor(z / 2)); if (a) for (const o of a) if (y > o.y0 && y < o.y1 && x > o.x0 && x < o.x1 && z > o.z0 && z < o.z1 && (!o.on || o.on())) return true; for (const d of H.doors) if (Math.abs(d.x - x) < 1.8 && Math.abs(d.z - z) < 1.8 && y > d.y - .1 && y < d.y + 2.1 && d.k >= .02 && H.leafGap(d, d.k, x, z) < .05) return true; for (const l of LV) if (Math.abs(y - l) < .02 && l && H.idAt(x, z, y + .1)) return false; return false; }
+  inside(x, y, z) { const H = this.g.house, a = H.hash.get(Math.floor(x / 2) * 1000 + Math.floor(z / 2)); if (a) for (const o of a) if (y > o.y0 && y < o.y1 && x > o.x0 && x < o.x1 && z > o.z0 && z < o.z1 && (!o.on || o.on())) return true; for (const d of H.doors) if (Math.abs(d.x - x) < 1.8 && Math.abs(d.z - z) < 1.8 && y > d.y - .1 && y < d.y + 2.1 && d.k >= .02 && H.leafGap(d, d.k, x, z) < .05) return true; const g = grandY(x, z); if (g != null && y < g && y > g - 1.2) return true; for (const F of FLIGHTS) { const h = stairY(F, x, z); if (h != null && y < h && y > h - .25) return true; } return false; }
   // can a straight line be drawn between two points. skip: how much of its end to leave out
   clear(a, b, skip = .2) { const d = a.distanceTo(b), n = Math.ceil(d / .11); for (let i = 1; i < n; i++) { const t = i / n; if ((1 - t) * d < skip) break; if (this.inside(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, a.z + (b.z - a.z) * t)) return false; } return true; }
-  // how much of what the player carries shines on a point, 0 to 1
+  // how much of what the player carries shines on a point: 0 nothing, 1 plainly lit
   lit(p) {
-    const g = this.g, G = g.gear; let e = 0; const d = V.copy(p).sub(G.pos).length(); if (G.k > .05 && G.M) { const m = G.M, a = m.half > 90 ? 0 : Math.acos(clamp(V.dot(G.dir) / Math.max(d, .01), -1, 1)) * 180 / Math.PI / m.half; if (a < .92) e = Math.max(e, G.k * (1 - a * .8) * clamp(1.15 - (d / m.reach) ** 2)); }
+    const g = this.g, G = g.gear, M = G.M; let e = 0; const d = V.copy(p).sub(G.pos).length(); if (G.k > .05 && M && d < M.reach) { let s = 1; if (M.half <= 90) { const a = Math.acos(clamp(V.dot(G.dir) / Math.max(d, .01), -1, 1)) * 180 / Math.PI / M.half, L = M.shape; let i = 0; while (i < L.length - 2 && a > L[i + 1][0]) i++; s = a >= 1 ? 0 : L[i][1] + (L[i + 1][1] - L[i][1]) * clamp((a - L[i][0]) / (L[i + 1][0] - L[i][0])); } e = Math.min(1, G.k * s * M.power * (1 - (d / M.reach) ** 4) ** 2 / (d * d + 1.5) / 3); }
     if (G.match && d < 3.5 || [g.S.L, g.S.R].some(i => i?.lit) && d < 4.5) e = Math.max(e, .5); else if ((g.S.L?.k === 'glow' || g.S.R?.k === 'glow') && d < 2.5) e = Math.max(e, .3); if (g.flash > .1) e = Math.max(e, .4); return e;
   }
   // how far off the middle of the torch's beam a point lies: 0 in the middle, 1 at its edge. 9 with no beam
   beam(p) { const G = this.g.gear; if (!(G.k > .05) || !G.M) return 9; if (G.M.half > 90) return 0; V.copy(p).sub(G.pos); return Math.acos(clamp(V.dot(G.dir) / Math.max(V.length(), .01), -1, 1)) * 180 / Math.PI / G.M.half; }
   // the player really sees it: in the picture, nothing in the way and light on it. pts: points of the thing
-  sees(pts, r = .1, need = .06) { return pts.some(p => this.framed(p, r) && this.lit(p) > need && this.clear(this.eye, p)); }
+  sees(pts, r = .1, need = .22) { return pts.some(p => this.framed(p, r) && this.lit(p) > need && this.clear(this.eye, p)); }
   // somebody could notice it move: a wider picture, and the smallest gleam counts
-  watched(pts, r = .45) { return pts.some(p => this.framed(p, r) && this.lit(p) > .01 && this.clear(this.eye, p, .35)); }
+  watched(pts, r = .45) { return pts.some(p => this.framed(p, r) && this.lit(p) > .004 && this.clear(this.eye, p, .35)); }
   body(p, h = 1.6) { return [.15, .5, .8, 1].map(k => v3(p.x, p.y + h * k, p.z)); }
   // ---------------------------------------------------------------- places
+  // corners of a floor's corridors: a place to stand at (x, z), seen down a straight of `l` metres along d, with a way out of sight along e. Worked out a little at a time
+  corners(f) {
+    const C = this.cs ??= {}, H = this.g.house, id = 1 + f * 64 + 60, y = LV[f], self = this; let c = C[f]; if (c?.done) return c.list; if (!c) { c = C[f] = { list: [] }; c.job = (function* () {
+      const hall = (x, z, r) => H.idAt(x, z, y + .1) === id && self.free(x, z, y, r), D = [[1, 0], [-1, 0], [0, 1], [0, -1]]; for (let x = -18.5; x <= 18.5; x += .5) for (let z = -18.5; z <= 18.5; z += .5) { if (!hall(x, z, .42)) continue; for (const d of D) { let l = 0; while (l < 34 && hall(x + d[0] * (l + .4), z + d[1] * (l + .4), .26)) l += .4; if (l < 9) continue; for (const e of D) { if (e[0] * d[0] + e[1] * d[1]) continue; let k = 0; while (k < 3 && hall(x + e[0] * (k + .3), z + e[1] * (k + .3), .26)) k += .3; if (k < 2.6) continue; const t = v3(x + e[0] * 1.9, y + 1, z + e[1] * 1.9); if ([5, 7, l].some(q => self.clear(v3(x + d[0] * q, y + 1.5, z + d[1] * q), t, .1))) continue; c.list.push({ x, z, y, f, d, e, l }); } } yield; } c.done = true; })(); }
+    const t0 = performance.now(); while (performance.now() - t0 < 2) if (c.job.next().done) break; return c.done ? c.list : null;
+  }
   // room to stand
   free(x, z, y, r = .3) { const H = this.g.house; return !H.hits(x, z, y, r) && Math.abs((H.floorAt(x, z, y) ?? -9) - y) < .1; }
   // can somebody walk straight from one place to the other
