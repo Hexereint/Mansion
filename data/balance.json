@@ -239,6 +239,10 @@
     "frame": {
       "_about": "first: seconds in the house before the first picture. near and apart: how far the next one may hang, in metres. look: seconds he has to be looked at. makeOut: from how many metres he can be made out in a picture .62 m high. wait: seconds before the next picture.",
       "first": 60, "near": 16, "apart": 2.5, "look": 0.7, "makeOut": 3.4, "wait": 20
+    },
+    "behind": {
+      "_about": "far: metres behind the player, one for each time she is seen. reach: how near a mirror has to be. look: seconds she must be in it to count. chance: for each mirror after the first. wait: seconds before the next. follows: how often steps follow afterwards, for follow seconds. faint: how much light her outline gives back.",
+      "far": [3.6, 2.6, 1.7, 1.05, 0.62], "reach": 3.6, "look": 0.6, "chance": 0.6, "wait": 45, "follows": 0.7, "follow": 25, "faint": 0.035
     }
   },
   "stamina": {
