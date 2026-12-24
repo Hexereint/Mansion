@@ -4,6 +4,7 @@ import { G, LIGHT, LAMPS, PROBES, NP, idx, HELD, DOORWAY } from './light.js';
 import { LAYERS } from './textures.js';
 import { fbm } from '../core/util.js';
 import { shade, HOLD } from './hold.js';
+import { CAR } from './carmodel.js';
 import { TORCH } from './torches.js';
 const VERT = `
 in vec4 tint; out vec3 vP,vN,vQ,vM; out vec2 vUv; out vec4 vC; flat out float vS;
@@ -161,6 +162,7 @@ export const DEF = {
   label: D('!label', { M: ['M_IMG'], rough: .8, f0: .02 }), labels: sheet('labels', { rough: .7 }), clock: D('!clock', { M: ['M_IMG'], rough: .3, flip: 1 }), paper: D('!note', { M: ['M_IMG', 'TINT'], rough: .85, f0: .02, flip: 1 }), news: sheet('news'), map: sheet('map'), calendar: sheet('calendar'), sheetmusic: sheet('sheetmusic'), keys: sheet('keys', { rough: .25, f0: .045 }), stain: sheet('stain', { rough: .15, f0: .05 }), books: D('books', { M: ['M_UV', 'WHOLE', 'TINT'], f0: .03, dust: .5 }),
   ...Object.fromEntries('p_vale p_sea p_wood p_tree p_house p_man p_woman p_boy p_old p_lady p_still'.split(' ').map(n => [n, pic(n)])),
   ...Object.fromEntries(['rationalist', 'stranger', 'coward'].flatMap(k => [3, 5, 7].map(r => [`torch_${k}_${r}`, D('!torch_' + k, { M: ['M_UV', 'WHOLE'], rk: { 3: .58, 5: .84, 7: 1.2 }[r], f0: r === 7 ? .02 : .035, k: [.62, .62, .62] })]))),
+  car_paint: D(null, { M: ['TINT'], rough: .26, f0: .06 }), car_skin: D(null, { M: ['TINT'], rough: .66, f0: .03 }), car_plate: D('!car_plate', { M: ['M_IMG'], rough: .6, f0: .03, k: [.8, .8, .8] }),
   glaze: D(null, { M: ['TINT'], rough: .28, f0: .045 }), glass: D(null, { M: ['GLASS', 'TINT'], rough: .09, k: [.35, .38, .33], dust: .5 }), plain: D(null, { M: ['TINT'], rough: .55 }), eyes: D(null, { M: [], k: [.01, .01, .01], rough: .12 }), tape: D(null, { M: [], k: [.2, .135, .06], rough: .42 }), skin: D(null, { M: ['TINT'], rough: .52, k: [1.25, 1.36, 1.45], f0: .028 }),
 };
 export const TINY = new Set(['nail', 'label', 'labels', 'brass', 'lid', 'contents', 'tape', 'paper', 'news', 'sheetmusic', 'calendar', 'stain', 'clock', 'keys', ...Object.keys(DEF).filter(k => k.startsWith('p_'))]);
@@ -206,7 +208,7 @@ export function* splitG(b, o = {}) {
 // a part that can light up: hands back something with an emissiveIntensity that every piece of it shares
 export const glowing = () => { const v = { value: 0 }; return { glow: v, userData: {}, get emissiveIntensity() { return v.value; }, set emissiveIntensity(k) { v.value = k; } }; };
 export async function initSurfaces(r, { samples = [16, 40], half = false } = {}) {
-  SURF.q = samples; SURF.half = half; SURF.an = Math.min(8, r.capabilities.getMaxAnisotropy()); SURF.info = await (await fetch(SURF.base + 'mats.json')).json(); await TORCH.load(SURF.base); try { HOLD.read(await (await fetch(SURF.base + 'hold.json')).json()); } catch { /* worked out on the spot instead */ }
+  SURF.q = samples; SURF.half = half; SURF.an = Math.min(8, r.capabilities.getMaxAnisotropy()); SURF.info = await (await fetch(SURF.base + 'mats.json')).json(); await Promise.all([TORCH.load(SURF.base), CAR.load(SURF.base)]); try { HOLD.read(await (await fetch(SURF.base + 'hold.json')).json()); } catch { /* worked out on the spot instead */ }
   const S = 256, d = new Uint8Array(S * S * 4), c = v => Math.max(0, Math.min(1, (v - .5) * 1.7 + .5)) * 255; for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const u = x / S, v = y / S, i = (y * S + x) * 4; d[i] = c(fbm(u * 4, v * 4, 6, 4)); d[i + 1] = c(fbm(u * 8 + 8, v * 8, 5, 8)); d[i + 2] = c(fbm(u * 16, v * 16 + 16, 4, 16)); d[i + 3] = 255; }
   const t = new THREE.DataTexture(d, S, S); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = SURF.an; t.needsUpdate = true; SURF.detail.value = t; const b = SURF.env.value = new THREE.WebGLCubeRenderTarget(1).texture; void b; SURF.ready = true;
 }

@@ -1,6 +1,6 @@
 # Horroric Dream Mansion
 
-A first-person horror game built entirely in three.js. You drive a mountain road at dusk, the car dies beside a broken barrier, and a forest path leads to a very large house. Nearly all models and textures are made in code; the three torches are models in `art/torches`. The sounds are cut from public-domain (CC0) recordings, credited in `docs/SOUNDS.md`.
+A first-person horror game built entirely in three.js. You drive a mountain road at dusk, the car dies beside a broken barrier, and a forest path leads to a very large house. Nearly all models and textures are made in code; the three torches are models in `art/torches`. The car is "Executive Sedan" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0, see `docs/CAR.md`. The sounds are cut from public-domain (CC0) recordings, credited in `docs/SOUNDS.md`.
 
 ## Run it
 
@@ -46,7 +46,7 @@ The mansion has no working lights. Batteries (rare), matches and candles lie abo
 - `data/dialogue.json`: every line. Lines marked as drafts were written to fill gaps and should be replaced from Haunted_Mansion.md.
 - `data/layout.json`: rooms, doors and stairs, taken from the floor plans by `tools/extract-plan.mjs`.
 - `tools/sculpt/`: the three characters, sculpted in code from scratch. `node tools/sculpt/pack.mjs` rebuilds `src/game/cast.json` after a change.
-- `tools/bake/`: works out the stored light and surfaces in `public/g` and `public/t`. `python3 tools/bake/torches.py` turns the torch models into what the game loads. After changing a hand or torch, run `npm run build && node tools/bake/hold.mjs`, then build again. `tools/bake/sound.py` downloads, cuts and levels the recordings into `public/s/sounds.json` and writes `docs/SOUNDS.md`; what to cut and how loud is listed in the script, and how loud each is played is at the top of `src/core/audio.js`.
+- `tools/bake/`: works out the stored light and surfaces in `public/g` and `public/t`. `python3 tools/bake/torches.py` turns the torch models into what the game loads, and `tools/bake/car.py` does the same for the car. After changing a hand or torch, run `npm run build && node tools/bake/hold.mjs`, then build again. `tools/bake/sound.py` downloads, cuts and levels the recordings into `public/s/sounds.json` and writes `docs/SOUNDS.md`; what to cut and how loud is listed in the script, and how loud each is played is at the top of `src/core/audio.js`.
 - `src/world/recipes.js`: one line per room saying what it is furnished with.
 
 ## Where the plans needed a decision
