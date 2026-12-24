@@ -103,6 +103,15 @@ def shade(): # the walker without feet
     y = m.p[:, 1]; t = ss(an * 1.5, an * .52, y); hn = f.bone(m, *arm('hand'), *FING); hang = (t > 0) & (hn < .1) # the shins thin out and hang in shreds
     for s, S in ((1, '.L'), (-1, '.R')): q = hang & (m.p[:, 0] * s > 0); c = f.J['calf' + S]; m.p[q, 0] = c[0] + (m.p[q, 0] - c[0]) * (1 - .72 * t[q]); m.p[q, 2] = c[2] + (m.p[q, 2] - c[2]) * (1 - .72 * t[q])
     m.p[:, 1] -= hang * t * .20 * noise(m.p * [1, 0, 1], 60, 4); m.p[:, 0] += (noise(m.p, 7, 3) - .5) * .012; b = m.p[:, 1].min(); save('shade', f, {'dark': tone(m, H(0x080808), .2)}, floor=round(float(b), 3))
+def ring(f, bone, P, n): # a sheet of rings of n points each, hung on one bone
+    P = np.asarray(P, float).reshape(-1, 3); w = np.zeros((len(P), len(f.n))); w[:, f.n.index(bone)] = 1; r = len(P) // n; return Mesh(P, [[i * n + j, i * n + n + j, i * n + n + (j + 1) % n, i * n + (j + 1) % n] for i in range(r - 1) for j in range(n)], w)
+def maid(): # the one in the kitchen: a shape between the tables. A long skirt, sleeves puffed at the shoulder, a frilled cap over a knot of hair, the bow of an apron
+    f = Fig(M.human('female', 'young', weight='min'), True); blk = H(0x090909); m = f.part('body'); m.keep(f.fw(m, 'head', 'jaw', 'neck', 'spine3', *arm('hand', 'farm'), *FING) > .4); blank(f, m, .2); b = bodice(f, 1.9, .010); h = f.bone(b, *arm('uarm')); fat(b, .030 * h * ss(f.J['farm.L'][1] + .10, f.J['uarm.L'][1] - .02, b.p[:, 1])); s = skirt(f, .05, 1.42, .020, 12); s.p[:, 2] -= .10 * ss(f.waist, f.waist - .5, s.p[:, 1]) * ss(.02, -.14, s.p[:, 2])
+    c = np.array([0, f.top - .052, f.J['head'][2] - .012]); A = np.arange(40) * 2 * np.pi / 40; cap = []
+    for y, r in ((.082, .004), (.080, .040), (.066, .078), (.036, .100), (.006, .104), (-.006, .101), (-.004, .118), (.004, .134)): fr = (.010 if r > .11 else 0) * np.sin(A * 13); cap += [[np.sin(a) * (r * .86 + q), c[1] + y + (.03 * np.cos(a) if y < .05 else 0) + q * .6, c[2] + np.cos(a) * (r + q)] for a, q in zip(A, fr)]
+    bun = [[np.sin(t) * np.cos(a) * .040, c[1] - .035 + np.cos(t) * .036, c[2] - .098 + np.sin(t) * np.sin(a) * .036] for t in np.linspace(.01, 3.13, 9) for a in -A]; y0 = f.waist + .01; z0 = f.body[(abs(f.body[:, 1] - y0) < .02) & (abs(f.body[:, 0]) < .1)][:, 2].min() - .02; bow = []
+    for e in (1, -1): bow.append(ring(f, 'pelvis', [[e * (.004 + .125 * t), y0 - .02 * t + np.cos(a * e) * (.008 + .034 * np.sin(t * 2.2)), z0 - .012 + np.sin(a * e) * .014] for t in np.linspace(0, 1, 8) for a in A], 40)); bow.append(ring(f, 'pelvis', [[e * (.012 + .05 * t) + np.cos(a * e) * (.014 + .010 * t), y0 - .30 * t, z0 - .02 - .05 * t + np.sin(a * e) * .004] for t in np.linspace(1, 0, 8) for a in A], 40))
+    save('maid', f, {'dark': join(*[tone(q, blk, .2) for q in (m, b, s, ring(f, 'head', cap, 40), ring(f, 'head', bun, 40), *bow)])})
 def dummy(): # the sewing room's mannequin: a body in hard sections with balls for joints
     f = Fig(M.human('female', 'young', **{'breast/nipple-size-decr': 1, 'breast/nipple-point-decr': 1}), True); S = f.n; SEG = {'pelvis': ['pelvis'], 'spine3': ['spine1', 'spine2', 'spine3', *arm('clav')], 'head': ['neck', 'head', 'jaw']}
     for s in ('.L', '.R'): SEG['uarm' + s] = ['uarm' + s]; SEG['farm' + s] = ['farm' + s]; SEG['hand' + s] = ['hand' + s] + [x for x in FING if x.endswith(s)]; SEG['thigh' + s] = ['thigh' + s]; SEG['calf' + s] = ['calf' + s]; SEG['foot' + s] = ['foot' + s]
@@ -223,6 +232,7 @@ POSES = {
     'lunge': {'fixed': {'spine1': [.22, 0, 0], 'spine2': [.12, 0, 0], 'spine3': [.02, 0, 0], 'neck': [-.22, 0, .1], 'head': [-.30, .08, .22], 'jaw': [.12, 0, 0]}, 'curl': {'.L': .55, '.R': .45}, 'reach': {'.L': ((.12, .86, .34), (0, -.4, 1), (-.1, .7, .8), (.8, -.3, .6)), '.R': ((-.10, .83, .36), (0, -.4, 1), (.1, .7, .8), (-.8, -.3, .6))}}},
   'girl': {'stand': {'fixed': {}, 'reach': {'.L': ((.120, .43, .02), (-1, 0, .1), D1, (.35, -1, -.05)), '.R': ((-.120, .43, .02), (1, 0, .1), D1, (-.35, -1, -.05))}}},
   'behind': {'stand': {'fixed': {'neck': [.10, 0, 0], 'head': [.16, 0, .16]}, 'curl': {'.L': .2, '.R': .25}, 'reach': HANG}},
+  'maid': {'stand': {'fixed': {'neck': [.12, 0, 0], 'head': [.14, 0, .04]}, 'curl': {'.L': .4, '.R': .4}, 'reach': {'.L': ((.030, .565, .150), (-.5, 0, -1), (-1, -.15, .2), (.9, -.6, -.2)), '.R': ((-.030, .575, .165), (.5, 0, -1), (1, -.15, .2), (-.9, -.6, -.2))}}},
   'shade': {'stand': {'fixed': {'spine3': [.10, 0, 0], 'neck': [.10, 0, 0], 'head': [.05, 0, .06]}, 'curl': {'.L': .3, '.R': .25}, 'reach': {'.L': ((.155, .46, .03), (-1, 0, .2), D1, (.3, -1, -.1)), '.R': ((-.155, .46, .03), (1, 0, .2), D1, (-.3, -1, -.1))}}},
   'mannequin': {
     'sew': {'fixed': {'spine1': [.10, 0, 0], 'neck': [.12, 0, 0], 'head': [.22, .1, 0], 'thigh.L': [-.05, 0, .07], 'thigh.R': [.05, 0, -.07]}, 'reach': {'.L': ((.10, .60, .24), (0, -1, 0), (-.1, 0, 1), (.4, -1, .2)), '.R': HANG['.R']}},
@@ -237,7 +247,7 @@ POSES = {
     'tend': {'fixed': {'spine1': [.30, 0, 0], 'spine2': [.20, 0, 0], 'spine3': [.12, 0, 0], 'neck': [.05, 0, 0], 'head': [.12, .15, 0], 'thigh.L': [-.12, 0, .06], 'thigh.R': [.05, 0, -.06]}, 'curl': {'.L': .5, '.R': .6}, 'reach': {'.L': ((.06, .58, .36), (-.8, 0, .4), (-.2, -.2, 1), (.6, -1, .4)), '.R': ((-.05, .60, .36), (.8, 0, .4), (.2, -.2, 1), (-.6, -1, .4))}}},
   'oilhand': {'open': {'fixed': {'hand.L': [-.45, 0, .1]}, 'curl': {'.L': -.10}}, 'reach': {'fixed': {'hand.L': [.35, 0, -.1]}, 'curl': {'.L': .30}}, 'grip': {'fixed': {'hand.L': [.75, 0, 0]}, 'curl': {'.L': 1.05}}}}
 def poses():
-    FIGS = {'sleeper': M.human('female', 'young', weight='min'), 'girl': M.human('female', 'child', weight='min'), 'behind': M.human('female', 'young', weight='min'), 'shade': M.human('male', 'young', muscle='min', weight='min'), 'mannequin': M.human('female', 'young'), 'potter': M.human('male', 'young', weight='min'), 'oilhand': M.human('male', 'young', muscle='min', weight='min')}; out = {}
+    FIGS = {'sleeper': M.human('female', 'young', weight='min'), 'girl': M.human('female', 'child', weight='min'), 'behind': M.human('female', 'young', weight='min'), 'maid': M.human('female', 'young', weight='min'), 'shade': M.human('male', 'young', muscle='min', weight='min'), 'mannequin': M.human('female', 'young'), 'potter': M.human('male', 'young', weight='min'), 'oilhand': M.human('male', 'young', muscle='min', weight='min')}; out = {}
     for k, L in POSES.items():
         f = Fig(FIGS[k]); out[k] = {}
         if k == 'oilhand': # the hand was stood upright when it was baked
@@ -246,7 +256,7 @@ def poses():
             f.J = T
         for n, sp in L.items(): out[k][n] = {b: [round(x, 3) for x in r] for b, r in solve(f, sp).items() if any(abs(x) > .002 for x in r)}
     put(out, OUT + '/poses.bin'); print('poses', os.path.getsize(OUT + '/poses.bin') // 1024, 'KB')
-ALL = dict(sleeper=sleeper, girl=girl, behind=behind, shade=shade, mannequin=dummy, potter=potter, oilhand=oilhand, canvas=canvas, poses=poses)
+ALL = dict(sleeper=sleeper, girl=girl, behind=behind, shade=shade, maid=maid, mannequin=dummy, potter=potter, oilhand=oilhand, canvas=canvas, poses=poses)
 if __name__ == '__main__':
     M.use(sys.argv[1])
     for k in sys.argv[2:] or ALL: ALL[k]()
