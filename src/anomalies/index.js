@@ -19,7 +19,8 @@ import { Dinner } from './dinner.js';
 import { Bath } from './bath.js';
 import { Telephone } from './telephone.js';
 import { NextDoor } from './nextdoor.js';
-const ALL = [Sleeper, RedGirl, Footsteps, Peripheral, Rocking, Faces, Mannequin, Dinner, Bath, Telephone, NextDoor];
+import { Frame } from './frame.js';
+const ALL = [Sleeper, RedGirl, Footsteps, Peripheral, Rocking, Faces, Mannequin, Dinner, Bath, Telephone, NextDoor, Frame];
 const V = new THREE.Vector3();
 export class Anomalies {
   constructor(g) { this.g = g; this.kit = new Kit(g); this.all = ALL.map(C => new C(this)); this.by = Object.fromEntries(this.all.map(a => [a.id, a])); this.list = this.all.map(({ id, n, name, where }) => ({ id, n, name, where })); this.figures = [...new Set(this.all.flatMap(a => a.figures || []))]; this.last = -999; this.err = {}; }
@@ -31,7 +32,7 @@ export class Anomalies {
   over(a) { if (this.busy === a) { this.busy = null; this.last = this.g.time; } }
   update(dt) {
     const g = this.g, H = g.house, P = g.player; if (g.mode !== 'foot' || !H?.active || g.paused) return; if (this.dying) return this.die(dt);
-    if (P.space && !this.asked) { this.asked = 1; this.kit.sounds(); this.kit.all(this.figures); }
+    if (P.space && !this.asked) { this.asked = 1; this.kit.sounds(); this.kit.all(this.figures); for (const a of this.all) a.load?.(); }
     if (H.meadow.holds(P.p.x, P.p.z, P.p.y)) return; this.kit.look(); this.still = P.speed < .15 ? (this.still || 0) + dt : 0;
     for (const a of this.all) try { a.update(dt, P); } catch (e) { if (!this.err[a.id]) { this.err[a.id] = 1; console.error(`anomaly ${a.id}: ${e.stack || e.message}`); } }
   }

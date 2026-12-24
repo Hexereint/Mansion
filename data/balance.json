@@ -235,6 +235,10 @@
     "nextdoor": {
       "_about": "after: seconds in a guest room before they are heard. muffled: what gets through the wall, in Hz. stops: seconds until they are silent once the door moves. times: how often in one game, wait seconds apart; again: the chance each time after the first.",
       "after": 6, "muffled": 520, "loud": 1.5, "stops": 0.12, "times": 3, "again": 0.5, "wait": 240, "time": 150
+    },
+    "frame": {
+      "_about": "first: seconds in the house before the first picture. near and apart: how far the next one may hang, in metres. look: seconds he has to be looked at. makeOut: from how many metres he can be made out in a picture .62 m high. wait: seconds before the next picture.",
+      "first": 60, "near": 16, "apart": 2.5, "look": 0.7, "makeOut": 3.4, "wait": 20
     }
   },
   "stamina": {
