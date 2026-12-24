@@ -1,6 +1,7 @@
-# Turns the three leads (art/characters/*.glb, Hexen's own models) into what the mirrors load: public/t/body_<id>.json (skin,
+# Turns the three leads (art/characters/*.glb, Hexen's own models) into what the mirrors load: public/t/body_<id>.bin (skin,
 # bones and weights) and one picture each. The files stand with their arms out; here the arms come down, the right one forward
 # to hold a torch, and each hand gets a point that whatever it holds is hung from. Run: python3 tools/bake/characters.py
+from pack import save
 import json, struct, base64, io, os
 import numpy as np
 from PIL import Image
@@ -53,5 +54,5 @@ for id in ('rationalist', 'stranger', 'coward'):
         bones.append({'n': 'middle_02_' + s, 'p': h, 't': r(world[h].T @ (g - P[h])), 'r': r(quat(world[h].T)), 'b': r(np.eye(4).ravel())})
         # a torch lies in it pointing ahead, its top side up
         if s == 'r': X = {'rationalist': (1, 0, 0), 'stranger': (0, -1, 0), 'coward': (1, 0, 0)}[id]; T = np.array([X, (0, 0, 1), np.cross(X, (0, 0, 1))], float).T; bones.append({'n': 'torch_socket', 'p': h, 't': r(world[h].T @ (g - P[h])), 'r': r(quat(world[h].T @ T)), 'b': r(np.eye(4).ravel())})
-    json.dump({'bones': bones, 'parts': parts}, open(f'{OUT}body_{id}.json', 'w'), separators=(',', ':')); v = j['bufferViews'][j['images'][0]['bufferView']]; o = v.get('byteOffset', 0); Image.open(io.BytesIO(b[o:o + v['byteLength']])).convert('RGB').save(f'{OUT}body_{id}_c.webp', quality=84, method=6)
-    print(id, stats, os.path.getsize(f'{OUT}body_{id}.json'), os.path.getsize(f'{OUT}body_{id}_c.webp'))
+    save({'bones': bones, 'parts': parts}, f'{OUT}body_{id}.bin'); v = j['bufferViews'][j['images'][0]['bufferView']]; o = v.get('byteOffset', 0); Image.open(io.BytesIO(b[o:o + v['byteLength']])).convert('RGB').save(f'{OUT}body_{id}_c.webp', quality=84, method=6)
+    print(id, stats, os.path.getsize(f'{OUT}body_{id}.bin'), os.path.getsize(f'{OUT}body_{id}_c.webp'))

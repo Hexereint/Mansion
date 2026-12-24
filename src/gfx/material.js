@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { LAYERS } from './textures.js';
-import { G, LIGHT, LAMPS, NP } from './light.js';
+import { G, LIGHT, LAMPS } from './light.js';
 import { glowing } from './surface.js';
 // Ground, plants and the meadow tree: the older painted materials, lit by the same torch, lamps and shadows as the house.
 export const U = {

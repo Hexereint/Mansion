@@ -8,12 +8,12 @@ import { SURF } from '../gfx/surface.js';
 import { HELD } from '../gfx/light.js';
 import { torch } from '../gfx/torches.js';
 import { clamp, damp } from '../core/util.js';
-import { itemGeo, ITEMS } from './items.js';
-const raw = (s, T) => new T(Uint8Array.from(atob(s), c => c.charCodeAt(0)).buffer), Q = new THREE.Quaternion(), V = new THREE.Vector3(), AX = new THREE.Vector3(1, 0, 0), AY = new THREE.Vector3(0, 1, 0), AZ = new THREE.Vector3(0, 0, 1); const QA = new THREE.Quaternion();
+import { itemGeo, ITEMS } from './items.js'; import { unpack } from '../core/pack.js';
+const raw = (s, T) => new T(s.buffer), Q = new THREE.Quaternion(), V = new THREE.Vector3(), AX = new THREE.Vector3(1, 0, 0), AY = new THREE.Vector3(0, 1, 0), AZ = new THREE.Vector3(0, 0, 1); const QA = new THREE.Quaternion();
 export class Body {
   constructor(g) { this.g = g; this.kept = {}; this.cur = null; this.k = 0; this.up = 0; this.ph = 0; }
   // fetched in the background the first time a character is played; until it is there the mirror shows the hand alone
-  async set(id) { this.want = id; if (this.cur) this.cur.root.visible = false; this.cur = this.kept[id] ?? null; if (this.cur) return; try { const [q] = await Promise.all([fetch(`${SURF.base}body_${id}.json`), SURF.load(`body_${id}_c`).p]), j = await q.json(); this.kept[id] ??= this.build(id, j); if (this.want === id) this.cur = this.kept[id]; { const r = this.g.r; if (r.extensions.has('KHR_parallel_shader_compile')) r.compileAsync(this.kept[id].root, this.g.camera, this.g.scene).catch(() => { }); } } catch (e) { console.warn('No figure for the mirrors: ' + e.message); } }
+  async set(id) { this.want = id; if (this.cur) this.cur.root.visible = false; this.cur = this.kept[id] ?? null; if (this.cur) return; try { const [j] = await Promise.all([unpack(`${SURF.base}body_${id}.bin`), SURF.load(`body_${id}_c`).p]); this.kept[id] ??= this.build(id, j); if (this.want === id) this.cur = this.kept[id]; { const r = this.g.r; if (r.extensions.has('KHR_parallel_shader_compile')) r.compileAsync(this.kept[id].root, this.g.camera, this.g.scene).catch(() => { }); } } catch (e) { console.warn('No figure for the mirrors: ' + e.message); } }
   build(id, j) {
     const root = new THREE.Group(), B = [], J = {}; root.visible = false; for (const q of j.bones) { const b = new THREE.Bone(); b.position.fromArray(q.t); b.quaternion.fromArray(q.r); (q.p < 0 ? root : B[q.p]).add(b); B.push(b); J[q.n] = b; } root.updateMatrixWorld(true);
     const sk = new THREE.Skeleton(B, j.bones.map(q => new THREE.Matrix4().fromArray(q.b))); for (const b of B) { b.userData.r = b.quaternion.clone(); b.userData.w = b.parent.getWorldQuaternion(new THREE.Quaternion()); b.userData.wi = b.userData.w.clone().invert(); }

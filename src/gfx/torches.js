@@ -1,6 +1,7 @@
 // The three torch models, turned by tools/bake/torches.py from art/torches/*.glb into lists of points, and put into a batch of
 // modelling here so that they get the same surfaces, shading and mirrors as everything else in the hand.
-export const TORCH = { data: null, async load(base) { const j = await (await fetch(base + 'torches.json')).json(), get = (s, T) => { const u = Uint8Array.from(atob(s), c => c.charCodeAt(0)); return new T(u.buffer); }; for (const k in j) for (const q of j[k]) { q.p = get(q.p, Int16Array); q.n = get(q.n, Int8Array); q.u = get(q.u, Uint16Array); q.i = get(q.i, Uint16Array); } this.data = j; } };
+import { unpack } from '../core/pack.js';
+export const TORCH = { data: null, async load(base) { const j = await unpack(base + 'torches.bin'), get = (s, T) => new T(s.buffer); for (const k in j) for (const q of j[k]) { q.p = get(q.p, Int16Array); q.n = get(q.n, Int8Array); q.u = get(q.u, Uint16Array); q.i = get(q.i, Uint16Array); } this.data = j; } };
 // kinds: numbers are how rough the plain parts are; beam, bulb and lantern can glow. out: how far to stand off the surface
 export function torch(b, id, part, kinds, { glow = false, out = 0 } = {}) {
   for (const q of TORCH.data[id]) { if (q.part !== part || !kinds.includes(q.kind)) continue; b.mat(glow ? 'plain' : `torch_${id}_${{ beam: 3, bulb: 3, lantern: 5 }[q.kind] ?? q.kind}`); const from = b.nv, n = q.p.length / 3;

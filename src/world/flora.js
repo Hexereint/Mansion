@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { Geo } from '../gfx/geo.js';
 import { L } from '../gfx/textures.js';
-import { rng, lerp, clamp, noise, fbm, smooth } from '../core/util.js';
+import { rng, lerp, clamp, noise, smooth } from '../core/util.js';
 
 // ---- painted leaves ----------------------------------------------------------------------------------------------
 // Transparent pixels take the colour of the leaf next to them, and every mip keeps the same share of leaf, so edges

@@ -1,5 +1,5 @@
 // One analytic height field for the whole mountain: used by meshes and by the player's feet.
-import { clamp, lerp, smooth, fbm, noise } from '../core/util.js';
+import { clamp, lerp, smooth, fbm } from '../core/util.js';
 const spline = pts => { // monotone-x cubic hermite
   const n = pts.length, m = []; for (let i = 0; i < n; i++) { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)]; m.push((b[1] - a[1]) / (b[0] - a[0])); }
   for (let i = 0; i < n - 1; i++) if (Math.abs(pts[i][1] - pts[i + 1][1]) < 1e-6) m[i] = m[i + 1] = 0;

@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { Geo } from '../gfx/geo.js';
 import { MAT } from '../gfx/material.js';
-import { rng, damp, smooth } from '../core/util.js';
+import { rng, smooth } from '../core/util.js';
 import { ITEM } from './props.js';
 import { ph } from '../gfx/polyhaven.js';
 // what can be picked up: who can use it, what it adds

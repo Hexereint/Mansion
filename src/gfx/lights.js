@@ -27,7 +27,6 @@ export class Lamps {
       for (let k = 0; k < 2; k++) { const p = P[k], A = G.uQA.value[i * 2 + k], B = G.uQB.value[i * 2 + k]; if (p) { A.set(...p.min, p.open()); B.set(...p.max, idx(p.space ?? 0)); } else A.w = 0; }
     });
   }
-  slotOf(s) { return this.slots.findIndex(q => q.src === s); }
   // rough light level at a point, used for fear reactions
   level(p, space) { let e = 0; for (const s of this.sources) { if (s.soft || s.level < .1 || (s.space ?? 0) !== space) continue; const d2 = (s.x - p.x) ** 2 + (s.y - p.y) ** 2 + (s.z - p.z) ** 2; if (d2 < s.range * s.range) e += s.power * s.level / (1 + d2); } return e; }
 }

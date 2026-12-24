@@ -1,15 +1,14 @@
 // Live bounced light, one floor at a time. Every floor is cut into light patches; which patch sees which was worked out
-// in advance with a ray tracer (public/g/f*.json). Each frame the torch, the lamps and the far light fall on the patches,
+// in advance with a ray tracer (public/g/f*.bin). Each frame the torch, the lamps and the far light fall on the patches,
 // the patches light each other, and grids of points in every room gather the result.
 import * as THREE from 'three';
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
-import { G, LIGHT, LAMPS, idx } from './light.js';
+import { G, LIGHT, LAMPS, idx } from './light.js'; import { unpack } from '../core/pack.js';
 export const PW = 256, GN = 32, GS = 128, AW = 1024;
 const V = 'void main(){ gl_Position=vec4(position.xy,0.,1.); }';
 const tex = (a, w, h, fmt, ty, int) => { const t = new THREE.DataTexture(a, w, h, fmt, ty); if (int) t.internalFormat = int; t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true; return t; };
 const f4 = (a, w, h) => tex(a, w, h, THREE.RGBAFormat, THREE.FloatType);
 const ids = (a, w) => { const h = Math.ceil(a.length / w), o = new Uint16Array(w * h); o.set(a); return tex(o, w, h, THREE.RedIntegerFormat, THREE.UnsignedShortType, 'R16UI'); };
-async function unpack(s) { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < u.length; i++) u[i] = b.charCodeAt(i); return new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); }
 const HEAD = `precision highp float; precision highp sampler2D; precision highp usampler2D; uniform highp usampler2D tRay; uniform sampler2D tL; layout(location=0) out vec4 o;`;
 export class Bounce {
   constructor(r) {
@@ -29,7 +28,7 @@ export class Bounce {
   load(f) {
     if (this.sets.has(f) || !this.on) return this.sets.get(f)?.p; const s = { f, used: performance.now() }; this.sets.set(f, s);
     return s.p = (async () => {
-      const d = await (await fetch(`./g/f${f}.json`)).json(); const [pts, nrm, alb, sp, pr, qr, map] = await Promise.all(['pts', 'nrm', 'alb', 'sp', 'patchRays', 'probeRays', 'map'].map(k => unpack(d[k]))); const n = d.n, H = Math.ceil(n / PW), S = PW * H; const P = new Int16Array(pts), N8 = new Int8Array(nrm), A8 = new Uint8Array(alb), Sp = new Uint8Array(sp), M = new Uint16Array(map); const loc = d.rooms.map(r => idx(r.id)), pa = new Float32Array(S * 2 * 4), na = new Float32Array(S * 4), aa = new Float32Array(S * 4);
+      const d = await unpack(`./g/f${f}.bin`); const [pts, nrm, alb, sp, pr, qr, map] = ['pts', 'nrm', 'alb', 'sp', 'patchRays', 'probeRays', 'map'].map(k => d[k].buffer); const n = d.n, H = Math.ceil(n / PW), S = PW * H; const P = new Int16Array(pts), N8 = new Int8Array(nrm), A8 = new Uint8Array(alb), Sp = new Uint8Array(sp), M = new Uint16Array(map); const loc = d.rooms.map(r => idx(r.id)), pa = new Float32Array(S * 2 * 4), na = new Float32Array(S * 4), aa = new Float32Array(S * 4);
       for (let k = 0; k < 2; k++) for (let i = 0; i < n; i++) for (let e = 0; e < 3; e++) pa[(k * S + i) * 4 + e] = P[(k * n + i) * 3 + e] / d.scale; for (let i = 0; i < n; i++) { for (let e = 0; e < 3; e++) { na[i * 4 + e] = N8[i * 3 + e] / 127; aa[i * 4 + e] = (A8[i * 3 + e] / 255) ** 2; } na[i * 4 + 3] = Sp[i] === 255 ? -9 : loc[Sp[i]]; }
       // pack the room grids into one picture, tallest first
       const R = d.rooms.map((r, i) => ({ ...r, i, w: r.n[0] * 6, h: r.n[1] * r.n[2] })).sort((a, b) => b.h - a.h); let x = 0, y = 0, row = 0; for (const r of R) { if (x + r.w > AW) { x = 0; y += row; row = 0; } r.x = x; r.y = y; x += r.w; row = Math.max(row, r.h); } const AH = y + row, ix = new Uint32Array(AW * AH).fill(0xffffffff), tr = new Float32Array(256 * 4 * 4); let off = 0; for (const r of d.rooms) { r.off = off; off += r.n[0] * r.n[1] * r.n[2]; }

@@ -1,7 +1,8 @@
 // The car: "Executive Sedan" by vinish.dev, CC BY 4.0 (docs/CAR.md), turned by tools/bake/car.py from art/car/executive-sedan.glb into
 // points per material, and put into batches of modelling here so it gets the same surfaces, dusk and torchlight as everything else.
-const get = (s, T) => { const u = Uint8Array.from(atob(s), c => c.charCodeAt(0)); return new T(u.buffer); };
-export const CAR = { data: null, async load(base) { this.data = (await (await fetch(base + 'car.json')).json()).map(q => ({ part: q.part, kind: q.kind, p: get(q.p, Int16Array), n: get(q.n, Int8Array), u: q.u && get(q.u, Uint16Array), i: get(q.i, Uint16Array) })); } };
+import { unpack } from '../core/pack.js';
+const get = (s, T) => new T(s.buffer);
+export const CAR = { data: null, async load(base) { this.data = (await unpack(base + 'car.bin')).map(q => ({ part: q.part, kind: q.kind, p: get(q.p, Int16Array), n: get(q.n, Int8Array), u: q.u && get(q.u, Uint16Array), i: get(q.i, Uint16Array) })); } };
 // what each of the model's materials is made of here
 const M = {
   Paint_Blue: ['car_paint', 0x152637], Gap: ['plain', 0x050505], Arch: ['plain', 0x0d0d0e], Under: ['plain', 0x202122], Seal: ['plain', 0x0a0a0b], Plastic: ['plain', 0x242628], Piano: ['glaze', 0x0a0b0c], Wiper: ['plain', 0x0b0c0c], Handle_Cup: ['plain', 0x0d0e10], Frit: ['plain', 0x060707], Chrome: ['chrome', 0xffffff], Dark: ['plain', 0x0c0d0d],

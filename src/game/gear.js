@@ -3,12 +3,17 @@ import * as THREE from 'three';
 import { Geo } from '../gfx/geo.js';
 import { MAT, U } from '../gfx/material.js';
 import { G, idx } from '../gfx/light.js';
-import { clamp, damp, lerp, noise, rng, smooth } from '../core/util.js';
+import { clamp, damp, lerp, noise, smooth } from '../core/util.js';
 import { torch } from '../gfx/torches.js';
-import { SPECS } from './characters.js';
 import { itemGeo, ITEMS } from './items.js';
 import { NAMES } from '../world/loose.js';
 import { hand, sleeve, digit, grip, carry, pinch } from '../gfx/hand.js';
+// what the hands in view need to match
+export const SPECS = {
+  rationalist: { skin: 0xcaa38a, coat: 0xb9aa88, coatT: 'fabric', cuff: 0xc4b595 },
+  stranger: { skin: 0x9a7a66, coat: 0x56544a, coatT: 'fabric', cuff: 0x232427 },
+  coward: { skin: 0xd9b9a6, coat: 0x7c4b51, coatT: 'fabric', cuff: 0x3b3a3d }
+};
 const DEPTH = 'if(uAOn>-.5) gl_Position.z=gl_Position.z*.08-gl_Position.w*.92;';
 const V = new THREE.Vector3();
 const HAND = { match: -.170, candle: -.205, holder: -.215, glow: -.165, dish: -.215, battery: -.185, letter: -.180, key: -.180, w: { rationalist: .044, stranger: .046, coward: .040 } }; // how high each thing is held, and how thick the sleeve is
@@ -90,7 +95,6 @@ export class Gear {
   // dropped lies in S.out until somebody takes it.
   get L() { return this.g.S.L; } get R() { return this.g.S.R; }
   get match() { const S = this.g.S; return S.L?.lit ? S.L : S.R?.lit ? S.R : null; }
-  get phoneUp() { return !!this.side('phone'); }
   side(k) { const S = this.g.S; return S.R?.k === k ? 'R' : S.L?.k === k ? 'L' : null; }
   full(k) { return k === 'match' ? this.g.bal.match.burn : this.g.bal.candle.burn; }
   long(it) { const B = this.g.bal; return it.k === 'match' ? .25 + .75 * clamp(it.t / B.match.burn) : it.k === 'candle' ? Math.max(.03, it.t / B.candle.burn) : 1; }

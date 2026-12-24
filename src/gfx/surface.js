@@ -1,9 +1,9 @@
 // Realistic surfaces: one shader with a set of switches, one entry per kind of material.
 import * as THREE from 'three';
-import { G, LIGHT, LAMPS, PROBES, NP, idx, HELD, DOORWAY } from './light.js';
+import { G, LIGHT, LAMPS, PROBES, idx, HELD, DOORWAY } from './light.js';
 import { LAYERS } from './textures.js';
 import { fbm } from '../core/util.js';
-import { shade, HOLD } from './hold.js';
+import { shade, HOLD } from './hold.js'; import { unpack } from '../core/pack.js';
 import { CAR } from './carmodel.js';
 import { TORCH } from './torches.js';
 import { PH } from './polyhaven.js';
@@ -170,10 +170,10 @@ export const DEF = {
   tile_green: block('tile_green', { f0: .04 }), tile_terra: floor('tile_terra'), tile_mosaic: floor('tile_mosaic', { rk: 1.3 }),
   wood_paint: D('wood_paint', { M: ['M_WORLD', 'TINT'], dust: .4 }), enamel: D('enamel', { M: ['M_WORLD'], dust: .5 }), counter: D('counter', { tk: .45, M: ['M_UV', 'TINT'], dust: .36, k: [1.25, 1.25, 1.25] }),
   wood_dark: D('wood_dark', { ...wood, k: [.86, .98, 1.1], f0: .026, tk: .5, rk: 1.25 }), wood_mid: D('wood_mid', { ...wood, f0: .03, tk: .55, rk: 1.25 }), wood_light: D('crate', { ...wood, tk: .45, dust: .3 }), wood_grey: D('wood_grey', { ...wood, tk: .7, f0: .02 }), crate: D('crate', { ...wood, tk: .45, dust: .3, k: [.95, .95, .95] }),
-  floor_oak: floor('floor_oak'), floor_dark: floor('floor_dark', { k: [1.25, 1.25, 1.25] }), floor_worn: floor('floor_worn'), parquet: floor('parquet', { rk: 1.3 }),
+  floor_dark: floor('floor_dark', { k: [1.25, 1.25, 1.25] }), floor_worn: floor('floor_worn'),
   carpet_red: floor('carpet_red', { rk: 1, f0: .01, dust: .1 }), carpet_green: floor('carpet_green', { n: 'carpet_red', rk: 1, f0: .01, dust: .1 }), carpet_blue: floor('carpet_blue', { n: 'carpet_red', rk: 1, f0: .01, dust: .1 }), carpet_grey: floor('carpet_grey', { rk: 1, f0: .01, dust: .1 }),
   rug_red: D('rug_red', { M: ['M_UV', 'WHOLE', 'TINT'], f0: .01, dust: .12 }), rug_green: D('rug_green', { n: 'rug_red', M: ['M_UV', 'WHOLE', 'TINT'], f0: .01, dust: .12 }), rug_blue: D('rug_blue', { n: 'rug_red', M: ['M_UV', 'WHOLE', 'TINT'], f0: .01, dust: .12 }),
-  wp_green: wall('wp_green'), wp_red: wall('wp_red', 'wp_green'), wp_gold: wall('wp_gold', 'wp_green'), wp_blue: wall('wp_blue'), wp_cream: wall('wp_cream', 'wp_blue'), wp_floral: wall('wp_floral', 'wp_blue'), wp_rose: wall('wp_rose', 'wp_blue'), wp_ivy: wall('wp_ivy', 'wp_blue'), wp_nursery: wall('wp_nursery', 'wp_blue'), plaster: wall('plaster', 0, { f0: .02 }), concrete: block('concrete'),
+  wp_green: wall('wp_green'), wp_red: wall('wp_red', 'wp_green'), wp_gold: wall('wp_gold', 'wp_green'), wp_blue: wall('wp_blue'), wp_cream: wall('wp_cream', 'wp_blue'), wp_floral: wall('wp_floral', 'wp_blue'), wp_rose: wall('wp_rose', 'wp_blue'), wp_ivy: wall('wp_ivy', 'wp_blue'), wp_nursery: wall('wp_nursery', 'wp_blue'), plaster: wall('plaster', 0, { f0: .02 }),
   brick: block('brick'), stone: block('stone'), stone_dark: block('stone_dark'), slate: block('slate', { f0: .035 }), marble: block('marble', { f0: .045 }),
   metal: D('metal', { M: ['M_BLEND', 'TINT', 'MASKMETAL'], dust: .4 }), copper: D('copper', metal), castiron: D('castiron', metal), steel: D('steel', metal), chrome: D('steel', { ...metal, dust: 0, k: [1.2, 1.2, 1.2] }), lid: D('lid', metal), brass: D('brass', metal), nail: D('castiron', { ...metal, dust: 0, k: [2, 1.7, 1.4] }), rust: D('rust', metal),
   ceramic: D('ceramic', { M: ['M_BLEND', 'TINT'], dust: .5 }), burlap: D('burlap', { M: ['M_UV', 'TINT'], f0: .015 }), card: D('card', { M: ['M_UV', 'TINT'], dust: .45, f0: .02 }), cardboard: D('card', { M: ['M_UV', 'TINT'], dust: .45, f0: .02 }), contents: D('contents', { M: ['M_BLEND', 'GRAIN'], f0: .02 }), wicker: D('wicker', { M: ['M_UV', 'TINT'], dust: .4 }),
@@ -230,7 +230,7 @@ export function* splitG(b, o = {}) {
 // a part that can light up: hands back something with an emissiveIntensity that every piece of it shares
 export const glowing = () => { const v = { value: 0 }; return { glow: v, userData: {}, get emissiveIntensity() { return v.value; }, set emissiveIntensity(k) { v.value = k; } }; };
 export async function initSurfaces(r, { samples = [16, 40], half = false } = {}) {
-  SURF.q = samples; SURF.half = half; SURF.an = Math.min(8, r.capabilities.getMaxAnisotropy()); SURF.info = await (await fetch(SURF.base + 'mats.json')).json(); await Promise.all([TORCH.load(SURF.base), CAR.load(SURF.base), PH.load(SURF.base, DEF)]); try { HOLD.read(await (await fetch(SURF.base + 'hold.json')).json()); } catch { /* worked out on the spot instead */ }
+  SURF.q = samples; SURF.half = half; SURF.an = Math.min(8, r.capabilities.getMaxAnisotropy()); SURF.info = await (await fetch(SURF.base + 'mats.json')).json(); await Promise.all([TORCH.load(SURF.base), CAR.load(SURF.base), PH.load(SURF.base, DEF)]); try { HOLD.read(await unpack(SURF.base + 'hold.bin')); } catch { /* worked out on the spot instead */ }
   const S = 256, d = new Uint8Array(S * S * 4), c = v => Math.max(0, Math.min(1, (v - .5) * 1.7 + .5)) * 255; for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const u = x / S, v = y / S, i = (y * S + x) * 4; d[i] = c(fbm(u * 4, v * 4, 6, 4)); d[i + 1] = c(fbm(u * 8 + 8, v * 8, 5, 8)); d[i + 2] = c(fbm(u * 16, v * 16 + 16, 4, 16)); d[i + 3] = 255; }
   const t = new THREE.DataTexture(d, S, S); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = SURF.an; t.needsUpdate = true; SURF.detail.value = t; const b = SURF.env.value = new THREE.WebGLCubeRenderTarget(1).texture; void b; SURF.ready = true;
 }

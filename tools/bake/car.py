@@ -1,4 +1,4 @@
-# Turns the car model (art/car/executive-sedan.glb, credited in docs/CAR.md) into what the game loads: public/t/car.json, points per
+# Turns the car model (art/car/executive-sedan.glb, credited in docs/CAR.md) into what the game loads: public/t/car.bin, points per
 # material in metres with the nose toward -z, and the number plate's picture. Parts nobody can see (springs, exhaust) are left out.
 # Run: python3 tools/bake/car.py
 import json, struct, base64, io, os
@@ -27,4 +27,5 @@ for q in j['nodes']:
         o = {'part': part, 'kind': m, 'p': e(K[:, :3].astype('<i2')), 'n': e(K[:, 3:].astype('i1')), 'i': e(I.astype('<u2'))}
         if m == 'Plate': o = {'part': part, 'kind': m, 'p': e(np.round(P * f * 1e4).astype('<i2')), 'n': e(np.round(N * f * 127).astype('i1')), 'u': e(np.round(acc(p['attributes']['TEXCOORD_0']).clip(0, 1) * 65535).astype('<u2')), 'i': e(acc(p['indices']).ravel().astype('<u2'))}; image(p['material']).resize((512, 512 * image(p['material']).height // image(p['material']).width)).save('public/t/car_plate_c.webp', quality=85)
         out.append(o); im = image(p['material']); c = j['materials'][p['material']]['pbrMetallicRoughness'].get('baseColorFactor'); print(part, m, len(I), 'average', np.asarray(im).mean((0, 1)).round() if im else c)
-json.dump(out, open('public/t/car.json', 'w'), separators=(',', ':')); print(os.path.getsize('public/t/car.json'))
+from pack import save
+print(save(out, 'public/t/car.bin'))

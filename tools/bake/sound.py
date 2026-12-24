@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Cuts the game's sounds out of public-domain (CC0) recordings and packs them into public/s/sounds.json.
+"""Cuts the game's sounds out of public-domain (CC0) recordings and packs them into public/s/sounds.bin.
    python3 tools/bake/sound.py [folder for the downloads]      needs ffmpeg, numpy and scipy
 Every source is listed below with its author; docs/SOUNDS.md is written from the same list."""
+from pack import save
 import base64, io, json, os, re, subprocess, sys, urllib.request, urllib.parse, zipfile
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np
@@ -103,7 +104,7 @@ if __name__ == '__main__':
     with ThreadPoolExecutor(8) as p: enc = list(p.map(lambda j: mp3(j[2], j[0]), jobs))
     out = {}; tot = 0
     for (k, i, x), b in zip(jobs, enc): out.setdefault(k, []).append(base64.b64encode(b).decode()); tot += len(b)
-    os.makedirs(ROOT + '/public/s', exist_ok=True); json.dump({'loops': LOOPS, 'clips': out}, open(ROOT + '/public/s/sounds.json', 'w'), separators=(',', ':')); print(len(out), 'sounds', len(jobs), 'clips', tot // 1024, 'KB', round(sum(len(x) for _, _, x in jobs) / SR), 's')
+    os.makedirs(ROOT + '/public/s', exist_ok=True); save({'loops': LOOPS, 'clips': out}, ROOT + '/public/s/sounds.bin'); print(len(out), 'sounds', len(jobs), 'clips', tot // 1024, 'KB', round(sum(len(x) for _, _, x in jobs) / SR), 's')
     lic = open(get(ESC + 'LICENSE', 'ESC_LICENSE.txt'), encoding='utf-8', errors='replace').read(); rows = []
     for u in sorted(USED):
         k, n = u.split(':')
@@ -113,5 +114,5 @@ if __name__ == '__main__':
             rows.append((m[1], m[3], m[2]))
     rows = sorted(set(rows), key=lambda r: r[0].lower()); ken = sorted({('RPG Audio' if u[0] == 'r' else 'Impact Sounds') for u in USED if u[0] in 'ri'})
     with open(ROOT + '/docs/SOUNDS.md', 'w') as f:
-        f.write('# Where the sounds come from\n\nEvery recording below was released by its author as CC0 (public domain), so it may be used for anything without asking. They are credited here with thanks. `tools/bake/sound.py` downloads, cuts and layers them into `public/s/sounds.json`.\n\n## Field recordings, from freesound.org by way of the ESC-50 collection\n\nOnly clips whose own source is marked CC0 are used.\n\n| Recording | By | Link |\n| --- | --- | --- |\n'); f.writelines(f'| {a.replace("|", "/")} | {b} | {c.replace("http://www.", "https://")} |\n' for a, b, c in rows)
+        f.write('# Where the sounds come from\n\nEvery recording below was released by its author as CC0 (public domain), so it may be used for anything without asking. They are credited here with thanks. `tools/bake/sound.py` downloads, cuts and layers them into `public/s/sounds.bin`.\n\n## Field recordings, from freesound.org by way of the ESC-50 collection\n\nOnly clips whose own source is marked CC0 are used.\n\n| Recording | By | Link |\n| --- | --- | --- |\n'); f.writelines(f'| {a.replace("|", "/")} | {b} | {c.replace("http://www.", "https://")} |\n' for a, b, c in rows)
         f.write('\n## Kenney (kenney.nl)\n\n' + ''.join(f'- {k}\n' for k in ken) + '\nThe telephone, refrigerator hum, television static, owl and the phone\'s music are made in code.\n')

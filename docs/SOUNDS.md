@@ -1,6 +1,6 @@
 # Where the sounds come from
 
-Every recording below was released by its author as CC0 (public domain), so it may be used for anything without asking. They are credited here with thanks. `tools/bake/sound.py` downloads, cuts and layers them into `public/s/sounds.json`.
+Every recording below was released by its author as CC0 (public domain), so it may be used for anything without asking. They are credited here with thanks. `tools/bake/sound.py` downloads, cuts and layers them into `public/s/sounds.bin`.
 
 ## Voices
 

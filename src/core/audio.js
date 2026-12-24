@@ -1,6 +1,6 @@
 // Recorded sounds, cut and levelled by tools/bake/sound.py (docs/SOUNDS.md says whose they are). A few hums, the telephone and
 // the music are made here in code.
-import { rng } from './util.js';
+import { rng } from './util.js'; import { unpack } from './pack.js';
 // how loud each sound is played, on top of what the caller asks for. The clips themselves are already levelled
 const GAIN = { wood: .48, stone: .55, carpet: .48, gravel: .46, forest: .44, grass: .62, asphalt: .44, creak: .42, timber: .55, door: .75, doorShut: .7, slam: 1, locked: .8, unlock: .8, steps: .8, stall: .75, starter: .9, cough: .9, catch: 1, relay: .7, carDoor: .85, carOpen: .8, gasp: 1, sigh: 1, whisper: .9, wake: 1, bird: .32, crow: .30, glass: 1, thud: 1, trip: .8, click: .7, crank: .8, pick: .8, keys: .8, drawerOpen: .7, drawerShut: .7, match: 1, puff: .5, shutter: .9, beep: 7, dial: 6 };
 // beds: which loops, how loud, and how wide they sit
@@ -10,13 +10,13 @@ const RATE = { tap: 1.45, knock: .82, clink: 1.9, tink: 1.5, smack: 1.25, cupboa
 const ALIAS = { tick: 'relay', flick: 'click', tap: 'drawerShut', knock: 'drawerShut', clink: 'click', tink: 'crank', groan: 'sigh', moan: 'sigh', sob: 'sigh', scream: 'gasp', smack: 'thud', cupboard: 'door', cupShut: 'doorShut' }, SURFACE = { tile: 'stone', dirt: 'forest', leaves: 'forest' };
 // the spoken lines, over the wind and the rain
 const VOICE = 1.5;
-const hear = fetch('./s/sounds.json').then(r => r.json()).catch(() => null);
+const hear = unpack('./s/sounds.bin').catch(() => null);
 export class Audio {
   static alias(k) { return ALIAS[k] || k; }
   constructor() { this.on = false; this.vol = .8; this.loops = {}; this.R = rng(5); this.B = {}; this.last = {}; this.who = 'm'; this.loaded = this.load(); }
   // unpack ahead of time, so the first door already has its sound
   async load() {
-    const d = await hear, X = window.OfflineAudioContext || window.webkitOfflineAudioContext; if (!d || !X) return 0; const c = new X(1, 1, 44100), one = b => { const s = atob(b), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return new Promise((f, r) => c.decodeAudioData(u.buffer, f, r)?.catch?.(r)); }; let n = 0;
+    const d = await hear, X = window.OfflineAudioContext || window.webkitOfflineAudioContext; if (!d || !X) return 0; const c = new X(1, 1, 44100), one = b => new Promise((f, r) => c.decodeAudioData(b.buffer, f, r)?.catch?.(r)); let n = 0;
     await Promise.all(Object.entries(d.clips).map(async ([k, v]) => { try { const a = await Promise.all(v.map(one)); this.B[k] = d.loops.includes(k) ? a.map(b => this.ring(c, b)) : a; n += a.length; } catch (e) { console.warn('sound', k, e); } })); return n;
   }
   // make a clip run round without a seam: its end is faded into its beginning
@@ -32,7 +32,6 @@ export class Audio {
   noise(pink) { const s = this.ctx.createBufferSource(); s.buffer = pink ? this.pb : this.nb; s.loop = true; s.start(0, Math.random() * 3); return s; }
   filt(t, f, q = .7) { const x = this.ctx.createBiquadFilter(); x.type = t; x.frequency.value = f; x.Q.value = q; return x; }
   gain(v = 0) { const g = this.ctx.createGain(); g.gain.value = v; return g; }
-  lfo(p, f, a) { const o = this.ctx.createOscillator(); o.frequency.value = f; const g = this.gain(a); o.connect(g); g.connect(p); o.start(); return o; }
   chain(...n) { for (let i = 0; i < n.length - 1; i++) n[i].connect(n[i + 1]); return n[n.length - 1]; }
   beds() {
     const B = (k, build, dest = this.world) => { const g = this.gain(0); g.connect(dest); build(g); this.loops[k] = { g, v: 0 }; };

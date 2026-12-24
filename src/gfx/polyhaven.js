@@ -1,6 +1,6 @@
 // Furniture from Poly Haven (CC0, listed in docs/POLYHAVEN.md), turned by tools/bake/polyhaven.mjs into lists of points and put into
 // a batch of modelling here, so that it gets the same light, dust, shadows and physics as everything the game models itself.
-import { L, LAYERS } from './textures.js';
+import { L, LAYERS } from './textures.js'; import { unpack } from '../core/pack.js';
 // how old and dull each piece has become: k darkens and stains its colours, rk above 1 takes the polish off
 const AGE = { bed: { k: [.60, .55, .47], rk: 1.3 }, cabinet: { k: [.72, .68, .62], rk: 1.3 }, commode: { k: [.55, .52, .48], rk: 1.35 }, nightstand: { k: [.8, .76, .7], rk: 1.3 }, console: { k: [.9, .86, .8], rk: 1.3 }, chair: { k: [.6, .58, .48], rk: 1.25 }, armchair: { k: [.44, .37, .27], rk: 1.25 }, sofa: { k: [.44, .37, .27], rk: 1.25 }, clock: { k: [.45, .41, .36], rk: 1.3 }, suitcase: { k: [.62, .58, .5], rk: 1.2 }, vase: { k: [.55, .53, .47] }, frame1: { k: [.62, .56, .46], rk: 1.2 }, frame2: { k: [.62, .56, .46], rk: 1.2 }, books: { k: [.62, .56, .46], rk: 1.2 }, tv: { k: [.34, .32, .28], rk: 1.7 }, sidetable: { k: [.75, .7, .64], rk: 1.3 }, lamp: { k: [.7, .64, .54] }, mantel: { k: [.75, .7, .62], rk: 1.25 }, mirror: { k: [.7, .62, .5], rk: 1.2 },
   shelf: { k: [.27, .21, .155], rk: 1.3 }, bookcase: { k: [.50, .38, .29], rk: 1.3 }, rack: { k: [.5, .47, .42], rk: 1.3 }, dresser: { k: [.62, .60, .52], rk: 1.3 }, drawers: { k: [.33, .265, .21], rk: 1.35 }, night: { k: [.62, .60, .52], rk: 1.3 }, round: { k: [.75, .7, .62], rk: 1.5 }, trestle: { k: [.55, .44, .34], rk: 1.4 }, stool: { k: [.5, .40, .31], rk: 1.3 },
@@ -8,7 +8,7 @@ const AGE = { bed: { k: [.60, .55, .47], rk: 1.3 }, cabinet: { k: [.72, .68, .62
 // the same piece in another finish
 const SKIN = { night: { dark: [.62, .36, .22] }, dresser: { dark: [.52, .30, .19] }, bookcase: { dark: [.16, .115, .085] }, shelf: { dark: [.17, .125, .09] }, chair2: { dark: [.25, .16, .10] }, frame1: { dark: [.24, .17, .12] }, armchair: { red: [.42, .17, .14], green: [.22, .28, .19] }, sofa: { red: [.42, .17, .14], green: [.22, .28, .19] }, commode: { pale: [.8, .7, .58] } };
 export const PH = { data: null, async load(base, DEF) {
-  const j = await (await fetch(base + 'ph.json')).json(), get = (s, T) => { const u = Uint8Array.from(atob(s), c => c.charCodeAt(0)); return new T(u.buffer); };
+  const j = await unpack(base + 'ph.bin'), get = (s, T) => new T(s.buffer);
   for (const k in j.pieces) for (const q of j.pieces[k]) { q.p = get(q.p, Int16Array); q.n = get(q.n, Int8Array); q.u = get(q.u, Uint16Array); q.i = get(q.i, Uint16Array); } this.data = j.pieces;
   const add = (n, d, grain) => { if (L[n] === undefined) { const i = L[n] = 2000 + Object.keys(DEF).length; LAYERS[i] = { name: n, tile: 1, rough: .5, grain }; } DEF[n] = d; };
   for (const n of j.mats) for (const [e, k] of Object.entries(SKIN[n.split('_')[1]] || {})) add(n + '__' + e, { tex: '!' + n, n, M: ['M_UV', 'WHOLE', ...(j.metal.includes(n) ? ['MASKMETAL'] : [])], f0: .034, dust: .34, ...AGE[n.split('_')[1]], k });

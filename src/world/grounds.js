@@ -1,11 +1,11 @@
 // Outside the mansion: facade, roof, porch, greenhouses, garden, hedge maze, gates.
 import * as THREE from 'three';
-import { Geo, ring } from '../gfx/geo.js';
+import { Geo } from '../gfx/geo.js';
 import { MAT } from '../gfx/material.js';
 import { rng, lerp, noise, smooth } from '../core/util.js';
 import { heightAt, YARD, driveD } from './ground.js';
-import { LV, SILL, HEAD, DOOR, B, GH, LAB, FL } from './plan.js';
-import { ITEM, PROP, drape } from './props.js';
+import { LV, SILL, HEAD, DOOR, B, GH, LAB } from './plan.js';
+import { ITEM, PROP } from './props.js';
 const LIT = { x: 16.4 }, G0 = -.6, TOP = 18.9, X = 19.15;
 export class Grounds {
   constructor(g, H) { this.game = g; this.H = H; this.g = new THREE.Group(); g.scene.add(this.g); this.R = rng(41); this.LR = rng(97); this.cards = { ivy: [], garden: [], maze: [], glass: [], fallen: [] }; this.facade(); this.roof(); this.porch(); this.frames(); this.green(); this.garden(); this.debris(); this.maze(); this.gates(); this.plant(); this.beacon(); }

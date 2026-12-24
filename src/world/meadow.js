@@ -1,7 +1,7 @@
 // The Broken chamber: a room that opens on a morning meadow which is not there.
 import * as THREE from 'three';
 import { Geo } from '../gfx/geo.js';
-import { MAT, lit, U } from '../gfx/material.js';
+import { lit, U } from '../gfx/material.js';
 import { rng, clamp, lerp, smooth, damp, noise } from '../core/util.js';
 import { LV, FL, sid } from './plan.js';
 import { ITEM, PROP, HUNG } from './props.js';

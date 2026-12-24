@@ -65,8 +65,7 @@ Debug mode: up, up, down, down, left, right, left, right on the arrow keys, then
 - `data/switches.json`: which light switches work (none, for now). `docs/SWITCHES.md` lists them.
 - `data/dialogue.json`: every line, with the number of its recording in `public/s/voice`. `python3 -I tools/bake/voice.py <folder>` turns new recordings into what the game loads.
 - `data/layout.json`: rooms, doors and stairs, taken from the floor plans by `tools/extract-plan.mjs`.
-- `tools/sculpt/`: earlier figures of the three characters, sculpted in code from scratch. The ones in the mirrors are Hexen's own, in `art/characters/`. `node tools/sculpt/pack.mjs` rebuilds `src/game/cast.json` after a change.
-- `tools/bake/`: works out the stored light and surfaces in `public/g` and `public/t`. `python3 tools/bake/torches.py` turns the torch models into what the game loads, and `tools/bake/car.py` and `tools/bake/characters.py` do the same for the car and for the figures in the mirrors. After changing a hand or torch, run `npm run build && node tools/bake/hold.mjs`, then build again. `tools/bake/sound.py` downloads, cuts and levels the recordings into `public/s/sounds.json` and writes `docs/SOUNDS.md`; what to cut and how loud is listed in the script, and how loud each is played is at the top of `src/core/audio.js`.
+- `tools/bake/`: works out the stored light and surfaces in `public/g` and `public/t`. The `.bin` files are written by `tools/bake/pack.py` and read by `src/core/pack.js`: lists of numbers, squeezed without losing anything. `python3 tools/bake/torches.py` turns the torch models into what the game loads, and `tools/bake/car.py` and `tools/bake/characters.py` do the same for the car and for the figures in the mirrors. After changing a hand or torch, run `npm run build && node tools/bake/hold.mjs`, then build again. `tools/bake/sound.py` downloads, cuts and levels the recordings into `public/s/sounds.bin` and writes `docs/SOUNDS.md`; what to cut and how loud is listed in the script, and how loud each is played is at the top of `src/core/audio.js`.
 - `src/world/recipes.js`: one line per room saying what it is furnished with.
 
 ## Where the plans needed a decision
@@ -82,6 +81,7 @@ Debug mode: up, up, down, down, left, right, left, right on the arrow keys, then
 npm test                               # plays the game start to finish as all three characters, by keyboard
 node tests/limits.mjs                  # every material fits what any graphics card must allow
 node tests/sound.mjs                   # every sound exists, decodes and loops cleanly
+node tests/voice.mjs                   # every spoken line has its recording, and is heard with its subtitle
 node tests/loading.mjs                 # the drive hides the loading: rooms ready in time, in small slices, nothing pops in
 node tests/peek.mjs                    # the lit window is hidden from most of the path and shows in a few places
 node tests/carry.mjs                   # controls, inventory, dropping, physics, wardrobes, crouching, the ending by car
