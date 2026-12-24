@@ -247,6 +247,10 @@
     "oil": {
       "_about": "seep: seconds until the oil in the corridor has spread. deepest: metres it can rise to, in flood seconds with a door open. sinks: seconds until it is gone with the doors closed. handsFrom: how deep it must be for the hands. between: seconds from one grip to the next, first: before the first one. escape: seconds of moving that get one free. still: seconds of standing still in their grip that kill.",
       "seep": 25, "deepest": 0.36, "flood": 90, "sinks": 60, "handsFrom": 0.05, "first": 4, "between": [6, 13], "escape": 1.7, "still": 5, "killTime": 2.6
+    },
+    "potter": {
+      "_about": "far: he shows himself between so many metres. shy: from this distance he goes. never: nearer than this he is never seen. speed: metres a second. changes: seconds before he takes up something else. wait: seconds before he can be somewhere else.",
+      "far": [9, 21], "shy": 8, "never": 4, "speed": 1.5, "changes": 16, "wait": 25
     }
   },
   "stamina": {
