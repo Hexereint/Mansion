@@ -28,7 +28,7 @@ import { clamp, damp, lerp, smooth, noise } from '../core/util.js';
 // getting out facing the gap, with the light over the trees in view
 const P0 = g => { const P = g.player; P.yaw = Math.atan2(P.p.x - 19.5, P.p.z - 14); P.pitch = .02; };
 // where the way up comes out on each floor: x, z, which way one looks
-const ARRIVE = [[0, 16.4, 0], [13.4, 13.4, 1.57], [13.4, 13.4, 1.57], [-13.4, 13.4, -1.57], [-2.8, -4.7, 3.14], [-17.9, 13.4, -1.57]];
+const ARRIVE = [[0, 16.4, 0], [13.4, 13.4, 1.57], [13.4, 13.4, 1.57], [-13.2, 14.08, -1.57], [-2.8, -4.7, 3.14], [-17.9, 13.4, -1.57]];
 const KEY = 'hdm.save.v2', SET = 'hdm.settings.v2';
 const mem = () => { try { return JSON.parse(window.name) || {}; } catch { return {}; } }, keep = (k, v) => { const m = mem(); if (v === undefined) delete m[k]; else m[k] = v; try { window.name = JSON.stringify(m); } catch { } };
 const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return mem()[k] ?? null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { keep(k, v); } }, del(k) { try { localStorage.removeItem(k); } catch { keep(k); } } };

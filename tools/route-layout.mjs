@@ -8,8 +8,8 @@ const R = (f, n) => { const r = F[f].rooms.find(r => r.name === n); if (!r) thro
 const add = (f, name, x0, z0, x1, z1) => F[f].rooms.push({ name, note: '', x0, z0, x1, z1, stair: false, boarded: false });
 const near = (a, b) => Math.abs(a - b) < .03, at = (f, axis, v, a) => { const d = F[f].doors.find(d => d.axis === axis && near(d.at, v) && near(Math.min(d.a, d.b), a)); if (!d) throw Error(`no door ${f} ${axis} ${v} ${a}`); return d; };
 const drop = (f, ...q) => { const d = at(f, ...q); F[f].doors.splice(F[f].doors.indexOf(d), 1); }, door = (f, axis, v, a, b, o = {}) => F[f].doors.push({ axis, at: v, a, b, hinge: 'a', swing: axis === 'x' ? -1 : 1, double: false, outside: false, ...o });
-// ---- Stair B: x -4.625..-.95, z -12.825..-8.425 everywhere, with a pair of narrow leaves that do not swing into the steps
-const X0 = -4.625, X1 = -.95, Z0 = -12.825, Z1 = -8.425, bdoor = f => door(f, 'x', Z1, -3.37, -2.17, { double: true });
+// ---- Stair B: x -4.625..-.95, z -12.825..-8.425 everywhere, with a pair of narrow leaves that swing outwards, away from the steps
+const X0 = -4.625, X1 = -.95, Z0 = -12.825, Z1 = -8.425, bdoor = f => door(f, 'x', Z1, -3.37, -2.17, { double: true, swing: 1 });
 const stairB = r => Object.assign(rect(r, X0, Z0, X1, Z1), { name: 'Stair B', note: '', stair: true, boarded: false });
 for (const f of [0, 1]) { stairB(F[f].rooms[3]); add(f, 'Store', -7.55, Z0, X0, Z1); drop(f, 'x', Z1, -4.775); door(f, 'x', Z1, -6.62, -5.58); bdoor(f); F[f].solid = []; }
 stairB(R(2, 'Guest room 2')); add(2, 'Store', -7.05, -14.075, X0, -5.825); add(2, 'Landing', X0, Z1, X1, -5.825); drop(2, 'x', -5.825, -2.993); door(2, 'x', -5.825, -6.37, -5.33); door(2, 'x', -5.825, -3.29, -2.25); bdoor(2); F[2].solid = [[X0, -14.075, X1, Z0], [X1, -14.075, 0, -5.825]];

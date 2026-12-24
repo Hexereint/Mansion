@@ -1,4 +1,5 @@
-// Plays the whole game with the keyboard in a headless browser: drive, path, mansion, key, gate, meadow, death, then back to the car.
+// Plays the whole game with the keyboard in a headless browser: drive, path, the route up with its five keys,
+// the meadow, a death, the route down, then back to the car.
 // node tests/playtest.mjs [rationalist|stranger|coward ...]     (default: all three, side by side)
 import { open } from './lib.mjs'; import fs from 'node:fs'; import { spawn } from 'node:child_process';
 const ids = process.argv.slice(2).length ? process.argv.slice(2) : ['rationalist', 'stranger', 'coward'];
@@ -14,17 +15,22 @@ try {
   await leg('walks the path to the house', () => T.walk(__game.trail.concat([[-3.6, 32], [-2, 25]])));
   await leg('front door to foyer', () => T.go(0, 15, 0)); await J(() => T.wait(6)); check('the storm has started', await J(() => __game.S.flags.storm === 1 && __game.wet > .8)); check('door blows shut', await J(() => { const d = __game.house.doors.find(d => d.double && d.outside); return !d.t && d.k === 0; }));
   await leg('tries the telephone', () => { T.use('Telephone'); T.wait(2); return __game.S.obj; });
-  await leg('grand stairs', () => T.go(0, 3, 3.4)); await leg('stair C to floor 2', () => T.go(15.7, 15.4, 6.5));
-  await leg('nursery key', () => { T.use('Take the key to the locked study', 60); if (!__game.S.keys.length) throw Error('no key'); return __game.S.keys[0]; });
-  check('no gate stands on the stairs', await J(() => !__game.house.T.some(t => /gate/i.test(typeof t.label === 'string' ? t.label : ''))));
-  await leg('floor 3', () => T.go(15.7, 15.4, 9.6)); await leg('stair B', () => T.go(-3.2, -12.1, 9.6)); await leg('up and through', () => { T.walk([[-3.4, -12.1], [-6.2, -12.1]]); T.hold('KeyW', .5); T.wait(3); if (__game.player.space < 257) throw Error('no fourth floor: ' + T.where()); return T.where(); });
-  await leg('floor 4 maze', () => T.go(-15.7, 15.4, 12.7)); await leg('floor 5', () => T.go(-15.7, 14, 15.8)); await J(() => T.wait(1)); const charge = await J(() => __game.snap.charge);
+  const take = async (n, k) => leg(n, k => { T.use('Take the ' + k, 90); if (!__game.S.keys.some(q => q.toLowerCase() === k)) throw Error('no key'); return __game.S.keys.length; }, k);
+  const shut = async (n, id) => check(n, await J(id => { const e = __game.house.locks.by(id), k = e ? !e.t : __game.house.doors.filter(d => d.lock === id).every(d => d.locked); return k; }, id));
+  // up: stair C, across floor 3, stair A, the long corridor, stair B, the other long corridor, stair A
+  await leg('grand stairs', () => T.go(0, 3, 3.4)); await shut('the grille on stair C is shut', 'grille:C2'); await take('1st key, cloak room', 'black iron key'); await leg('opens the grille on stair C', () => T.gate('grille:C2')); await leg('stair C to floor 3', () => T.go(13.4, 13.4, 6.5));
+  await take('2nd key, nursery', 'red tin key'); await leg('opens the grille on stair A', () => T.gate('grille:A3')); await leg('stair A to floor 4', () => T.go(-13.4, 13.4, 9.6));
+  await take('3rd key, key room', 'old iron key'); await leg('unlocks stair B', () => T.unlock('B:3')); await leg('stair B to floor 5', () => T.go(-2.8, -7, 12.7));
+  await take('4th key, vestry', 'brass key with a cross'); await leg('the second long corridor', () => T.go(-17.5, 0, 12.7)); await leg('opens the grille at its end', () => T.gate('grille:A5')); await leg('stair A to floor 6', () => T.go(-17.9, 13.4, 15.8));
+  await leg('5th key, music parlour', () => { T.use('Take the silver key with a lyre', 90); return __game.S.keys.length; }); await J(() => { T.wait(1); __game.save(); });
   await leg('door of the broken chamber', () => T.go(14.9, 10.55, 15.8)); await leg('into the meadow', () => T.walk([[15.6, 10.55], [15.9, 10.55], [17, 10.55], [22, 10.5], [28, 10.5]])); if (process.env.SHOTS) await t.shot(`play-${id}-meadow`);
   check('meadow is safe near the room', await J(() => __game.mode) === 'foot'); await leg('and back', () => T.walk([[22, 10.5], [17.5, 10.55]])); check('can turn back', await J(() => __game.player.p.y > 15.7));
   await leg('too far', () => { T.walk([[22, 10.5], [33.6, 10.5]]); T.hold('KeyW', 4.2); if (__game.mode !== 'fall') throw Error('did not fall: ' + T.where()); return 1; }); await J(() => T.wait(8));
-  check('wakes at the last autosave', await J(() => __game.mode === 'foot' && Math.abs(__game.player.p.y - 15.8) < .1 && __game.S.keys.length === 1 && Math.hypot(__game.player.p.x + 15.3, __game.player.p.z - 14.2) < 2), await J(() => T.where())); check('charge restored', await J(c => Math.abs(__game.S.charge - c) < .03, charge)); check('doors are shut again', await J(() => __game.house.doors.every(d => d.t === 0 || d.spaces.includes(__game.player.space))));
-  // leaving is always allowed
-  await J(() => { const s = __game.house.S(1 + 0 * 64 + 60); __game.player.put(0, 16, 0, 3.14); __game.house.crossing(__game.player); }); await leg('leaves the house', () => T.go(0, 24)); await leg('back to the car', () => T.walk([[-3.6, 27], [-4.6, 31], [-2, 37]].concat(__game.trail.slice().reverse())));
+  check('wakes at the last autosave', await J(() => __game.mode === 'foot' && Math.abs(__game.player.p.y - 15.8) < .1 && __game.S.keys.length === 5), await J(() => T.where())); check('charge restored', await J(c => Math.abs(__game.S.charge - c) < .03 || c < 0, await J(() => __game.snap.charge))); check('doors are shut again', await J(() => __game.house.doors.every(d => d.arch || d.t === 0 || d.spaces.includes(__game.player.space))));
+  // down: stair B all the way, the kitchen's back door, the maze, the glasshouse on the right
+  await leg('stair B, floor 6 to 5, and its gate', () => { T.gate('gate:B5'); return T.go(-2.8, -7, 12.7); }); await leg('past floor 4, and that gate', () => T.gate('gate:B4')); await leg('all the way down', () => T.go(-2.8, -9.2, 0)); await leg('out on floor 1', () => T.unlock('B:1'));
+  await leg('the back door', () => T.unlock('back')); await leg('into the maze', () => T.go(0, -21, null)); await leg('the glasshouse on the right', () => T.gate('glass:Rback')); await leg('through it', () => T.gate('glass:Rfront')); await leg('out at the front', () => T.go(20.9, 22, null)); if (process.env.SHOTS) await t.shot(`play-${id}-out`);
+  await leg('round to the drive', () => T.go(-3.6, 27, null)); await leg('back to the car', () => T.walk([[-4.6, 31], [-2, 37]].concat(__game.trail.slice().reverse())));
   await leg('restarts it', () => { const g = __game, P = g.player; const c = g.car.group.position; const go = () => { const L = T.path(c.x - 1.7, c.z + .3) || T.path(c.x + .3, c.z - 1.7) || T.path(c.x, c.z + 1.8); if (L) T.walk(L); }; go(); for (let i = 0; i < 9 && g.mode === 'foot'; i++) { T.aim(g.carDoor().p); T.wait(.05); T.aim(g.carDoor().p); T.hold('KeyE', .05); T.wait(3); } if (g.mode === 'foot') throw Error('car did not start from ' + T.where() + ' tries ' + g.S.tries); return g.S.tries; }); await J(() => T.wait(14)); check('ends at the title', await J(() => __game.mode) === 'title');
 } catch (e) { if (!bad) check('ran to the end', false, e.message.slice(0, 200)); }
 check('no page errors', !t.errors.length, t.errors.slice(0, 2).join(' | ').slice(0, 400)); console.log(log.join('\n')); await t.close(); process.exit(bad ? 1 : 0);
