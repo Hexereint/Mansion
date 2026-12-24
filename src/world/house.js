@@ -24,7 +24,7 @@ const CALM = new Set(['Main lounge', 'Reading nook', 'Snug', 'Tea nook', 'Privat
 // the woods of walls, doors and stairs
 const SHELL = { wood_dark: 'ph_wood' };
 // the floors that have the scanned pieces, floors and panelling
-const SCANNED = new Set([3, 4, 5]);
+const SCANNED = new Set([2, 3, 4, 5]);
 // and of floors; carpets, white bathroom tiles and the kitchen keep the game's own
 const FLOORS = { floor_worn: 'ph_boards', floor_dark: 'ph_floor', floor_oak: 'ph_oak', parquet: 'ph_parquet', tile_check: 'ph_check', tile_terra: 'ph_terra', tile_mosaic: 'ph_mosaic', stone: 'ph_stone' };
 export class House {
