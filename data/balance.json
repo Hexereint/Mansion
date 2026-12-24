@@ -166,7 +166,7 @@
     "moonAmbient": 0.72,
     "moonlight": 0.52,
     "indoorAmbient": 0.11,
-    "_house": "Light inside the mansion: all off, so it is pitch black apart from what the player carries. electric 0 = every fitting is dead, 1 = fully lit. flash: how much a lightning flash puts through a window.",
+    "_house": "Light inside the mansion: all off, so it is pitch black apart from what the player carries. electric 0 = every fitting is dead, 1 = fully lit.",
     "house": {
       "electric": 0,
       "dying": 0,
@@ -174,8 +174,7 @@
       "fire": 0,
       "tv": 0,
       "red": 0,
-      "moon": 0,
-      "flash": 36
+      "moon": 0
     },
     "exposure": 1.27,
     "ambient": [0.0003, 0.00034, 0.0004],
@@ -200,7 +199,7 @@
     "drizzle": 0.38,
     "every": [3.5, 10],
     "thunder": [0.4, 3.2],
-    "indoors": 75,
+    "indoors": 48,
     "outdoors": 9
   },
   "match": {

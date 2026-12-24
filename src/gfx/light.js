@@ -39,7 +39,7 @@ vec3 torchShadow(vec3 P,vec3 N,float ndl,vec2 fc){ int f=sface(P); vec3 c=sproj(
 #endif
   return s*g; }
 // the far light. beyond its picture it counts as open outdoors and shut indoors
-float dirShadow(vec3 P,vec3 N,vec2 fc,float open){ vec4 q=uDM*vec4(P+N*.03,1.); vec3 u=q.xyz*.5+.5; vec2 e=min(u.xy,1.-u.xy); if(min(e.x,e.y)<0.||u.z>1.) return open; float r0=ign_(fc)*6.2832,s=0.; for(int i=0;i<9;i++){ float r=sqrt((float(i)+.5)/9.)*uDSoft*2.2*uDTexel,a=float(i)*2.39996+r0; s+=step(u.z-.0002,texture(tDir,u.xy+vec2(cos(a),sin(a))*r).r); } return mix(open,s/9.,smoothstep(0.,.04,min(e.x,e.y))); }
+float dirShadow(vec3 P,vec3 N,vec2 fc,float open){ vec4 q=uDM*vec4(P+N*.03,1.); vec3 u=q.xyz*.5+.5; vec2 e=min(u.xy,1.-u.xy); if(min(e.x,e.y)<0.||u.z>1.) return open; float r0=ign_(fc)*6.2832,s=0.; for(int i=0;i<9;i++){ float r=sqrt((float(i)+.5)/9.)*uDSoft*2.2*uDTexel,a=float(i)*2.39996+r0; s+=step(u.z-.0002,texture(tDir,u.xy+vec2(cos(a),sin(a))*r).r); } s/=9.; if(open<.5) s=smoothstep(.3,1.,s); /* indoors: no sparks through the seams of the house */ return mix(open,s,smoothstep(0.,.04,min(e.x,e.y))); }
 `;
 // small lamps: each lights its own room and reaches the next only through an open doorway
 export const LAMPS = `
