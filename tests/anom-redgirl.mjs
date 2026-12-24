@@ -1,0 +1,12 @@
+// 2. The Red Girl: she stands far away, lets nobody near, walks round a corner on her own feet and is gone when somebody follows.
+import { start } from './anom.mjs';
+const pics = process.argv[2] === 'pics', g = await start(pics ? { w: 1280, h: 720 } : {}), { ev, check, pic } = g;
+let r = await ev(() => { const a = __game.anomalies.by.redgirl, ok = __game.anomalies.trigger('redgirl'); Q.run(.5); return { ok, st: a.st, on: a.fig?.on, seen: a.seen, d: a.pos.distanceTo(__game.player.p), shy: a.shy, corners: a.kit.corners(3).length, c: a.c }; });
+check('she stands far away and can be seen', r.ok && r.on && r.st === 'stands' && r.seen && r.d > r.shy, r); if (pics) await pic('a02-1-far');
+r = await ev(() => { const a = __game.anomalies.by.redgirl, P = __game.player; let jump = 0, last = a.pos.clone(), n = 0, moved = 0; Q.look(a.pos.clone().setY(P.p.y + 1)); Q.run(12, ['KeyW'], () => { const s = a.pos.distanceTo(last); jump = Math.max(jump, s); moved += s; last.copy(a.pos); n++; return a.st === 'walks' && moved > .55; }); return { st: a.st, jump, moved, d: a.pos.distanceTo(P.p) }; });
+check('she walks when approached, without a jump', r.st === 'walks' && r.moved > .3 && r.jump < .06, r); if (pics) await pic('a02-2-walks');
+r = await ev(() => { const a = __game.anomalies.by.redgirl, P = __game.player; let bad = 0; const c = a.c; Q.run(8, ['KeyW'], () => { if (a.st === 'away') return true; }); const mode = a.st, at = a.gone?.toArray(); const d = Math.hypot(P.p.x - c.x, P.p.z - c.z); __game.player.put(c.x, c.z, c.y, Math.atan2(-c.e[0], -c.e[1])); Q.run(.4); return { mode, at, d, on: a.fig.on, n: a.s.n }; });
+check('round the corner there is nobody', r.mode === 'away' && !r.on && r.n === 1, r); if (pics) await pic('a02-3-empty');
+r = await ev(() => { const G = __game, A = G.anomalies, a = A.by.redgirl; A.last = -999; a.reset(); a.s.n = 0; const c = a.kit.corners(3)[0]; A.go(-14.9, 12, 3, 0); let k = 0, shown = 0; for (; k < 40 && a.st === 'away'; k++) { G.player.yaw += .7; Q.run(1); } const e = G.camera.position; return { k, st: a.st, seenAtOnce: a.seen }; }); check('she also turns up by herself, out of sight', r.st === 'stands' && !r.seenAtOnce, r);
+r = await ev(() => { const G = __game; G.save(true); G.restore(true); Q.run(3); return { on: G.anomalies.by.redgirl.fig.on, who: G.anomalies.busy?.id }; }); check('she is not left standing after a death', !r.on || r.who === 'redgirl', r);
+await g.end();

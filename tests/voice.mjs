@@ -1,8 +1,8 @@
 // The recorded lines: every one arrives, unpacks, is as long as the script says, is heard when its moment comes and goes with its subtitle.
 // node tests/voice.mjs
 import { open } from './lib.mjs'; import fs from 'node:fs';
-const D = JSON.parse(fs.readFileSync('data/dialogue.json', 'utf8')).characters, src = ['game', 'world'].flatMap(d => fs.readdirSync(`src/${d}`).map(f => fs.readFileSync(`src/${d}/${f}`, 'utf8'))).join('\n'); let bad = 0; const check = (n, ok, v = '') => { console.log(ok ? 'ok  ' : 'FAIL', n, v === '' ? '' : `(${JSON.stringify(v).slice(0, 600)})`); if (!ok) bad++; };
-const ev = [...new Set(Object.values(D).flatMap(c => Object.keys(c.lines)))].filter(e => !/^(seen|room):/.test(e)); check('every line belongs to a moment the game has', ev.every(e => src.includes(`'${e}'`)), ev.filter(e => !src.includes(`'${e}'`)));
+const D = JSON.parse(fs.readFileSync('data/dialogue.json', 'utf8')).characters, src = ['game', 'world', 'anomalies'].flatMap(d => fs.readdirSync(`src/${d}`).map(f => fs.readFileSync(`src/${d}/${f}`, 'utf8'))).join('\n'); let bad = 0; const check = (n, ok, v = '') => { console.log(ok ? 'ok  ' : 'FAIL', n, v === '' ? '' : `(${JSON.stringify(v).slice(0, 600)})`); if (!ok) bad++; };
+const ev = [...new Set(Object.values(D).flatMap(c => Object.keys(c.lines)))].filter(e => !/^room:/.test(e) && e !== 'seen:whisper' /* nothing whispers yet */); check('every line belongs to a moment the game has', ev.every(e => src.includes(`'${e}'`)), ev.filter(e => !src.includes(`'${e}'`)));
 const files = fs.readdirSync('public/s/voice').flatMap(w => fs.readdirSync('public/s/voice/' + w).map(f => w + '/' + f.slice(0, 2))).sort(), used = Object.entries(D).flatMap(([w, c]) => Object.values(c.lines).flat().map(e => w + '/' + e.a)).sort(); check('every recording has its line, and every line its recording', files.join() === used.join(), files.length); check('the Stranger has none', !used.some(u => u.startsWith('stranger')));
 const g = await open({ port: +(process.env.PORT || 4420), w: 320, h: 180 });
 for (const who of ['rationalist', 'coward']) {

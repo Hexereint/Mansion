@@ -16,14 +16,14 @@ def forms(b, s, key):
             if l: d[l:] = t[l:] - t[:-l]
             yield (d.view('u1').reshape(-1, 2).T.tobytes() if s == 2 else d.tobytes()), l, w
 def pack(src, out):
-    body = bytearray()
+    body = bytearray(); one = ONE | {'c', 'z'} if '/a/' in out else ONE  # the figures of the anomalies also have colours, and a picture its relief
     def put(b, s, key=''):
         if s == 2 and len(b) % 2: s = 1
         c, l, w = min(forms(b, s, key), key=lambda f: size(f[0])) if s and b else (b, 0, 0); o = len(body); body.extend(c); return {'@': [o, len(b), s or 1, l, w]}
     def walk(v, key='', raw=False):
         if isinstance(v, dict): return {k: x if k == 'bones' else walk(x, k, raw or k == 'clips') for k, x in v.items()}
         if isinstance(v, list): return [walk(x, key, raw) for x in v]
-        if not isinstance(v, str) or not (raw or key in TWO or key in ONE): return v
+        if not isinstance(v, str) or not (raw or key in TWO or key in one): return v
         b = base64.b64decode(v); b = gzip.decompress(b) if b[:2] == b'\x1f\x8b' else b
         if key == 'patchRays': b = np.sort(np.frombuffer(b, '<u2').reshape(-1, 32), 1).tobytes()  # what a patch sees is averaged, so the order is free
         return put(b, 0 if raw else 2 if key in TWO else 1, key)

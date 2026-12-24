@@ -1,0 +1,10 @@
+// 13. The Many Faces: the heads turn to the player only while they are out of the picture, and never move in it.
+import { start } from './anom.mjs';
+const pics = process.argv[2] === 'pics', g = await start(pics ? { w: 1280, h: 720 } : {}), { ev, check, pic } = g;
+let r = await ev(() => { const A = __game.anomalies, ok = A.trigger('faces'), a = A.by.faces; Q.run(.3); Q.look(a.heads[0].p); Q.run(1.5); window.seen = a.heads.map(h => a.kit.framed(h.p, a.v.margin)); return { ok, n: a.heads.length, kinds: a.heads.map(h => h.k), seen: seen.filter(Boolean).length }; });
+check('heads hang on the walls', r.ok && r.n >= 5 && r.seen > 0, r); if (pics) await pic('a13-1-before');
+r = await ev(() => { const a = __game.anomalies.by.faces, was = a.heads.map(h => h.yaw); Q.run(6); return a.heads.map((h, i) => ({ seen: seen[i], moved: +Math.abs(h.yaw - was[i]).toFixed(4), turned: h.moved })); });
+check('those in the picture stay motionless', r.every(h => !h.seen || h.moved === 0), r); check('those behind one turn', r.some(h => !h.seen && h.turned > .1));
+r = await ev(() => { const a = __game.anomalies.by.faces, P = __game.player; P.yaw += Math.PI; Q.run(7); Q.look(a.heads[0].p); const was = a.heads.map(h => h.yaw); let worst = 0; const vis = a.heads.map(() => true); Q.run(2, [], () => { a.heads.forEach((h, i) => { vis[i] &&= a.kit.framed(h.p, .1); if (vis[i]) worst = Math.max(worst, Math.abs(h.yaw - was[i])); }); }); const e = a.heads.map(h => { let q = Math.atan2(P.p.x - h.m.position.x, P.p.z - h.m.position.z) - h.ry - h.yaw; while (q > Math.PI) q -= 2 * Math.PI; while (q < -Math.PI) q += 2 * Math.PI; return Math.abs(q); }); return { worst, first: a.heads[0].moved, facing: e.filter(x => x < .1).length, n: e.length }; });
+check('after looking away they face the player, still again', r.worst === 0 && r.facing >= r.n * .6, r); if (pics) { await pic('a13-2-after'); for (const [i, k] of [[3, 2], [4, 4], [5, 6]]) { await ev(k => { const a = __game.anomalies.by.faces; Q.look(a.heads[k % a.heads.length].p); Q.run(1.5); }, k); await pic('a13-' + i + '-after'); } }
+await g.end();

@@ -187,7 +187,79 @@
     "air": 6e-05
   },
   "anomalies": {
-    "meadow": true
+    "_about": "One entry for each anomaly, by the name it has in src/anomalies. between: seconds of peace after one that comes and goes, before the next may begin. wakeAfter: seconds of black after a death. scream: the Coward screams at most once in so many seconds.",
+    "meadow": true,
+    "between": 75,
+    "wakeAfter": 1.6,
+    "scream": 60,
+    "sleeper": {
+      "_about": "Her sleep runs from 1 down to 0. walk, run, crouch, object, drawer, close: how much a second of it costs next to her, falling off to nothing at 'hears'. door: a door swinging all the way. shut and slam: a door closing. recover: what a second of quiet gives back.",
+      "hears": 5.5, "walk": 0.1, "run": 0.95, "crouch": 0.015, "object": 0.4, "drawer": 0.14, "tooClose": 0.95, "close": 0.16,
+      "door": 0.1, "shut": 0.16, "slam": 1, "recover": 0.055, "breath": 3.8, "killTime": 1.25, "reach": 0.56
+    },
+    "redgirl": {
+      "_about": "far: how long a corridor must be. shy: at what part of the torch's reach she turns to go, at most shyMost metres. times: how often in one game. again: the chance each time after the first.",
+      "far": 12, "shy": 0.55, "shyMost": 10, "speed": 1.0, "times": 3, "again": 0.35, "wait": 200
+    },
+    "footsteps": {
+      "_about": "climbed: metres of height before it can start. chance: for each climb after the first time. from: how far below they begin. every: seconds between steps at the start and at the end. hush: how loud the rest of the house stays while it is quiet, for 'silence' seconds.",
+      "climbed": 0.8, "chance": 0.3, "time": 4.6, "from": 17, "every": [0.36, 0.17], "silence": 3.4, "hush": 0.12
+    },
+    "peripheral": {
+      "_about": "after: seconds inside the house before the first. steady: degrees the torch may drift and still count as held one way, for 'hold' seconds. inner: degrees from the middle of the picture he keeps away. cone: the same as a part of the torch's own cone. every: seconds until the next. gloom: how much of the room's light his outline gives back.",
+      "after": 1200, "steady": 9, "hold": 9, "inner": 30, "cone": 1.06, "speed": 0.55, "nearest": 1.5, "time": 9, "every": [90, 240], "gloom": 0.032
+    },
+    "rocking": {
+      "_about": "swing: how far it tips, in radians, seen from beyond far metres. still: at this distance it has stopped. settle: how fast it runs down. period: seconds for once back and forth.",
+      "swing": 0.17, "far": 5.5, "still": 2.2, "settle": 1.6, "period": 2.2
+    },
+    "faces": {
+      "_about": "margin: metres around a head that must be out of the picture before it may move, for pause seconds. turn: radians a second. most: how far they turn, in radians. creak: how often one creaks.",
+      "margin": 0.35, "pause": 0.4, "turn": 0.55, "most": 1.25, "creak": 0.5
+    },
+    "mannequin": {
+      "_about": "pause: seconds out of sight before it moves. strike: metres; closer than this and not watched for blink seconds, it kills, once it has moved for the first time. tires: seconds nobody looks, from more than leave metres, before it lets the door go again.",
+      "pause": 0.5, "strike": 1.5, "blink": 0.45, "tires": 7, "leave": 3, "killTime": 1.15, "reach": 0.62
+    },
+    "dinner": {
+      "_about": "away: seconds out of the room before more of the meal is eaten. heard: from how many metres the cutlery can then be heard, once.",
+      "away": 12, "heard": 7
+    },
+    "bath": {
+      "_about": "near: metres from which it begins to rise, for rise seconds. deep: metres it starts below, stops: how far under the surface it ends. murk: how fast the water hides what is in it. drain: seconds until the bath is empty.",
+      "near": 2.6, "rise": 16, "deep": 0.3, "stops": 0.012, "murk": 26, "drain": 13
+    },
+    "telephone": {
+      "_about": "hears: metres around the telephone, for after seconds, before it rings. ring: seconds from one ring to the next. gives: seconds until it gives up, and again until it tries once more. cord: metres the cord reaches. call and rattle: how long each lasts.",
+      "hears": 9, "after": 9, "ring": 4.2, "gives": 46, "again": 150, "cord": 1.9, "call": 11.4, "rattle": 2.6
+    },
+    "nextdoor": {
+      "_about": "after: seconds in a guest room before they are heard. muffled: what gets through the wall, in Hz. stops: seconds until they are silent once the door moves. times: how often in one game, wait seconds apart; again: the chance each time after the first.",
+      "after": 6, "muffled": 520, "loud": 1.5, "stops": 0.12, "times": 3, "again": 0.5, "wait": 240, "time": 150
+    },
+    "frame": {
+      "_about": "first: seconds in the house before the first picture. near and apart: how far the next one may hang, in metres. look: seconds he has to be looked at. makeOut: from how many metres he can be made out in a picture .62 m high. wait: seconds before the next picture.",
+      "first": 60, "near": 16, "apart": 2.5, "look": 0.7, "makeOut": 3.4, "wait": 20
+    },
+    "behind": {
+      "_about": "far: metres behind the player, one for each time she is seen. reach: how near a mirror has to be. look: seconds she must be in it to count. chance: for each mirror after the first. wait: seconds before the next. follows: how often steps follow afterwards, for follow seconds. faint: how much light her outline gives back. breath: nearer than this she can be heard to breathe.",
+      "far": [3.6, 2.6, 1.7, 1.05, 0.62], "reach": 3.6, "look": 0.6, "chance": 0.6, "wait": 45, "follows": 0.7, "follow": 25, "faint": 0.035, "breath": 2
+    },
+    "oil": {
+      "_about": "seep: seconds until the oil in the corridor has spread. deepest: metres it can rise to, in flood seconds with a door open. sinks: seconds until it is gone with the doors closed. handsFrom: how deep it must be for the hands. between: seconds from one grip to the next, first: before the first one. escape: seconds of moving that get one free. still: seconds of standing still in their grip that kill.",
+      "seep": 25, "deepest": 0.36, "flood": 90, "sinks": 60, "handsFrom": 0.05, "first": 4, "between": [6, 13], "escape": 1.7, "still": 5, "killTime": 2.6
+    },
+    "potter": {
+      "_about": "far: he shows himself between so many metres. shy: from this distance he goes. never: nearer than this he is never seen. speed: metres a second. changes: seconds before he takes up something else. wait: seconds before he can be somewhere else.",
+      "far": [9, 21], "shy": 8, "never": 4, "speed": 1.5, "changes": 16, "wait": 25
+    },
+    "silhouette": {
+      "_about": "Nothing to set: where they stand is found out by the game, and listed in src/anomalies/silhouette.js."
+    },
+    "rudedoor": {
+      "_about": "oneIn: one opened door in so many slams. after: only when the player has been in the room for more than so many seconds. clear: and is at least so many metres away from it. speed: how fast it closes; an ordinary door has 1.9.",
+      "oneIn": 6, "after": 3, "clear": 1.1, "speed": 5
+    }
   },
   "stamina": {
     "_about": "Hidden. Each character can jog for 'stamina' seconds, then drops to a walk until 'again' of it is back. A full rest takes 'rest' seconds. With 'pant' a character is out of breath for so many seconds, only after running out or climbing so many metres of stairs.",

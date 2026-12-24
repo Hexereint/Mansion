@@ -20,6 +20,7 @@ import { Body } from './body.js';
 import { SPECS, Gear } from './gear.js';
 import { Debug } from './debug.js';
 import { Player } from './player.js';
+import { Anomalies } from '../anomalies/index.js';
 import { clamp, damp, lerp, smooth, noise } from '../core/util.js';
 // getting out facing the gap, with the light over the trees in view
 const P0 = g => { const P = g.player; P.yaw = Math.atan2(P.p.x - 19.5, P.p.z - 14); P.pitch = .02; };
@@ -43,7 +44,7 @@ export class Game {
     this.lamps = new Lamps(S); this.out = new Outdoors(S); await this.out.build(step); this.car = await step('Fuelling the car', () => buildCar()); S.add(this.car.group); this.hazard = this.lamps.add({ x: 0, y: 0, z: 0, color: 0xff8420, power: 9, range: 13, space: 0, on: false, prio: 2 });
     this.dashL = this.lamps.add({ x: 0, y: -99, z: 0, color: 0xffa860, power: .22, range: 2.2, space: 0, on: false, prio: 40, }); this.titleL = this.lamps.add({ x: 12.1, y: 0, z: 184.0, color: 0xcfdcec, power: 19, range: 11, haze: 0, space: 0, on: false, prio: 31, shadow: true }); this.titleR = this.lamps.add({ x: 8.7, y: 0, z: 177.0, color: 0xff8a3c, power: 34, range: 9, haze: 0, space: 0, on: false, prio: 30, shadow: true }); this.grid = new Map(); for (const k of this.out.colliders) this.collide(k);
     this.player = new Player(this); this.C = this.bal.characters.rationalist; this.gear = new Gear(this); this.body = new Body(this); this.drive = new Drive(this, this.car); this.rainInit(); this.S = this.fresh('rationalist');
-    this.house = new House(this); await this.house.build(step);
+    this.house = new House(this); await this.house.build(step); this.anomalies = new Anomalies(this);
     this.gear.equip('rationalist'); this.pipe.enrol(S); await step('Hanging the pictures', async () => { for (const t0 = performance.now(); SURF.pending && performance.now() - t0 < 2e4;) { while (SURF.fresh.length) this.r.initTexture(SURF.fresh.shift()); await new Promise(r => setTimeout(r, 15)); } }); await step('Polishing the brass', () => this.envMap()); this.pipe.bounce.load(0);
     this.resize(); this.title(); let last = performance.now(); const tick = t => { requestAnimationFrame(tick); if (this.manual) return; const dt = Math.min(.05, (t - last) / 1000); last = t; this.pace(dt); this.frame(dt); }; await step('Lighting the lamps', () => { const kinds = SURF.kinds(); this.house.upload(kinds); this.r.setRenderTarget(this.pipe.main); this.r.compile(S, this.camera); this.r.setRenderTarget(null); this.frame(.016); }); bar.style.width = '100%'; requestAnimationFrame(tick); L.classList.add('off'); this.ready = true;
   }
@@ -72,7 +73,7 @@ export class Game {
   pause() { if (this.paused) return; this.bag.show(false); this.paused = true; const m = this.ui.menu; m.className = 'menu pause on'; m.innerHTML = `<div class="in"><h2>Paused</h2><button data-a="go"><b>Resume</b></button><button data-a="set"><b>Settings</b></button><button data-a="quit"><b>Leave to title</b></button>${this.keysHelp()}</div>`; m.querySelector('[data-a=go]').onclick = () => this.unpause(); m.querySelector('[data-a=set]').onclick = () => this.settings(() => { this.paused = false; this.pause(); }); m.querySelector('[data-a=quit]').onclick = () => { this.audio.mute(); this.title(); }; document.exitPointerLock?.(); this.audio.ctx?.suspend(); }
   unpause() { this.paused = false; this.ui.menu.classList.remove('on'); this.audio.ctx?.resume(); this.input.lock(); this.canvas.focus(); }
   // ---------------------------------------------------------------- session
-  begin(id) { this.audio.start(); this.audio.volume(this.set.vol); this.S = this.fresh(id); this.setChar(id); this.fadeT = 1; this.ui.menu.className = 'menu'; this.input.lock(); this.mode = 'black'; this.after(1.2, () => { this.house?.reset?.(this.S); this.startDrive(); }); }
+  begin(id) { this.audio.start(); this.audio.volume(this.set.vol); this.S = this.fresh(id); this.setChar(id); this.fadeT = 1; this.ui.menu.className = 'menu'; this.input.lock(); this.mode = 'black'; this.after(1.2, () => { this.house?.reset?.(this.S); this.anomalies.reset(); this.startDrive(); }); }
   setChar(id) { this.car?.dress({ ...SPECS[id], small: id === 'coward' }); this.C = this.bal.characters[id]; this.L = this.dlg.characters[id].lines; this.gear.equip(id); this.body.set(id); this.audio.sex(id === 'coward' ? 'f' : 'm'); this.audio.cast(id, Object.values(this.L).flat().map(e => e.a).filter(Boolean)); this.ui.hush = () => this.audio.hush(); this.said = {}; this.lowSaid = false; this.eyeOffset = (this.C.eye - 1.62) * .5; }
   startDrive() { this.mode = 'drive'; this.leaving = 0; this.wet = 0; this.player.yaw = this.player.pitch = 0; this.drive.reset(); this.setObj('drive'); this.fade = 1; this.fadeT = 0; this.app.classList.remove('play'); this.after(1.5, () => this.mode === 'drive' && !this.leaving && this.ui.help('Space: skip', 5)); this.after(4, () => this.mode === 'drive' && this.say('drive_start')); }
   resume(s) { this.audio.start(); this.audio.volume(this.set.vol); this.input.lock(); this.ui.menu.className = 'menu'; this.S = this.older({ ...this.fresh(s.id), ...s, photos: [] }, s); this.setChar(s.id); this.snap = structuredClone({ ...this.S, photos: [] }); this.snapPhotos = []; this.fadeT = 1; this.mode = 'black'; this.after(1.1, () => this.restore(false)); }
@@ -80,7 +81,7 @@ export class Game {
   older(S, was = S) { if (!was.have) { S.have = { torch: 0, phone: this.bal.characters[S.id].phone ? 1 : 0 }; S.out = []; S.L = was.L ?? null; S.R = was.R ?? null; if (!S.R) S.R = { k: 'torch' }; else S.have.torch = 1; S.sticks = was.stick > 0 ? [was.stick] : []; delete S.stick; } if (S.candleT > 0) S.stubs = [Math.min(1, S.candleT / 150) * this.bal.candle.burn]; delete S.candleT; if (['key', 'gate'].includes(S.obj)) S.obj = 'up'; S.keys = S.keys.map(k => k === 'Key to Stair C' ? this.bal.pickups.keys[0].name : k); return S; }
   save(quiet) { const P = this.player, S = this.S; this.house?.loose?.writeAll(); S.pos = { x: P.p.x, y: P.p.y, z: P.p.z, yaw: P.yaw, space: P.space }; const { photos, ...rest } = S; this.snap = structuredClone(rest); this.snapPhotos = photos.slice(); store.set(KEY, rest); if (!quiet) this.saves = (this.saves || 0) + 1; }
   restore(died) { // latest autosave: place, inventory, charge, matches, progress. Nothing in the house remembers.
-    const s = structuredClone(this.snap); this.S = { ...s, photos: this.snapPhotos.slice() }; this.gear.out(); this.bag.show(false); this.drive.parked(); this.house?.reset?.(this.S); const p = s.pos; this.player.put(p.x, p.z, p.y, p.yaw); this.player.space = p.space || 0; this.house?.enter?.(this.player); this.mode = 'foot'; this.app.classList.add('play'); if (died) this.ui.clear(); this.post.u.glitch.value = 0; this.fallV = 0; this.player.roll = 0; this.lowSaid = false; this.obj(); this.fade = 1; this.fadeT = 1; this.lie = died ? 1 : 0; this.audio.mute([], .05);
+    const s = structuredClone(this.snap); this.S = { ...s, photos: this.snapPhotos.slice() }; this.gear.out(); this.bag.show(false); this.drive.parked(); this.house?.reset?.(this.S); this.anomalies.reset(); const p = s.pos; this.player.put(p.x, p.z, p.y, p.yaw); this.player.space = p.space || 0; this.house?.enter?.(this.player); this.mode = 'foot'; this.app.classList.add('play'); if (died) this.ui.clear(); this.post.u.glitch.value = 0; this.fallV = 0; this.player.roll = 0; this.lowSaid = false; this.obj(); this.fade = 1; this.fadeT = 1; this.lie = died ? 1 : 0; this.audio.mute([], .05);
     if (died) { this.after(.9, () => { this.audio.play('wake', null, this.S.id === 'coward' ? 1 : .55); this.fadeT = 0; }); this.after(1.5, () => { this.say('wake', { silent: true }); }); } else this.after(.2, () => { this.fadeT = 0; });
   }
   after(t, f) { (this.timers ??= []).push({ t, f, m: null }); }
@@ -114,6 +115,7 @@ export class Game {
       if (this.timers?.length) { const due = []; this.timers = this.timers.filter(t => (t.t -= dt) > 0 || (due.push(t), false)); for (const t of due) t.f(); }
       this.gust = noise(this.time * .23, 4) * .8 + noise(this.time * 1.1, 8) * .3; U.uWind.value = .35 + this.gust * .9;
       if (m === 'drive') this.driveFrame(dt); else if (m === 'foot') this.footFrame(dt); else if (m === 'fall') this.house.fallFrame(dt); else if (m === 'title') this.titleFrame(dt);
+      this.anomalies.update(dt);
       if (m !== 'foot') this.gear.update(dt, I, P); this.shakeV = damp(this.shakeV, 0, 5, dt);
     }
     this.behind(dt);

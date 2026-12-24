@@ -33,7 +33,7 @@ Desktop browser with keyboard, mouse and WebGL 2.
 
 - The drive, the breakdown, the path, the grounds and hedge maze, and the whole house: floors 1, 1.5, 2, 3, 4 and 5, from the floor plans.
 - Three characters who are also the three difficulties.
-- One anomaly: the Broken chamber on floor 5. The others are left out on purpose.
+- The Broken chamber on floor 5, and 17 anomalies in the rooms, corridors and mirrors: `docs/ANOMALIES.md` lists them. Their figures are made by `tools/bake/anomfig.py`, their sounds by `tools/bake/anomsound.py`.
 - The mansion is built and sent to the graphics card behind the title, the drive and the walk, a few thousandths of a second per frame. If a slow machine is not ready when the car stops, the stop lasts up to 7 seconds longer.
 - Autosaves. Death puts you back at the latest one. You can walk out, go back to the car and leave at any time.
 
@@ -57,7 +57,7 @@ The car can be tried again once it has cooled down. It fails five times and star
 
 The figure of whoever is being played shows in mirrors, and nowhere else.
 
-Debug mode: up, up, down, down, left, right, left, right on the arrow keys, then A and B, brings up a menu to be faster and never tired, turn the house lights on, keep the torch from running down, never die, and get any item. Until the page is refreshed it is also in Settings; a refresh turns all of it off.
+Debug mode: up, up, down, down, left, right, left, right on the arrow keys, then A and B, brings up a menu to be faster and never tired, turn the house lights on, keep the torch from running down, never die, get any item, and start any of the anomalies. Until the page is refreshed it is also in Settings; a refresh turns all of it off.
 
 ## Changing things
 
@@ -88,6 +88,7 @@ node tests/carry.mjs                   # controls, inventory, dropping, physics,
 node tests/stairs.mjs                  # both side stairs, every floor, up and down
 node tests/figures.mjs                 # who stands in the mirrors
 node tests/debug.mjs                   # the debug mode, and that a refresh clears it
+node tests/anom-*.mjs                  # one file for each anomaly, their sounds and what is said
 node tests/switches.mjs                # a dead light switch in every room, and a doorbell that does not ring
 node tests/rules.mjs                   # torches, matches, candles, keys, mirrors, wind, death
 ```
