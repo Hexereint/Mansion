@@ -1,6 +1,6 @@
 # The anomalies
 
-Each of the sixteen lives in a file of its own in `src/anomalies`. What they share is in `kit.js` (figures, sounds, what the player can see), `spots.js` (where the house has put its furniture) and `index.js`, which the rest of the game talks to:
+Each of the seventeen lives in a file of its own in `src/anomalies`. What they share is in `kit.js` (figures, sounds, what the player can see), `spots.js` (where the house has put its furniture) and `index.js`, which the rest of the game talks to:
 
 - `game.anomalies.list`: `{id, n, name, where}` for each, in the order of the roster
 - `game.anomalies.trigger(id)`: takes the player to a good spot and starts that one from its beginning

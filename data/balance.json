@@ -255,6 +255,10 @@
     },
     "silhouette": {
       "_about": "Nothing to set: where they stand is found out by the game, and listed in src/anomalies/silhouette.js."
+    },
+    "rudedoor": {
+      "_about": "oneIn: one opened door in so many slams. after: only when the player has been in the room for more than so many seconds. clear: and is at least so many metres away from it. speed: how fast it closes; an ordinary door has 1.9.",
+      "oneIn": 6, "after": 3, "clear": 1.1, "speed": 5
     }
   },
   "stamina": {
