@@ -5,9 +5,9 @@ import { L } from '../gfx/textures.js';
 import { MAT, lit } from '../gfx/material.js';
 // what the hands in view need to match
 export const SPECS = {
-  rationalist: { skin: 0xcaa38a, coat: 0x8d7f5a, coatT: 'fabric', cuff: 0x7c6f4d },
-  stranger: { skin: 0x9a7a66, coat: 0x47525a, coatT: 'fabric', cuff: 0x3b454c },
-  coward: { skin: 0xd9b9a6, coat: 0x61383e, coatT: 'fabric', cuff: 0x48292e }
+  rationalist: { skin: 0xcaa38a, coat: 0xb9aa88, coatT: 'fabric', cuff: 0xc4b595 },
+  stranger: { skin: 0x9a7a66, coat: 0x56544a, coatT: 'fabric', cuff: 0x232427 },
+  coward: { skin: 0xd9b9a6, coat: 0x7c4b51, coatT: 'fabric', cuff: 0x3b3a3d }
 };
 // A shadow lies on the Stranger's face whatever the light does; only in a strong beam is there a hint of what is under it.
 const INK = { pars: 'varying vec3 vObj;', vert: 'vObj=position;', fpars: 'varying vec3 vObj;', out: `{ float f=smoothstep(-.050,.012,vObj.z); float h=1.-smoothstep(.076,.104,vObj.y+.004*sin(vObj.x*90.)); h*=smoothstep(-.150,-.098,vObj.y); gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(1.,.97,.95)*min(dot(gl_FragColor.rgb,vec3(.4,.4,.2))*.13,.017)+vec3(.0015,.0015,.0016),f*h); }` };

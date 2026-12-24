@@ -41,6 +41,9 @@ float seen(vec3 L){ float c=sqrt(max(0.,1.-vBent.w)); return smoothstep(c-.35,c+
 float ggx(float nh,float a){ float a2=a*a,d=nh*nh*(a2-1.)+1.; return a2/(PI_*d*d); }
 float vis(float nv,float nl,float a){ float a2=a*a; return .5/max(nl*sqrt(nv*nv*(1.-a2)+a2)+nv*sqrt(nl*nl*(1.-a2)+a2),1e-4); }
 vec2 envb(float r,float nv){ vec4 c0=vec4(-1.,-.0275,-.572,.022),c1=vec4(1.,.0425,1.04,-.04),q=r*c0+c1; float a=min(q.x*q.x,exp2(-9.28*nv))*q.x+q.y; return vec2(-1.04,1.04)*a+q.zw; }
+#ifdef RIM
+vec3 rim(float nh,float nl,float nv){ float s=sqrt(max(0.,1.-nh*nh)); return vec3(.34,.25,.185)*min(.5*(2.+69.4)*pow(s,69.4)/(2.*PI_)/(4.*(nl+nv-nl*nv)),1.); }
+#endif
 void main(){
   vec3 N=normalize(vN),V=normalize(cameraPosition-vP); float fs=gl_FrontFacing?1.:-1.; N*=fs; vec3 Ng=N,M=normalize(vM)*fs; float inst=vC.a; vec4 A=vec4(1.); vec3 B=vec3(.5,.5,uRough); vec3 T=vec3(1.,0.,0.),Bt=vec3(0.,1.,0.); vec2 u=vUv; bool frame=true;
   float sp=vS; if(sp>${HELD - .5}) sp=uHeld; else if(sp>${DOORWAY - .5}){ vec3 p=vP+N*.10; sp=(uDoor.x>.5?p.z:p.x)<uDoor.y?uDoor.z:uDoor.w; }
@@ -114,7 +117,11 @@ void main(){
   E=vec3(0.); { vec3 T_=uLanP-vP; T_=normalize(T_); float f=vLan*vLan*clamp((dot(N,T_)+.35)/(max(dot(Ng,T_),0.)+.35),0.,1.6); vec3 e=uLanC*f; e/=1.+max(e.r,max(e.g,e.b))/34.; vec3 H=normalize(T_+V); c+=e*(dif/PI_+min(ggx(max(dot(N,H),0.),max(a,.30))*vis(nv,max(dot(N,T_),.05),max(a,.30)),1.2)*F0); }
   #endif
 #endif
-  if(nl>0.&&E.r>1e-5){ float g=dot(Ng,L); if(g>0.){ vec3 s=torchShadow(vP,Ng,g,gl_FragCoord.xy)*smoothstep(0.,.06,g); vec3 H=normalize(L+V); float vh=max(dot(V,H),0.); vec3 F=F0+(1.-F0)*pow(1.-vh,5.); c+=E*nl*s*mix(1.,ao,.35)*(dif/PI_+min(ggx(max(dot(N,H),0.),a)*vis(nv,nl,a),60.)*F); } }
+  if(nl>0.&&E.r>1e-5){ float g=dot(Ng,L); if(g>0.){ vec3 s=torchShadow(vP,Ng,g,gl_FragCoord.xy)*smoothstep(0.,.06,g); vec3 H=normalize(L+V); float vh=max(dot(V,H),0.); vec3 F=F0+(1.-F0)*pow(1.-vh,5.); c+=E*nl*s*mix(1.,ao,.35)*(dif/PI_+min(ggx(max(dot(N,H),0.),a)*vis(nv,nl,a),60.)*F);
+#ifdef RIM
+    c+=E*nl*s*rim(max(dot(N,H),0.),nl,nv);
+#endif
+  } }
   if(uDC.r+uDC.b>1e-4){ L=uDD; nl=dot(N,L); float g=dot(Ng,L); if(nl>0.&&g>0.){ float s=dirShadow(vP,Ng,gl_FragCoord.xy,sp<.5?1.:0.)*smoothstep(0.,.06,g);
 #ifdef HAND
   s*=seen(L);
@@ -124,7 +131,11 @@ void main(){
 #ifdef HAND
   E*=seen(L)/(1.+max(E.r,max(E.g,E.b))/9.);
 #endif
-  nl=dot(N,L); if(nl>0.){ vec3 H=normalize(L+V); c+=E*nl*ao*(dif/PI_+min(ggx(max(dot(N,H),0.),a)*vis(nv,nl,a),20.)*F0); } }
+  nl=dot(N,L); if(nl>0.){ vec3 H=normalize(L+V); c+=E*nl*ao*(dif/PI_+min(ggx(max(dot(N,H),0.),a)*vis(nv,nl,a),20.)*F0);
+#ifdef RIM
+    c+=E*nl*ao*rim(max(dot(N,H),0.),nl,nv);
+#endif
+  } }
   float aoc=ao*ao; vec3 irr,rf; vec3 R=reflect(-V,N); vec2 eb=envb(rough,nv); float gk=uGiK;
   if(sp<.5){ // outdoors: sky above, ground below, and the glow round the torch
     float r=dot(uFP.xyz-vP,uFP.xyz-vP)/(uFP.w*uFP.w); vec3 fl=uFC*(.62+.38*dot(N,uFP.xyz-vP)/(length(uFP.xyz-vP)+.6))/(1.+r*r+r)/PI_; irr=mix(uHemG,uHemS,N.y*.5+.5)/PI_+fl; rf=mix(uHemG,uHemS,smoothstep(-.3,.6,R.y))/PI_+fl; gk=1.;
@@ -170,7 +181,9 @@ export const DEF = {
   label: D('!label', { M: ['M_IMG'], rough: .8, f0: .02 }), labels: sheet('labels', { rough: .7 }), clock: D('!clock', { M: ['M_IMG'], rough: .3, flip: 1 }), paper: D('!note', { M: ['M_IMG', 'TINT'], rough: .85, f0: .02, flip: 1 }), news: sheet('news'), map: sheet('map'), calendar: sheet('calendar'), sheetmusic: sheet('sheetmusic'), keys: sheet('keys', { rough: .25, f0: .045 }), stain: sheet('stain', { rough: .15, f0: .05 }), books: D('books', { M: ['M_UV', 'WHOLE', 'TINT'], f0: .03, dust: .5 }),
   ...Object.fromEntries('p_vale p_sea p_wood p_tree p_house p_man p_woman p_boy p_old p_lady p_still'.split(' ').map(n => [n, pic(n)])),
   ...Object.fromEntries(['rationalist', 'stranger', 'coward'].flatMap(k => [3, 5, 7].map(r => [`torch_${k}_${r}`, D('!torch_' + k, { M: ['M_UV', 'WHOLE'], rk: { 3: .58, 5: .84, 7: 1.2 }[r], f0: r === 7 ? .02 : .035, k: [.62, .62, .62] })]))),
-  ...Object.fromEntries(['rationalist', 'stranger', 'coward'].flatMap(k => ['matt', 'gloss'].map(r => [`body_${k}_${r}`, D('!body_' + k, { M: ['M_UV', 'WHOLE', 'TINT'], rough: r === 'gloss' ? .36 : .9, f0: r === 'gloss' ? .035 : .02 })]))),
+  ...Object.fromEntries(['rationalist', 'stranger', 'coward'].map(k => [`body_${k}_matt`, D('!body_' + k, { M: ['M_UV', 'WHOLE'], rough: .88, f0: .02 })])),
+  // the Stranger's face gives back next to nothing, and only the thin edge of the hair catches a light
+  body_stranger_shade: D('!body_stranger', { M: ['M_UV', 'WHOLE'], rough: 1, f0: 0 }), body_stranger_rim: D('!body_stranger', { M: ['M_UV', 'WHOLE', 'RIM'], rough: 1, f0: 0 }),
   car_paint: D(null, { M: ['TINT'], rough: .26, f0: .06 }), car_skin: D(null, { M: ['TINT'], rough: .66, f0: .03 }), car_plate: D('!car_plate', { M: ['M_IMG'], rough: .6, f0: .03, k: [.8, .8, .8] }),
   glaze: D(null, { M: ['TINT'], rough: .28, f0: .045 }), glass: D(null, { M: ['GLASS', 'TINT'], rough: .09, k: [.35, .38, .33], dust: .5 }), plain: D(null, { M: ['TINT'], rough: .55 }), eyes: D(null, { M: [], k: [.01, .01, .01], rough: .12 }), tape: D(null, { M: [], k: [.2, .135, .06], rough: .42 }), skin: D(null, { M: ['TINT'], rough: .52, k: [1.25, 1.36, 1.45], f0: .028 }),
 };
