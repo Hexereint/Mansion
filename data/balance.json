@@ -224,6 +224,10 @@
       "_about": "away: seconds out of the room before more of the meal is eaten.",
       "away": 12
     },
+    "telephone": {
+      "_about": "hears: metres around the telephone, for after seconds, before it rings. ring: seconds from one ring to the next. gives: seconds until it gives up, and again until it tries once more. cord: metres the cord reaches. call and rattle: how long each lasts.",
+      "hears": 9, "after": 9, "ring": 4.2, "gives": 46, "again": 150, "cord": 1.9, "call": 11.4, "rattle": 3.4
+    },
     "nextdoor": {
       "_about": "after: seconds in a guest room before they are heard. muffled: what gets through the wall, in Hz. stops: seconds until they are silent once the door moves. times: how often in one game, wait seconds apart; again: the chance each time after the first.",
       "after": 6, "muffled": 520, "loud": 1.5, "stops": 0.12, "times": 3, "again": 0.5, "wait": 240, "time": 150
