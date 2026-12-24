@@ -216,6 +216,10 @@
       "_about": "margin: metres around a head that must be out of the picture before it may move, for pause seconds. turn: radians a second. most: how far they turn, in radians. creak: how often one creaks.",
       "margin": 0.35, "pause": 0.4, "turn": 0.55, "most": 1.25, "creak": 0.5
     },
+    "mannequin": {
+      "_about": "pause: seconds out of sight before it moves. strike: metres; closer than this and not watched for blink seconds, it kills, once it has moved for the first time. tires: seconds nobody looks, from more than leave metres, before it lets the door go again.",
+      "pause": 0.5, "strike": 1.5, "blink": 0.45, "tires": 7, "leave": 3, "killTime": 1.15, "reach": 0.62
+    },
     "nextdoor": {
       "_about": "after: seconds in a guest room before they are heard. muffled: what gets through the wall, in Hz. stops: seconds until they are silent once the door moves. times: how often in one game, wait seconds apart; again: the chance each time after the first.",
       "after": 6, "muffled": 520, "loud": 1.5, "stops": 0.12, "times": 3, "again": 0.5, "wait": 240, "time": 150
