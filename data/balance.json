@@ -221,8 +221,8 @@
       "pause": 0.5, "strike": 1.5, "blink": 0.45, "tires": 7, "leave": 3, "killTime": 1.15, "reach": 0.62
     },
     "dinner": {
-      "_about": "away: seconds out of the room before more of the meal is eaten.",
-      "away": 12
+      "_about": "away: seconds out of the room before more of the meal is eaten. heard: from how many metres the cutlery can then be heard, once.",
+      "away": 12, "heard": 7
     },
     "bath": {
       "_about": "near: metres from which it begins to rise, for rise seconds. deep: metres it starts below, stops: how far under the surface it ends. murk: how fast the water hides what is in it. drain: seconds until the bath is empty.",
@@ -230,7 +230,7 @@
     },
     "telephone": {
       "_about": "hears: metres around the telephone, for after seconds, before it rings. ring: seconds from one ring to the next. gives: seconds until it gives up, and again until it tries once more. cord: metres the cord reaches. call and rattle: how long each lasts.",
-      "hears": 9, "after": 9, "ring": 4.2, "gives": 46, "again": 150, "cord": 1.9, "call": 11.4, "rattle": 3.4
+      "hears": 9, "after": 9, "ring": 4.2, "gives": 46, "again": 150, "cord": 1.9, "call": 11.4, "rattle": 2.6
     },
     "nextdoor": {
       "_about": "after: seconds in a guest room before they are heard. muffled: what gets through the wall, in Hz. stops: seconds until they are silent once the door moves. times: how often in one game, wait seconds apart; again: the chance each time after the first.",
@@ -241,8 +241,8 @@
       "first": 60, "near": 16, "apart": 2.5, "look": 0.7, "makeOut": 3.4, "wait": 20
     },
     "behind": {
-      "_about": "far: metres behind the player, one for each time she is seen. reach: how near a mirror has to be. look: seconds she must be in it to count. chance: for each mirror after the first. wait: seconds before the next. follows: how often steps follow afterwards, for follow seconds. faint: how much light her outline gives back.",
-      "far": [3.6, 2.6, 1.7, 1.05, 0.62], "reach": 3.6, "look": 0.6, "chance": 0.6, "wait": 45, "follows": 0.7, "follow": 25, "faint": 0.035
+      "_about": "far: metres behind the player, one for each time she is seen. reach: how near a mirror has to be. look: seconds she must be in it to count. chance: for each mirror after the first. wait: seconds before the next. follows: how often steps follow afterwards, for follow seconds. faint: how much light her outline gives back. breath: nearer than this she can be heard to breathe.",
+      "far": [3.6, 2.6, 1.7, 1.05, 0.62], "reach": 3.6, "look": 0.6, "chance": 0.6, "wait": 45, "follows": 0.7, "follow": 25, "faint": 0.035, "breath": 2
     },
     "oil": {
       "_about": "seep: seconds until the oil in the corridor has spread. deepest: metres it can rise to, in flood seconds with a door open. sinks: seconds until it is gone with the doors closed. handsFrom: how deep it must be for the hands. between: seconds from one grip to the next, first: before the first one. escape: seconds of moving that get one free. still: seconds of standing still in their grip that kill.",

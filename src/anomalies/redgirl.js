@@ -23,7 +23,7 @@ export class RedGirl extends Anomaly {
       if (d < this.shy && this.kit.clear(this.kit.eye, pts[2])) { this.st = 'walks'; }
     } else {
       const want = Math.atan2(this.c.e[0], this.c.e[1]); let q = (want - this.yaw) % (Math.PI * 2); if (q > Math.PI) q -= Math.PI * 2; if (q < -Math.PI) q += Math.PI * 2; this.yaw += q * (1 - Math.exp(-4.5 * dt)); this.sp = damp(this.sp || 0, Math.abs(q) < 1.0 ? v.speed : .1, 4, dt);
-      const nx = this.pos.x + this.c.e[0] * this.sp * dt, nz = this.pos.z + this.c.e[1] * this.sp * dt; if (this.kit.free(nx, nz, this.pos.y, .2)) { this.pos.x = nx; this.pos.z = nz; } this.ph += this.sp * dt / .36 * Math.PI; f.pose('stand').stride(this.ph, this.sp / v.speed); f.put(this.pos.x, this.pos.y, this.pos.z, this.yaw);
+      const nx = this.pos.x + this.c.e[0] * this.sp * dt, nz = this.pos.z + this.c.e[1] * this.sp * dt; if (this.kit.free(nx, nz, this.pos.y, .2)) { this.pos.x = nx; this.pos.z = nz; } const n = Math.floor(this.ph / Math.PI); this.ph += this.sp * dt / .36 * Math.PI; if (Math.floor(this.ph / Math.PI) !== n) this.kit.play('shoe', this.pos, .55, { ref: 2.2 }); f.pose('stand').stride(this.ph, this.sp / v.speed); f.put(this.pos.x, this.pos.y, this.pos.z, this.yaw);
       const off = Math.hypot(this.pos.x - this.c.x, this.pos.z - this.c.z); if (off > .7 && !pts.some(p => this.kit.clear(this.kit.eye, p, .1))) { this.gone = this.pos.clone(); this.leave(); }
     }
   }

@@ -15,7 +15,7 @@ export class Telephone extends Anomaly {
     const id = this.r.id, s = find('desk', id)[0] || find('sidetable', id)[0]; if (!s || !this.built(id)) return false; const desk = s.n === 'desk', p = desk ? inHouse(s, .50, .762, .47) : inHouse(s, 0, .72, .2); this.at = v3(p.x, p.y, p.z); this.ry = s.ry - (desk ? .25 : 0); this.m = this.kit.prop(id, base); this.m.position.copy(this.at); this.m.rotation.y = this.ry; this.hand = this.kit.prop(id, handset); this.lay(); this.H.T.push({ sp: [id], p: this.at.clone().setY(p.y + .08), r: 1.9, a: .84, on: () => this.st === 'rings', label: 'Answer the telephone', act: () => this.answer() }); return true;
   }
   lay() { this.hand.position.set(this.at.x - Math.sin(this.ry) * .005, this.at.y + .114, this.at.z - Math.cos(this.ry) * .005); this.hand.rotation.set(0, this.ry, 0); }
-  answer() { this.st = 'call'; this.t = 0; this.voice?.stop(.02); this.kit.play('joint', this.at, .3, { r: 1.5, ref: 1 }); this.voice = this.kit.play('call', null, 1, { vary: 0 }); }
+  answer() { this.st = 'call'; this.t = 0; this.voice?.stop(.02); this.kit.play('lift', this.at, .3, { r: 1.5, ref: 1 }); this.voice = this.kit.play('call', null, 1, { vary: 0 }); }
   // put back, or the line has gone
   hang() { this.lay(); this.voice?.stop(.02); this.voice = null; }
   // the closed door nearest to the player, not the one in front of the eyes if there is a choice
@@ -25,7 +25,7 @@ export class Telephone extends Anomaly {
     if (this.st === 'quiet') { this.wait -= dt; this.near_ = fl && d < v.hears ? this.near_ + dt : 0; if (!this.s.done && this.near_ > v.after && this.wait <= 0 && this.A.turn(this)) this.ring(); return; }
     if (this.st === 'rings') { if (this.t > this.next) { this.next = this.t + v.ring; this.voice = this.kit.play('bell', this.at, 1, { ref: 2.6, low: P.space === this.r.id ? 0 : 1500, vary: 0 }); } const j = (this.t - this.next + v.ring) < 2 ? Math.sin(this.t * 150) * .0006 : 0; this.hand.position.y = this.at.y + .114 + j; if (this.t > v.gives) { this.reset(); this.wait = v.again; this.A.over(this); } return; }
     if (this.st === 'call') { // held to the ear, on the end of its cord
-      const c = this.g.camera, q = v3(-.13, -.10, -.02).applyQuaternion(c.quaternion).add(c.position); this.hand.position.copy(q); this.hand.rotation.set(0, P.yaw + 1.5, 1.2); if (this.t < v.call && d < v.cord) return; this.hang(); this.kit.play('joint', this.at, .3, { r: 1.7, ref: 1 }); this.s.done = 1; this.st = 'rattle'; this.t = 0; this.d = this.handle(); if (this.d) this.kit.play('rattle', v3(this.d.x, this.d.y + 1, this.d.z), 1.1, { ref: 2.6, vary: 0 }); return; }
+      const c = this.g.camera, q = v3(-.13, -.10, -.02).applyQuaternion(c.quaternion).add(c.position); this.hand.position.copy(q); this.hand.rotation.set(0, P.yaw + 1.5, 1.2); if (this.t < v.call && d < v.cord) return; this.hang(); this.kit.play('lift', this.at, .3, { r: 1.7, ref: 1 }); this.s.done = 1; this.st = 'rattle'; this.t = 0; this.d = this.handle(); if (this.d) this.kit.play('rattle', v3(this.d.x, this.d.y + 1, this.d.z), 1.1, { ref: 2.6, vary: 0 }); return; }
     if (this.st === 'rattle') { const q = this.d; if (q && q.k < .02 && !q.t && this.t < v.rattle) { const s = Math.sin(this.t * 61) * Math.sin(this.t * 23) * Math.max(0, Math.sin(this.t * 2.6 + .4)); for (const m of q.leaves) m.rotation.y = m.userData.p0 + m.userData.df * .005 * Math.abs(s); return; } if (q && q.k < .02) this.H.swing(q); this.st = 'over'; this.A.over(this); }
   }
   ring() { this.st = 'rings'; this.t = 0; this.next = 0; }

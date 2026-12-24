@@ -10,7 +10,7 @@ const M = new THREE.Matrix4(), BED = .53;
 export class Sleeper extends Anomaly {
   id = 'sleeper'; n = 1; name = 'Sleeping Beauty'; where = 'Maid’s room, floor 5'; figures = ['sleeper'];
   constructor(A) { super(A); this.r = this.room('Maid\'s room', 5); this.reset(); }
-  reset() { this.sleep = 1; this.st = 'asleep'; this.t = 0; this.br = 0; this.out = false; this.seen = 0; this.stirT = 0; this.fig?.show(false).shadow(true); }
+  reset() { this.sleep = 1; this.st = 'asleep'; this.t = 0; this.br = 0; this.out = false; this.seen = 0; this.stirT = 0; this.held = false; this.fig?.show(false).shadow(true); }
   lay() { const s = this.bed ??= find('bed', this.r.id)[0]; if (!s) return false; if (this.laid) return true; const d = this.door(this.r.id)[0], local = (d.x - s.x) * Math.cos(s.ry) - (d.z - s.z) * Math.sin(s.ry); this.side = local > 0 ? -1 : 1; this.laid = true; return true; }
   // lying on her side, head on the pillow, looking away from the door. up: how far she has risen towards whoever woke her
   place() {
@@ -27,7 +27,7 @@ export class Sleeper extends Anomaly {
     let mv = 0; for (const b of H.loose.live) if (Math.hypot(b.p.x - this.bed.x, b.p.z - this.bed.z) < 3.4 && Math.abs(b.p.y - r.y) < 2) mv += Math.min(2, b.v.length()); this.noise(v.object * mv * dt, 'object'); for (const q of H.drawers.moving) if (q.p && Math.hypot(q.p.x - this.bed.x, q.p.z - this.bed.z) < 3.4 && Math.abs(q.p.y - r.y) < 2) this.noise(v.drawer * dt, 'drawer');
   }
   breathe(dt) { // slow and even while she sleeps well; short, uneven and then held as she comes up
-    const v = this.v, u = 1 - clamp(this.sleep), rate = 1 / (v.breath * (1 - .5 * u)), o = this.br; this.br += dt * rate; const f = this.br % 1, lift = f < .42 ? smooth(0, .42, f) : 1 - smooth(.42, .95, f); this.chest = lift; if (this.st !== 'asleep') return; if (Math.floor(o) !== Math.floor(this.br) && !(u > .82)) this.kit.play('sleepIn', this.head, .55 + u * .5, { r: 1 + u * .25, ref: 1 }); if (o % 1 < .42 && f >= .42 && !(u > .82)) this.kit.play('sleepOut', this.head, .5 + u * .4, { r: 1 + u * .2, ref: 1 });
+    const v = this.v, u = 1 - clamp(this.sleep), rate = 1 / (v.breath * (1 - .5 * u)), o = this.br; this.br += dt * rate; const f = this.br % 1, lift = f < .42 ? smooth(0, .42, f) : 1 - smooth(.42, .95, f); this.chest = lift; if (this.st !== 'asleep') return; if (Math.floor(o) !== Math.floor(this.br) && !(u > .82)) this.kit.play('sleepIn', this.head, .55 + u * .5, { r: 1 + u * .25, ref: 1 }); if (u > .82 && !this.held) { this.held = true; this.kit.play('halt', this.head, .9, { ref: 1, vary: 0 }); } else if (u < .7) this.held = false; // and then nothing
   }
   update(dt, P) {
     const H = this.H, s = H.S(this.r.id); if (this.st === 'gone' || !H.vis.has(this.r.id) || !s?.built) { this.fig?.show(false); if (!H.vis.has(this.r.id) && this.st === 'asleep') this.sleep = Math.min(1, this.sleep + this.v.recover * dt); return; }

@@ -39,7 +39,7 @@ export class Dinner extends Anomaly {
   }
   show() { const n = this.stage, on = this.H.vis.has(this.r.id), last = n === LEFT.length - 1; this.sets.forEach((g, i) => { for (const m of g) m.visible = on && i === n; }); this.mine.visible = this.wine.visible = on; for (const m of this.other) m.visible = on && last; if (!last) this.seats[1].off(); }
   update(dt, P) {
-    if (!this.sets && !this.build()) return; const here = P.space === this.r.id; if (here) { if (this.away > this.v.away && this.seen && this.stage < LEFT.length - 1) { this.s.n = this.stage + 1; this.seen = false; } this.away = 0; if (!this.seen && this.kit.sees([this.sets[0][0].position], .3, .1)) this.seen = true; } else this.away += dt; this.show();
+    if (!this.sets && !this.build()) return; const here = P.space === this.r.id; if (here) { if (this.away > this.v.away && this.seen && this.stage < LEFT.length - 1) { this.s.n = this.stage + 1; this.seen = false; } this.away = 0; this.told = false; if (!this.seen && this.kit.sees([this.sets[0][0].position], .3, .1)) this.seen = true; } else { this.away += dt; const s = this.spot; if (!this.told && this.seen && this.stage < LEFT.length - 1 && this.away > this.v.away && Math.hypot(P.p.x - s.x, P.p.z - s.z) < this.v.heard && Math.abs(P.p.y - this.r.y) < 1) { this.told = true; this.kit.play('cutlery', this.sets[0][0].position, .7, { ref: 2, low: 1800, vary: 0 }); } } this.show(); // somebody is still eating, until one comes in
     // whoever sat here has left the chair a little further out each time
     const s = this.spot, z = .60 + this.stage * .035, p = inHouse(s, .02 * this.stage, 0, .8 + z); this.mine.position.set(p.x, p.y, p.z); this.mine.rotation.y = s.ry + Math.PI - .06 * this.stage;
   }
