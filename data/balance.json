@@ -187,7 +187,15 @@
     "air": 6e-05
   },
   "anomalies": {
-    "meadow": true
+    "_about": "One entry for each anomaly, by the name it has in src/anomalies. between: seconds of peace after one that comes and goes, before the next may begin. wakeAfter: seconds of black after a death.",
+    "meadow": true,
+    "between": 75,
+    "wakeAfter": 1.6,
+    "sleeper": {
+      "_about": "Her sleep runs from 1 down to 0. walk, run, crouch, object, drawer, close: how much a second of it costs next to her, falling off to nothing at 'hears'. door: a door swinging all the way. shut and slam: a door closing. recover: what a second of quiet gives back.",
+      "hears": 5.5, "walk": 0.1, "run": 0.95, "crouch": 0.015, "object": 0.4, "drawer": 0.14, "tooClose": 0.95, "close": 0.16,
+      "door": 0.1, "shut": 0.16, "slam": 1, "recover": 0.055, "breath": 3.8, "killTime": 1.25, "reach": 0.56
+    }
   },
   "stamina": {
     "_about": "Hidden. Each character can jog for 'stamina' seconds, then drops to a walk until 'again' of it is back. A full rest takes 'rest' seconds.",
