@@ -16,9 +16,11 @@ export const v3 = (x, y, z) => new THREE.Vector3(x, y, z);
 
 // Surfaces of their own. `dark` gives back almost nothing of the torch
 const own = (rough, f0, o = {}) => ({ tex: null, M: ['TINT'], rough, f0, ...o });
-Object.assign(DEF, { a_skin: own(.5, .03), a_wet: own(.2, .05), a_cloth: own(.92, .02), a_hair: own(.46, .035), a_eye: own(.08, .05), a_teeth: own(.22, .045), a_plaster: own(.62, .035), a_leaf: own(.6, .03), a_shoe: own(.3, .04), a_oil: own(.07, .05), a_dark: own(.97, .006) });
+Object.assign(DEF, { a_skin: own(.5, .03), a_wet: own(.2, .05), a_cloth: own(.92, .02), a_hair: own(.46, .035), a_eye: own(.08, .05), a_teeth: own(.22, .045), a_plaster: own(.62, .035), a_leaf: own(.6, .03), a_shoe: own(.3, .04), a_oil: own(.07, .05), a_dark: own(.97, .006), a_canvas: own(.5, .03) });
 ['a_dark', 'a_wet', 'a_eye', 'a_oil', 'a_cloth', 'a_leaf', 'a_skin', 'a_plaster', 'a_teeth'].forEach((n, i) => { L[n] = 1200 + i; LAYERS[1200 + i] = { name: n, tile: 1, rough: .5 }; }); // so the modelling kit can use them too
 const KIND = { skin: 'a_skin', face: 'a_skin', ghoul: 'a_wet', ghoulEye: 'a_eye', ghoulTeeth: 'a_teeth', cloth: 'a_cloth', hair: 'a_hair', fringe: 'a_hair', eye: 'a_eye', shoe: 'a_shoe', glove: 'a_cloth', plaster: 'a_plaster', leaf: 'a_leaf', oil: 'a_oil', dark: 'a_dark', darkhair: 'a_dark' };
+// for modelling without chance: always the first or the middle one
+export const calm = Object.assign(() => .5, { pick: a => a[0], range: (a, b) => (a + b) / 2, int: a => a, chance: () => false });
 export const surf = (n, dbl) => SURF.mat(n, {}, 0, dbl);
 
 // the same shape bent the same way, but only its depth: for the torch's shadow and for corner shading

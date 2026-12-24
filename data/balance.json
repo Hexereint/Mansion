@@ -220,6 +220,10 @@
       "_about": "pause: seconds out of sight before it moves. strike: metres; closer than this and not watched for blink seconds, it kills, once it has moved for the first time. tires: seconds nobody looks, from more than leave metres, before it lets the door go again.",
       "pause": 0.5, "strike": 1.5, "blink": 0.45, "tires": 7, "leave": 3, "killTime": 1.15, "reach": 0.62
     },
+    "dinner": {
+      "_about": "away: seconds out of the room before more of the meal is eaten.",
+      "away": 12
+    },
     "nextdoor": {
       "_about": "after: seconds in a guest room before they are heard. muffled: what gets through the wall, in Hz. stops: seconds until they are silent once the door moves. times: how often in one game, wait seconds apart; again: the chance each time after the first.",
       "after": 6, "muffled": 520, "loud": 1.5, "stops": 0.12, "times": 3, "again": 0.5, "wait": 240, "time": 150
