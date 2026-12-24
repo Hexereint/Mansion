@@ -251,6 +251,9 @@
     "potter": {
       "_about": "far: he shows himself between so many metres. shy: from this distance he goes. never: nearer than this he is never seen. speed: metres a second. changes: seconds before he takes up something else. wait: seconds before he can be somewhere else.",
       "far": [9, 21], "shy": 8, "never": 4, "speed": 1.5, "changes": 16, "wait": 25
+    },
+    "silhouette": {
+      "_about": "Nothing to set: where they stand is found out by the game, and listed in src/anomalies/silhouette.js."
     }
   },
   "stamina": {

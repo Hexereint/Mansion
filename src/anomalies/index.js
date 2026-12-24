@@ -23,7 +23,8 @@ import { Frame } from './frame.js';
 import { Behind } from './behind.js';
 import { Oil } from './oil.js';
 import { Potter } from './potter.js';
-const ALL = [Sleeper, RedGirl, Footsteps, Peripheral, Rocking, Faces, Mannequin, Dinner, Bath, Telephone, NextDoor, Frame, Behind, Oil, Potter];
+import { Silhouette } from './silhouette.js';
+const ALL = [Sleeper, RedGirl, Footsteps, Peripheral, Rocking, Faces, Mannequin, Dinner, Bath, Telephone, NextDoor, Frame, Behind, Oil, Potter, Silhouette];
 const V = new THREE.Vector3();
 export class Anomalies {
   constructor(g) { this.g = g; this.kit = new Kit(g); this.all = ALL.map(C => new C(this)); this.by = Object.fromEntries(this.all.map(a => [a.id, a])); this.list = this.all.map(({ id, n, name, where }) => ({ id, n, name, where })); this.figures = [...new Set(this.all.flatMap(a => a.figures || []))]; this.last = -999; this.err = {}; }
