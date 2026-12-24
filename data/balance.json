@@ -211,6 +211,10 @@
     "rocking": {
       "_about": "swing: how far it tips, in radians, seen from beyond far metres. still: at this distance it has stopped. settle: how fast it runs down. period: seconds for once back and forth.",
       "swing": 0.17, "far": 5.5, "still": 2.2, "settle": 1.6, "period": 2.2
+    },
+    "faces": {
+      "_about": "margin: metres around a head that must be out of the picture before it may move, for pause seconds. turn: radians a second. most: how far they turn, in radians. creak: how often one creaks.",
+      "margin": 0.35, "pause": 0.4, "turn": 0.55, "most": 1.25, "creak": 0.5
     }
   },
   "stamina": {
