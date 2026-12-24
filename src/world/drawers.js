@@ -9,13 +9,17 @@ import { ITEM } from './props.js';
 // what can be picked up: who can use it, what it adds
 export const LOOT = {
   battery: { label: 'Take the batteries', use: g => g.C.torch.kind === 'battery', take: g => { g.S.spares++; g.ui.help('Spare batteries: ' + g.S.spares, 3); } },
-  matches: { label: 'Take the matches', use: () => true, take: g => { g.S.matches += g.bal.pickups.matchesPerBox; g.ui.help(`Matches: ${g.S.matches}` + (g.C.matches || g.S.candles ? '' : ' · for lighting a candle'), 3); } },
-  candle: { label: 'Take the candle', use: () => true, take: g => { g.S.candles = (g.S.candles || 0) + 1; g.ui.help(`Candles: ${g.S.candles} · V: light one` + (g.S.matches ? '' : ', with a match'), 4); } },
+  matches: { label: 'Take the box of matches', use: () => true, take: g => { g.S.matches += g.bal.match.perBox; g.ui.help(`A box of ${g.bal.match.perBox} matches · 1: strike one`, 3); } },
+  candle: { label: 'Take the candle', use: () => true, take: g => { g.S.candles = (g.S.candles || 0) + 1; g.ui.help('A candle · 2: take it out', 3); } },
+  holder: { label: 'Take the candle holder', use: () => true, take: g => { g.S.holders++; g.gear.fit(); g.ui.help('A candle holder · a candle in it burns to the very end', 4); } },
+  letter: { label: 'Take the letter', use: () => true, take: g => { g.S.letters++; g.ui.help(`Letters: ${g.S.letters}`, 3); } },
 };
 // the thing itself, lying or standing with the middle of its base at the origin
 export function lootGeo(q, k) {
   if (k === 'battery') for (const z of [-.03, .03]) { q.push(-.05, .024, z, 0, 0, -Math.PI / 2); q.mat('plain', 0xa83022); q.cyl(0, 0, 0, .024, .024, .1, 14); q.mat('plain', 0x17181a); q.cyl(0, .004, 0, .0245, .0245, .030, 14, { caps: false }); q.mat('metal', 0xc8c4b8); q.cyl(0, .1, 0, .009, .009, .007, 9); q.cyl(0, -.001, 0, .0215, .0215, .002, 12); q.pop(); }
   else if (k === 'matches') { q.push(0, 0, 0, .3); q.mat('labels'); q.box(0, 0, 0, .11, .035, .07, { b: .001 }); q.mat('plain', 0x4a2a20); for (const z of [-.0353, .0353]) q.box(0, .006, z, .104, .023, .0006, { b: 0 }); q.pop(); q.mat('wood_light', 0xe0c090); q.tube([.075, .003, .02], [.118, .003, .035], .0015, .0015, 4); q.mat('plain', 0x6a1c14); q.ball(.118, .003, .035, .0025, 5); }
+  else if (k === 'holder') { q.mat('brass', 0xffffff); q.lathe(0, 0, 0, [[0, 0], [.030, 0], [.044, .004], [.052, .013], [.054, .015], [.052, .016], [.043, .007], [.029, .0035], [.0145, .0035], [.0125, .008], [.0125, .024], [.0150, .027], [.0130, .028], [.0098, .026], [.0098, .008], [0, .008]], 32); q.path(Array.from({ length: 15 }, (_, i) => { const a = i / 14 * 6.28319; return [-.064 + Math.cos(a) * .014, .022 + Math.sin(a) * .014, 0]; }), .0024, 7); }
+  else if (k === 'letter') { q.push(0, 0, 0, .35); q.mat('paper', 0xe8dcc0); q.box(0, 0, 0, .15, .0025, .1, { b: 0 }); q.mat('linen', 0xd8caa8); for (const s of [-1, 1]) q.quad([-.075, .0027, .05 * s], [.075, .0027, .05 * s], [.004, .0042, .002], [-.004, .0042, .002]); q.mat('plain', 0x6a1414); q.ball(0, .003, .003, .009, 10, .35); q.pop(); }
   else if (k === 'candle') { q.push(-.09, .013, 0, .15, 0, -Math.PI / 2); q.mat('plain', 0xe2d8ba); q.cyl(0, 0, 0, .0125, .0120, .17, 12); q.cyl(0, .17, 0, .0120, .006, .006, 12); q.mat('plain', 0x1a1612); q.tube([0, .175, 0], [.002, .19, 0], .0013, .001, 4); q.pop(); }
 }
 export class Drawers {

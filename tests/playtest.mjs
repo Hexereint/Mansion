@@ -15,9 +15,8 @@ try {
   await leg('front door to foyer', () => T.go(0, 15, 0)); await J(() => T.wait(6)); check('the storm has started', await J(() => __game.S.flags.storm === 1 && __game.wet > .8)); check('door blows shut', await J(() => { const d = __game.house.doors.find(d => d.double && d.outside); return !d.t && d.k === 0; }));
   await leg('tries the telephone', () => { T.use('Telephone'); T.wait(2); return __game.S.obj; });
   await leg('grand stairs', () => T.go(0, 3, 3.4)); await leg('stair C to floor 2', () => T.go(15.7, 15.4, 6.5));
-  await leg('gate is locked', () => { T.use('Gate'); return __game.S.obj; });
-  await leg('nursery key', () => { T.use('Take the key', 60); if (!__game.S.keys.length) throw Error('no key'); return __game.S.keys[0]; });
-  await leg('unlocks the gate', () => { T.go(14.5, 16.6, 6.5); T.use('Unlock the gate'); if (!__game.S.flags.gate) throw Error('still locked'); T.wait(2); return 1; });
+  await leg('nursery key', () => { T.use('Take the key to the locked study', 60); if (!__game.S.keys.length) throw Error('no key'); return __game.S.keys[0]; });
+  check('no gate stands on the stairs', await J(() => !__game.house.T.some(t => /gate/i.test(typeof t.label === 'string' ? t.label : ''))));
   await leg('floor 3', () => T.go(15.7, 15.4, 9.6)); await leg('stair B', () => T.go(-3.2, -12.1, 9.6)); await leg('up and through', () => { T.walk([[-3.4, -12.1], [-6.2, -12.1]]); T.hold('KeyW', .5); T.wait(3); if (__game.player.space < 257) throw Error('no fourth floor: ' + T.where()); return T.where(); });
   await leg('floor 4 maze', () => T.go(-15.7, 15.4, 12.7)); await leg('floor 5', () => T.go(-15.7, 14, 15.8)); await J(() => T.wait(1)); const charge = await J(() => __game.snap.charge);
   await leg('door of the broken chamber', () => T.go(14.9, 10.55, 15.8)); await leg('into the meadow', () => T.walk([[15.6, 10.55], [15.9, 10.55], [17, 10.55], [22, 10.5], [28, 10.5]])); if (process.env.SHOTS) await t.shot(`play-${id}-meadow`);

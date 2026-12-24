@@ -1,5 +1,5 @@
 // Mirrors: every looking-glass is listed, and the five nearest in view get real reflections: the nearest anew each picture, the
-// others one at a time by turns. What the player holds shows in them too.
+// others one at a time by turns. Whoever is being played stands in them (game/body.js), and nowhere else.
 import * as THREE from 'three';
 import { G as LG } from './light.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
@@ -10,7 +10,7 @@ export class Mirrors {
     // silver takes a little of the light and a little of the red; old glass is dirtier toward its edges
     const sh = { ...Reflector.ReflectorShader, name: 'Mirror', vertexShader: 'uniform mat4 textureMatrix; varying vec4 vUv; varying vec2 q; void main(){ q=uv; vUv=textureMatrix*vec4(position,1.); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'uniform vec3 color; uniform sampler2D tDiffuse; varying vec4 vUv; varying vec2 q; void main(){ vec4 b=texture2DProj(tDiffuse,vUv); vec2 e=min(q,1.-q); float k=smoothstep(0.,.045,min(e.x,e.y)); gl_FragColor=vec4(b.rgb*vec3(.92,.96,.94)*mix(.72,1.,k),1.); }' };
     this.pool = [1024, 640, 640, 512, 512].map((n, i) => { const r = new Reflector(new THREE.PlaneGeometry(1, 1), { textureWidth: n, textureHeight: n, type: THREE.HalfFloatType, clipBias: .003, shader: sh, multisample: 4 }), draw = r.onBeforeRender; r.visible = false; r.userData.i = i; g.scene.add(r);
-      r.onBeforeRender = (...a) => { if (this.busy || a[2] !== g.camera || !r.userData.go) return; r.userData.go = false; this.busy = true; const on = this.pool.map(q => q.visible); for (const q of this.pool) q.visible = q === r; LG.uAOn.value = -1; draw.apply(r, a); LG.uAOn.value = 1; this.pool.forEach((q, k) => { q.visible = on[k]; }); this.busy = false; }; return r; });
+      r.onBeforeRender = (...a) => { if (this.busy || a[2] !== g.camera || !r.userData.go) return; r.userData.go = false; this.busy = true; const on = this.pool.map(q => q.visible); for (const q of this.pool) q.visible = q === r; const vm = g.gear.vm, was = vm.visible; if (g.body.show()) vm.visible = false; LG.uAOn.value = -1; draw.apply(r, a); LG.uAOn.value = 1; g.body.hide(); vm.visible = was; this.pool.forEach((q, k) => { q.visible = on[k]; }); this.busy = false; }; return r; });
   }
   add(m) { m.n.normalize(); m.u.normalize(); m.r = Math.hypot(m.w, m.h) / 2; this.list.push(m); }
   update(H, P) {

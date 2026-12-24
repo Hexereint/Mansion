@@ -23,9 +23,11 @@ Desktop browser with keyboard, mouse and WebGL 2.
 | F | torch |
 | Tab | what you carry |
 | Esc or P | pause, settings |
-| Q | Rationalist: beam or lantern. Coward: strike or blow out a match |
+| 1 | strike a match, or put it out and away |
+| 2 (or V) | take out a candle, or put it away. Held down with one burning: light another candle from it |
+| 3 | Rationalist: one glow stick, two, none |
+| Q | Rationalist: beam or lantern. The others: a match, like 1 |
 | R | Stranger: hold to wind the torch. The others: change batteries |
-| V | light or put out a candle (lighting one takes a match) |
 | T, then click, C, G, M | Rationalist's phone: photograph, camera, gallery, music |
 
 ## What is in this version
@@ -36,17 +38,28 @@ Desktop browser with keyboard, mouse and WebGL 2.
 - The mansion is built and sent to the graphics card behind the title, the drive and the walk, a few thousandths of a second per frame. If a slow machine is not ready when the car stops, the stop lasts up to 7 seconds longer.
 - Autosaves. Death puts you back at the latest one. You can walk out, go back to the car and leave at any time.
 
-The way up: grand stairs, then stair A on the west side, which climbs all the way to floor 5. Stair C on the east side goes to floor 4, past a locked gate on floor 2 (the key is in the Nursery, or unbolt it from above). Stair B is a third way between floors 3 and 4.
+The way up: grand stairs, then stair A on the west side, which climbs all the way to floor 5. Stair C on the east side goes to floor 4. Stair B is a third way between floors 3 and 4.
 
-The mansion has no working lights. Batteries (rare), matches and candles lie about in a few rooms and in some of the drawers.
+The mansion has no working lights. Batteries (rare), boxes of matches, candles, candle holders and letters lie about in a few rooms and in some of the drawers. Four rooms are locked, and each key lies in another room; nothing behind them is needed to reach the top. The letters have nothing written in them yet.
+
+What the hands hold:
+
+- One thing in each hand, and no limit on what is carried. The right hand has the torch, the left one takes everything else. When both are needed (a match to a candle, a second candle, a second glow stick) the torch goes into a pocket and comes back afterwards.
+- Everybody starts with a box of 10 matches. A match burns for 20 seconds.
+- Only a lit match or another burning candle lights a candle. A candle has 5 minutes of wax. Without a holder the flame reaches the fingers after 4 minutes and the candle is dropped; with a holder it burns to the end.
+- Putting a match or candle away puts it out and stops its time. It has to be lit again.
+- Winding the torch, or changing its batteries, takes both hands, so whatever is held is put away first.
+- On the easy difficulty two glow sticks lie in the boot of the car. They never run out, and give a weak green light.
+
+The figure of whoever is being played shows in mirrors, and nowhere else.
 
 ## Changing things
 
-- `data/balance.json`: torch reach and side spill, haze (`roadFog` for the end of the drive, `footFog` for how much of it is left on foot, `nightFog`), moonlight, colour strength, how far the eyes adjust (`look`), battery life, winding time, matches, candles, what the drawers hold, walking speeds, where the meadow ends, what is found where, sound timing.
+- `data/balance.json`: torch reach and side spill, haze (`roadFog` for the end of the drive, `footFog` for how much of it is left on foot, `nightFog`), moonlight, colour strength, how far the eyes adjust (`look`), battery life, winding time, matches, candles, glow sticks, which rooms are locked and where their keys lie, what the drawers hold, walking speeds, where the meadow ends, what is found where, sound timing.
 - `data/dialogue.json`: every line. Lines marked as drafts were written to fill gaps and should be replaced from Haunted_Mansion.md.
 - `data/layout.json`: rooms, doors and stairs, taken from the floor plans by `tools/extract-plan.mjs`.
-- `tools/sculpt/`: the three characters, sculpted in code from scratch. `node tools/sculpt/pack.mjs` rebuilds `src/game/cast.json` after a change.
-- `tools/bake/`: works out the stored light and surfaces in `public/g` and `public/t`. `python3 tools/bake/torches.py` turns the torch models into what the game loads, and `tools/bake/car.py` does the same for the car. After changing a hand or torch, run `npm run build && node tools/bake/hold.mjs`, then build again. `tools/bake/sound.py` downloads, cuts and levels the recordings into `public/s/sounds.json` and writes `docs/SOUNDS.md`; what to cut and how loud is listed in the script, and how loud each is played is at the top of `src/core/audio.js`.
+- `tools/sculpt/`: earlier figures of the three characters, sculpted in code from scratch. The ones in the mirrors are in `art/characters/`. `node tools/sculpt/pack.mjs` rebuilds `src/game/cast.json` after a change.
+- `tools/bake/`: works out the stored light and surfaces in `public/g` and `public/t`. `python3 tools/bake/torches.py` turns the torch models into what the game loads, and `tools/bake/car.py` and `tools/bake/characters.py` do the same for the car and for the figures in the mirrors. After changing a hand or torch, run `npm run build && node tools/bake/hold.mjs`, then build again. `tools/bake/sound.py` downloads, cuts and levels the recordings into `public/s/sounds.json` and writes `docs/SOUNDS.md`; what to cut and how loud is listed in the script, and how loud each is played is at the top of `src/core/audio.js`.
 - `src/world/recipes.js`: one line per room saying what it is furnished with.
 
 ## Where the plans needed a decision
@@ -64,7 +77,7 @@ node tests/limits.mjs                  # every material fits what any graphics c
 node tests/sound.mjs                   # every sound exists, decodes and loops cleanly
 node tests/loading.mjs                 # the drive hides the loading: rooms ready in time, in small slices, nothing pops in
 node tests/peek.mjs                    # the lit window is hidden from most of the path and shows in a few places
-node tests/rules.mjs                   # torches, batteries, matches, wind, death
+node tests/rules.mjs                   # torches, matches, candles, keys, mirrors, wind, death
 ```
 
 They all run in headless Chromium through Playwright and need `npm run build` first.

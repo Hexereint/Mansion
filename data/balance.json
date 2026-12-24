@@ -30,8 +30,8 @@
         "shape": [[0, 1], [1, 1]]
       },
       "phone": true,
-      "matches": 0,
-      "stamina": 25
+      "stamina": 25,
+      "glowSticks": true
     },
     "stranger": {
       "difficulty": "Normal",
@@ -55,7 +55,6 @@
         "shape": [[0, 1], [0.2, 0.92], [0.36, 0.5], [0.5, 0.2], [0.66, 0.09], [0.8, 0.035], [0.91, 0.009], [1, 0]]
       },
       "phone": false,
-      "matches": 0,
       "stamina": 20
     },
     "coward": {
@@ -79,11 +78,7 @@
         "shape": [[0, 1], [0.2, 0.92], [0.36, 0.5], [0.5, 0.2], [0.66, 0.09], [0.8, 0.035], [0.91, 0.009], [1, 0]]
       },
       "phone": false,
-      "matches": 12,
       "match": {
-        "burn": 14,
-        "reach": 4.5,
-        "power": 9,
         "windOutPerSecond": 0.22,
         "draughtOutPerSecond": 0.012,
         "runOutPerSecond": 0.35
@@ -96,12 +91,25 @@
     }
   },
   "pickups": {
-    "_about": "Rooms with something on a stool, and the chance that a drawer holds one. Batteries are meant to be rare.",
+    "_about": "Rooms with something on a stool, and the chance that a drawer holds one. Batteries are meant to be rare. keys: where a key lies, which room it opens (floor:name), and what is waiting inside; nothing behind a locked door is needed to reach the top.",
     "batteryRooms": ["Attendant", "Lamp room", "Workshop"],
     "matchRooms": ["Match store", "Main lounge", "Scullery", "Cigar store", "Kettle room"],
     "candleRooms": ["Candle store", "Candle closet", "Wax room", "Prayer nook", "Pantry", "Linen room"],
-    "drawers": { "battery": 0.008, "matches": 0.035, "candle": 0.04 },
-    "matchesPerBox": 6
+    "holderRooms": ["Dining hall", "Chapel", "Seance room", "Brandy room"],
+    "letterRooms": ["1.5:Study", "Breakfast room", "Governess", "Letter room", "Record room", "Scriptorium", "Private study", "Office"],
+    "keys": [
+      { "in": "2:Nursery", "opens": "4:Locked study", "name": "Key to the locked study", "holds": "battery" },
+      { "in": "1.5:Cloak room", "opens": "1:Wine store", "name": "Key to the wine store", "holds": "holder" },
+      { "in": "3:Key room", "opens": "3:Silver room", "name": "Key to the silver room", "holds": "candle" },
+      { "in": "4:Vestry", "opens": "4:Vault", "name": "Key to the vault", "holds": "battery" }
+    ],
+    "drawers": {
+      "battery": 0.008,
+      "matches": 0.035,
+      "candle": 0.04,
+      "holder": 0.01,
+      "letter": 0.025
+    }
   },
   "drive": {
     "_about": "Fixed cutscene, seen from the driver's seat all the way. startX: where it begins, in metres along the road, counting down to the barrier. speed in metres a second.",
@@ -111,11 +119,20 @@
     "stopX": 17.5,
     "stay": 2.4
   },
-  "car": { "coolSeconds": 40, "triesToStart": 3 },
-  "meadow": { "safeDistance": 15, "silenceLead": 2.6, "fallGravity": 9.8, "blackout": 1.7 },
+  "car": {
+    "coolSeconds": 40,
+    "triesToStart": 3
+  },
+  "meadow": {
+    "safeDistance": 15,
+    "silenceLead": 2.6,
+    "fallGravity": 9.8,
+    "blackout": 1.7
+  },
   "candle": {
-    "_about": "Anybody can carry candles. Lighting one takes a match, or the match already burning. V puts it out again and keeps what is left of it.",
-    "burn": 150,
+    "_about": "Only a lit match or another burning candle lights one. burn: seconds of wax. fingers: with this much left and no candle holder the flame reaches the hand and the candle is dropped. Putting it away stops its time.",
+    "burn": 300,
+    "fingers": 60,
     "reach": 5.5,
     "power": 13,
     "windOutPerSecond": 0.1,
@@ -164,9 +181,11 @@
     "hand": 1.9,
     "handLantern": 330,
     "outdoorFill": 0.0016,
-    "air": 0.00006
+    "air": 6e-05
   },
-  "anomalies": { "meadow": true },
+  "anomalies": {
+    "meadow": true
+  },
   "stamina": {
     "_about": "Hidden. Each character can jog for 'stamina' seconds, then drops to a walk until 'again' of it is back. A full rest takes 'rest' seconds.",
     "rest": 16,
@@ -179,5 +198,21 @@
     "thunder": [0.4, 3.2],
     "indoors": 75,
     "outdoors": 9
+  },
+  "match": {
+    "_about": "Everybody starts with one box. A stick burns for so many seconds; putting it out early keeps what is left of it, but it has to be struck again. 1 strikes one.",
+    "perBox": 10,
+    "burn": 20,
+    "reach": 4.5,
+    "power": 9,
+    "windOutPerSecond": 0.18,
+    "draughtOutPerSecond": 0.004,
+    "runOutPerSecond": 0.25
+  },
+  "glow": {
+    "_about": "Glow sticks lie in the boot of the car for the easy difficulty only, and never run out.",
+    "sticks": 2,
+    "reach": 3.0,
+    "power": 0.8
   }
 }

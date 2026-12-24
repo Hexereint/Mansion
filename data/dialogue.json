@@ -4,7 +4,7 @@
     "rationalist": {
       "name": "The Rationalist",
       "blurb": "Methodical. Well equipped. Has an explanation for everything.",
-      "kit": "Strong lantern torch, long battery, phone with camera and offline music.",
+      "kit": "Strong lantern torch, long battery, phone with camera and offline music, glow sticks in the car, a box of matches.",
       "lines": {
         "drive_start": [{ "t": "No signal since the reservoir. The map says this road comes out by the motorway.", "src": "draft" }],
         "drive_mid": [{ "t": "Forty minutes without another car. Statistically unusual, but it is a Tuesday.", "src": "draft" }],
@@ -21,9 +21,7 @@
         "phone_dead": [{ "t": "No dial tone. The line will be down somewhere in the forest.", "src": "draft" }],
         "floor_half": [{ "t": "The dimensions are odd. This level ought to be lower.", "src": "draft" }],
         "floor_2": [{ "t": "A television, and a chair pulled up to it. Someone was sitting here an hour ago at most.", "src": "draft" }],
-        "gate_locked": [{ "t": "A gate, on a staircase. Someone wanted children kept off the third floor. The key will be in the nursery.", "src": "draft" }],
-        "key_found": [{ "t": "Tagged and everything. Stair C.", "src": "draft" }],
-        "gate_open": [{ "t": "There. Method.", "src": "draft" }],
+        "key_found": [{ "t": "Tagged and everything.", "src": "draft" }],
         "floor_3": [{ "t": "A corridor this long with no doors. Terrible use of space.", "src": "draft" }],
         "floor_4": [{ "t": "Left, right, left. Keep one hand on the wall and any maze is solvable.", "src": "draft" }],
         "floor_5": [{ "t": "Top floor. If nobody is up here, nobody is home.", "src": "draft" }],
@@ -58,7 +56,7 @@
     "stranger": {
       "name": "The Stranger",
       "blurb": "Says nothing. Nobody has seen his face.",
-      "kit": "Medium torch, recharged by hand.",
+      "kit": "Medium torch, recharged by hand, a box of matches.",
       "lines": {}
     },
     "coward": {
@@ -80,9 +78,7 @@
         "footsteps_upstairs": [{ "t": "(whispering) That's upstairs. That's somebody upstairs.", "src": "draft", "v": "whisper" }],
         "phone_dead": [{ "t": "It's dead. Of course it's dead.", "src": "draft" }],
         "floor_2": [{ "t": "Who sits in front of a dead telly in the dark?", "src": "draft", "v": "gasp" }],
-        "gate_locked": [{ "t": "Locked. Good. I mean, not good.", "src": "draft" }],
         "key_found": [{ "t": "Sorry. I'll put it back, I promise.", "src": "draft" }],
-        "gate_open": [{ "t": "Why am I doing this?", "src": "draft" }],
         "floor_3": [{ "t": "(whispering) There's no doors. There's nowhere to go if... there's no doors.", "src": "draft", "v": "whisper" }],
         "floor_4": [{ "t": "It's so dark up here.", "src": "draft", "v": "whisper" }],
         "floor_5": [{ "t": "Top floor. Then I can go home.", "src": "draft" }],
@@ -126,8 +122,6 @@
     "house": "Ask for help inside.",
     "phone": "Find a telephone.",
     "up": "Someone left a light on upstairs.",
-    "key": "The gate on Stair C is locked. Find the key.",
-    "gate": "Unlock the gate on Stair C.",
     "f3": "Find the next way up.",
     "f4": "Find the next way up.",
     "f5": "See if anyone is here.",

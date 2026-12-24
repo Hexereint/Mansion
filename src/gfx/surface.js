@@ -11,7 +11,14 @@ in vec4 tint; out vec3 vP,vN,vQ,vM; out vec2 vUv; out vec4 vC; flat out float vS
 #ifdef HAND
 uniform float uAOn; in vec4 aSelf,aLan; out vec4 vBent; out float vLan;
 #endif
-void main(){ vec4 w=modelMatrix*vec4(position,1.); vP=w.xyz; vQ=position; vM=normal.xyz; vN=mat3(modelMatrix)*normal.xyz; vUv=uv; vC=tint; vS=floor(aSp*127.+127.5); gl_Position=projectionMatrix*viewMatrix*w;
+#ifdef USE_SKINNING
+uniform highp sampler2D boneTexture; uniform mat4 bindMatrix,bindMatrixInverse; mat4 bone(float k){ int s=textureSize(boneTexture,0).x,j=int(k)*4,x=j%s,y=j/s; return mat4(texelFetch(boneTexture,ivec2(x,y),0),texelFetch(boneTexture,ivec2(x+1,y),0),texelFetch(boneTexture,ivec2(x+2,y),0),texelFetch(boneTexture,ivec2(x+3,y),0)); }
+#endif
+void main(){ vec4 w=vec4(position,1.); vN=normal.xyz;
+#ifdef USE_SKINNING
+ { mat4 b=bone(skinIndex.x)*skinWeight.x+bone(skinIndex.y)*skinWeight.y+bone(skinIndex.z)*skinWeight.z+bone(skinIndex.w)*skinWeight.w; w=bindMatrixInverse*(b*(bindMatrix*w)); vN=mat3(bindMatrixInverse)*(mat3(b)*(mat3(bindMatrix)*vN)); }
+#endif
+ w=modelMatrix*w; vP=w.xyz; vQ=position; vM=normal.xyz; vN=mat3(modelMatrix)*vN; vUv=uv; vC=tint; vS=floor(aSp*127.+127.5); gl_Position=projectionMatrix*viewMatrix*w;
 #ifdef HAND
  if(uAOn>-.5) gl_Position.z=gl_Position.z*.08-gl_Position.w*.92; /* in a mirror they stand where they really are */ vBent=vec4(mat3(modelMatrix)*aSelf.xyz,aSelf.w); vLan=aLan.x;
 #endif
@@ -162,6 +169,7 @@ export const DEF = {
   label: D('!label', { M: ['M_IMG'], rough: .8, f0: .02 }), labels: sheet('labels', { rough: .7 }), clock: D('!clock', { M: ['M_IMG'], rough: .3, flip: 1 }), paper: D('!note', { M: ['M_IMG', 'TINT'], rough: .85, f0: .02, flip: 1 }), news: sheet('news'), map: sheet('map'), calendar: sheet('calendar'), sheetmusic: sheet('sheetmusic'), keys: sheet('keys', { rough: .25, f0: .045 }), stain: sheet('stain', { rough: .15, f0: .05 }), books: D('books', { M: ['M_UV', 'WHOLE', 'TINT'], f0: .03, dust: .5 }),
   ...Object.fromEntries('p_vale p_sea p_wood p_tree p_house p_man p_woman p_boy p_old p_lady p_still'.split(' ').map(n => [n, pic(n)])),
   ...Object.fromEntries(['rationalist', 'stranger', 'coward'].flatMap(k => [3, 5, 7].map(r => [`torch_${k}_${r}`, D('!torch_' + k, { M: ['M_UV', 'WHOLE'], rk: { 3: .58, 5: .84, 7: 1.2 }[r], f0: r === 7 ? .02 : .035, k: [.62, .62, .62] })]))),
+  ...Object.fromEntries(['rationalist', 'stranger', 'coward'].flatMap(k => ['matt', 'gloss'].map(r => [`body_${k}_${r}`, D('!body_' + k, { M: ['M_UV', 'WHOLE', 'TINT'], rough: r === 'gloss' ? .36 : .9, f0: r === 'gloss' ? .035 : .02 })]))),
   car_paint: D(null, { M: ['TINT'], rough: .26, f0: .06 }), car_skin: D(null, { M: ['TINT'], rough: .66, f0: .03 }), car_plate: D('!car_plate', { M: ['M_IMG'], rough: .6, f0: .03, k: [.8, .8, .8] }),
   glaze: D(null, { M: ['TINT'], rough: .28, f0: .045 }), glass: D(null, { M: ['GLASS', 'TINT'], rough: .09, k: [.35, .38, .33], dust: .5 }), plain: D(null, { M: ['TINT'], rough: .55 }), eyes: D(null, { M: [], k: [.01, .01, .01], rough: .12 }), tape: D(null, { M: [], k: [.2, .135, .06], rough: .42 }), skin: D(null, { M: ['TINT'], rough: .52, k: [1.25, 1.36, 1.45], f0: .028 }),
 };
