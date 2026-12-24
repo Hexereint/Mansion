@@ -5,7 +5,7 @@ import { MAT, U } from '../gfx/material.js';
 import { G, idx } from '../gfx/light.js';
 import { clamp, damp, lerp, noise, smooth } from '../core/util.js';
 import { torch } from '../gfx/torches.js';
-import { itemGeo, ITEMS } from './items.js';
+import { itemGeo, showKey, ITEMS } from './items.js';
 import { NAMES } from '../world/loose.js';
 import { hand, sleeve, digit, grip, carry, pinch } from '../gfx/hand.js';
 // what the hands in view need to match
@@ -200,7 +200,7 @@ export class Gear {
       if (h.v === 'torch' && h.k > .03) { // modelled for the right hand; the left one has it the other way round
         const d = -m, lower = this.cranking ? .02 : this.swap ? .16 : 0; this.low = damp(this.low || 0, lower, 8, dt); const l = this.low + (1 - h.k) * .42, x = ph ? -.008 : 0; R.visible = true; R.scale.x = d; R.position.set(d * x + Math.cos(b) * .008 * a + sway.x + tx, -Math.abs(Math.sin(b)) * .010 * a + sway.y + br + ty - l + (ph ? .030 : .020) - this.hit * .035 * Math.sin(this.hit * 9), ph ? -.075 : -.02); R.rotation.set(-l * 1.2 + this.hit * .16 * Math.sin(this.hit * 12), sway.x * .8, 0); }
       if (h.v === 'phone' && this.left && ph && h.k > .02) { const l = this.left; l.visible = true; l.scale.x = m; this.screen.scale.x = m; l.position.set(m * .055 + Math.cos(b + 1) * .006 * a - sway.x * .4 + tx, .06 - Math.abs(Math.sin(b + 1)) * .006 * a - br + ty - (1 - h.k) * .34, .07); }
-      o.visible = h.k > .02 && !!o.userData[h.v]; if (!o.visible) continue; for (const k in o.userData) o.userData[k].visible = k === h.v;
+      o.visible = h.k > .02 && !!o.userData[h.v]; if (!o.visible) continue; for (const k in o.userData) o.userData[k].visible = k === h.v; if (it?.k === 'key') showKey(o.userData.key, it.name);
       const near = this.touch > 0 ? smooth(0, .35, this.touch) : 0; o.position.set(Math.cos(b + 1) * .006 * a - sway.x * .4 + tx + m * near * .085, -Math.abs(Math.sin(b + 1)) * .006 * a - br + ty - (1 - h.k) * .34 + (it?.k === 'match' && near ? .055 * near : 0), 0); o.rotation.z = m * near * -.12;
       const f = this.flames[s][h.v], U = o.userData[h.v].userData; if (f) { const l = it ? this.long(it) : .5; U.body.scale.y = l; f.position.copy(U.top); f.position.y = U.base + (U.top.y - U.base) * l - .004; f.visible = !!it?.lit; if (it?.lit) { const e = this.bright(it); f.material.uniforms.k.value = e; f.scale.set(1.1, (.5 + .5 * e) * (h.v === 'match' ? 1 : 1.15), 1); } } }
     if (this.crank) { const L = this.left, d = R.scale.x; this.lh = damp(this.lh, this.cranking ? 1 : 0, 9, dt); const need = this.cranking || S.charge < this.C.torch.lowAt; this.lev = damp(this.lev, need ? 1 : 0, 14, dt); this.lever.rotation.x = this.lev * 2.574; const c = this.crank.rotation; if (this.cranking) c.z -= dt * 13; else c.z = damp(c.z, Math.round(c.z / 6.28319) * 6.28319, 7, dt); this.knob.rotation.z = -c.z; L.visible = this.lh > .02 && R.visible; if (L.visible) { R.updateMatrix(); this.vm.updateWorldMatrix(true, false); this.knob.updateWorldMatrix(true, false); this.vm.worldToLocal(this.knob.localToWorld(V.set(0, 0, .011))); L.scale.x = d; L.position.set(V.x, V.y - (1 - this.lh) * .3, V.z); } }

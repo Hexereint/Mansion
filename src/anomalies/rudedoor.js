@@ -7,7 +7,7 @@ export class RudeDoor extends Anomaly {
   constructor(A) { super(A); this.reset(); }
   reset() { this.on = null; this.at = null; this.rolls = this.hits = this.slams = 0; for (const d of this.g.house?.doors || []) d.rude = undefined; }
   // not the door of the gallery, where a closed door stops the oil; not where the noise would wake the sleeper; not the meadow, not the way out
-  spare(d) { if (d.outside || d.double) return true; const G = this.gal ??= this.room('Gallery', 4), M = this.maid ??= this.room('Maid\'s room', 5); if (d.spaces.includes(G.id) || d.spaces.some(q => /Broken chamber/.test(this.H.S(q)?.name))) return true; return Math.abs(d.y - M.y) < 1 && Math.hypot(d.x - M.x, d.z - M.z) < this.A.by.sleeper.v.hears + 3; }
+  spare(d) { if (d.arch || d.outside || d.double) return true; const G = this.gal ??= this.room('Gallery', 4), M = this.maid ??= this.room('Maid\'s room', 5); if (d.spaces.includes(G.id) || d.spaces.some(q => /Broken chamber/.test(this.H.S(q)?.name))) return true; return Math.abs(d.y - M.y) < 1 && Math.hypot(d.x - M.x, d.z - M.z) < this.A.by.sleeper.v.hears + 3; }
   update(dt, P) {
     const v = this.v, H = this.H; for (const d of H.doors) if (d.rude !== undefined ? !d.t : d.t) d.rude = d.t ? this.roll(d) : undefined; // once for every time a door is opened
     if (P.space !== this.at) { const from = this.at, s = H.S(P.space); this.at = P.space; this.on = null; if (s && !s.hall && !s.stair && from != null) { const d = H.doors.find(q => q.rude && q.t && q.spaces.includes(P.space) && q.spaces.includes(from)); if (d) this.on = { d, t: 0 }; } }

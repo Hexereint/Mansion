@@ -93,17 +93,28 @@
     }
   },
   "pickups": {
-    "_about": "Rooms with something on a stool, and the chance that a drawer holds one. Batteries are meant to be rare. keys: where a key lies, which room it opens (floor:name), and what is waiting inside; nothing behind a locked door is needed to reach the top.",
+    "_about": "Rooms with something on a stool, and the chance that a drawer holds one. Batteries are meant to be rare. keys: the five that open the way, each always in its own room; what they open are the doors of Stair B (B:floor), the grilles, the back door and the glasshouses. supply: the rooms with a battery in them; their keys lie in a room of one of the floors in from, another one each game.",
     "batteryRooms": ["Attendant", "Lamp room", "Workshop"],
     "matchRooms": ["Match store", "Main lounge", "Scullery", "Cigar store", "Kettle room"],
-    "candleRooms": ["Candle store", "Candle closet", "Wax room", "Prayer nook", "Pantry", "Linen room"],
-    "holderRooms": ["Dining hall", "Chapel", "Seance room", "Brandy room"],
+    "_candles": "Rooms with a stool that may have a candle or a candle holder on it. Each game draws anew which of them do: so many of them in all. The odds for candles and holders in drawers, wardrobes and under beds are drawn anew too.",
+    "candleRooms": ["1:Pantry", "1.5:Pantry", "1.5:Linen room", "2:Linen room", "2:Lounge", "3:Candle store", "4:Wax room", "5:Candle closet"],
+    "candles": 5,
+    "holderRooms": ["1.5:Dining hall", "3:Brandy room", "4:Chapel", "4:Seance room", "5:Chapel"],
+    "holders": 3,
+    "never": ["2:Sewing room", "4:Gallery", "5:Maid's room", "5:Broken chamber"],
     "letterRooms": ["1.5:Study", "Breakfast room", "Governess", "Letter room", "Record room", "Scriptorium", "Private study", "Office"],
     "keys": [
-      { "in": "2:Nursery", "opens": "4:Locked study", "name": "Key to the locked study", "holds": "battery" },
-      { "in": "1.5:Cloak room", "opens": "1:Wine store", "name": "Key to the wine store", "holds": "holder" },
-      { "in": "3:Key room", "opens": "3:Silver room", "name": "Key to the silver room", "holds": "candle" },
-      { "in": "4:Vestry", "opens": "4:Vault", "name": "Key to the vault", "holds": "battery" }
+      { "in": "1.5:Cloak room", "name": "Black iron key", "look": "hooks", "opens": ["grille:C2"] },
+      { "in": "2:Nursery", "name": "Red tin key", "look": "tin", "opens": ["grille:A3"] },
+      { "in": "3:Key room", "name": "Old iron key", "look": "iron", "opens": ["B:3"] },
+      { "in": "4:Vestry", "name": "Brass key with a cross", "look": "cross", "opens": ["grille:A5"] },
+      { "in": "5:Music parlour", "name": "Silver key with a lyre", "look": "lyre", "opens": ["gate:B5", "gate:B4", "B:2", "B:1.5", "B:1", "back", "glass:Lback", "glass:Lfront", "glass:Rback", "glass:Rfront"] }
+    ],
+    "supply": [
+      { "opens": "1:Wine store", "name": "Key to the wine store", "from": ["1"] },
+      { "opens": "3:Silver room", "name": "Key to the silver room", "from": ["2", "3"] },
+      { "opens": "4:Locked study", "name": "Key to the locked study", "from": ["3", "4"] },
+      { "opens": "4:Vault", "name": "Key to the vault", "from": ["3", "4"] }
     ],
     "beds": { "battery": 0.03, "matches": 0.12, "candle": 0.14, "holder": 0.02, "letter": 0.05 },
     "wardrobes": { "battery": 0.03, "matches": 0.14, "candle": 0.14, "holder": 0.04, "letter": 0.06 },

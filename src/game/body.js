@@ -8,7 +8,7 @@ import { SURF } from '../gfx/surface.js';
 import { HELD } from '../gfx/light.js';
 import { torch } from '../gfx/torches.js';
 import { clamp, damp } from '../core/util.js';
-import { itemGeo, ITEMS } from './items.js'; import { unpack } from '../core/pack.js';
+import { itemGeo, showKey, ITEMS } from './items.js'; import { unpack } from '../core/pack.js';
 const raw = (s, T) => new T(s.buffer), Q = new THREE.Quaternion(), V = new THREE.Vector3(), AX = new THREE.Vector3(1, 0, 0), AY = new THREE.Vector3(0, 1, 0), AZ = new THREE.Vector3(0, 0, 1); const QA = new THREE.Quaternion();
 export class Body {
   constructor(g) { this.g = g; this.kept = {}; this.cur = null; this.k = 0; this.up = 0; this.ph = 0; }
@@ -39,7 +39,7 @@ export class Body {
     const id2 = c.id !== 'rationalist', lt = G.L?.k === 'torch' && !G.cranking; if (lt) { this.turn(J.upperarm_l, [AX, -pt * .55 + .08 * s * a]); this.turn(J.lowerarm_l, [AX, id2 ? -.75 : 0]); } else {
     this.turn(J.upperarm_l, [AX, (s * .38 * a) * (1 - u) - u * .55], [AZ, -u * .10]); this.turn(J.lowerarm_l, [AX, -(.15 + run * .6) * a * (1 - u) - u * 1.05], [AY, -u * (.25 + w * .5)]); } this.turn(J.upperarm_r, [AX, -pt * .55 - .08 * s * a - r * .25], [AZ, 0]); this.turn(J.lowerarm_r, [AX, -r * .75 - w * .35], [AY, w * .5]);
     { const L = G.cranking || G.L ? 1 : 0, R = G.R ? 1 : 0; this.turn(J.fingers_l, [AZ, -L * 1.15]); this.turn(J.fingers_r, [AZ, R * 1.15]); }
-    c.root.updateMatrixWorld(true); const held = (S, it, bone) => { for (const k in S) S[k].visible = false; if (!it) return; const k = it.k === 'candle' && it.holder ? 'holder' : it.k === 'holder' ? 'dish' : it.k, e = S[k]; if (!e) return; e.visible = true; c.root.worldToLocal(bone.getWorldPosition(V)); e.position.copy(V); if (k === 'match') { e.position.y += .035; e.position.z += .035; } const f = e.userData.flame; if (f) { const l = G.long(it); e.userData.body.scale.y = l; f.position.copy(e.userData.top).setY(e.userData.base + (e.userData.top.y - e.userData.base) * l); f.visible = !!it.lit; if (it.lit) f.material.uniforms.k.value = G.bright(it); } };
+    c.root.updateMatrixWorld(true); const held = (S, it, bone) => { for (const k in S) S[k].visible = false; if (!it) return; const k = it.k === 'candle' && it.holder ? 'holder' : it.k === 'holder' ? 'dish' : it.k, e = S[k]; if (!e) return; e.visible = true; if (k === 'key') showKey(e, it.name); c.root.worldToLocal(bone.getWorldPosition(V)); e.position.copy(V); if (k === 'match') { e.position.y += .035; e.position.z += .035; } const f = e.userData.flame; if (f) { const l = G.long(it); e.userData.body.scale.y = l; f.position.copy(e.userData.top).setY(e.userData.base + (e.userData.top.y - e.userData.base) * l); f.visible = !!it.lit; if (it.lit) f.material.uniforms.k.value = G.bright(it); } };
     held(c.L, G.L, J.middle_02_l); held(c.R, G.R, id2 ? J.torch_socket : J.middle_02_r); { const s = G.side('torch'), at = s === 'L' ? c.TL : J.torch_socket; c.T.visible = !!s; if (s === 'L') at.position.copy(c.root.worldToLocal(J.middle_02_l.getWorldPosition(V))).add(at.userData.o); if (c.T.parent !== at) at.add(c.T); } const on = G.k > .02 ? G.k : 0, lan = g.S.lantern && g.C.lantern; c.lens.emissiveIntensity = lan ? .02 : .02 + on * 9; c.tube.emissiveIntensity = lan ? on * 4 : 0; return true;
   }
   hide() { if (this.cur) this.cur.root.visible = false; }

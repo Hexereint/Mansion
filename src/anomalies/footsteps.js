@@ -20,5 +20,5 @@ export class Footsteps extends Anomaly {
   // back down the way one came, and on below it
   behind(d) { let q = this.p; for (let i = this.trail.length - 1; i >= 0; i--) { const a = this.trail[i], s = a.distanceTo(q); if (s >= d) return v3(q.x + (a.x - q.x) * d / s, q.y + (a.y - q.y) * d / s, q.z + (a.z - q.z) * d / s); d -= s; q = a; } const y = this.P.yaw; return v3(q.x + Math.sin(y) * d * .7, q.y - d * .3, q.z + Math.cos(y) * d * .7); }
   begin() { this.st = 'run'; this.t = 0; this.nx = 0; }
-  trigger() { const F = FLIGHTS.find(F => F.k === 'A' && F.f === 1), s = F.s; this.A.turn(this); this.go(s.xs + s.dir * .5, (s.z1[0] + s.z1[1]) / 2, 1, s.dir < 0 ? Math.PI / 2 : -Math.PI / 2); this.begin(); return true; }
+  trigger() { const F = FLIGHTS.find(F => F.k === 'C' && F.f === 1), s = F.s; this.A.turn(this); this.go(s.xs + s.dir * .5, (s.z1[0] + s.z1[1]) / 2, 1, s.dir < 0 ? Math.PI / 2 : -Math.PI / 2); this.begin(); return true; }
 }

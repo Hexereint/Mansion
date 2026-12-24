@@ -9,6 +9,7 @@ import { clamp } from '../core/util.js';
 import { heightAt } from './ground.js';
 import { idx } from '../gfx/light.js';
 import { lootGeo } from './drawers.js';
+import { keyFlat } from './keys.js';
 const v3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), UP = v3(0, 1, 0), STEP = 1 / 90, REACH = 9, FEET = .25;
 // weight, bounce, grip, whether it rolls, and what it sounds like
 const KIND = { chair: { m: 5, e: .05, f: .4, snd: 'chair' }, boots: { m: 1.4, f: .7 }, shoes: { m: .8, f: .7 }, bottle: { m: .7, e: .25, f: .35, round: 1, snd: 'glass' }, wine: { m: 1, e: .2, f: .35, snd: 'glass' }, jar: { m: .6, e: .2, f: .4, round: 1, snd: 'glass' }, can: { m: .4, e: .25, f: .4, round: 1, snd: 'tin' }, pan: { m: 1.2, e: .2, f: .45, snd: 'tin' }, box: { m: 1.6, f: .5 }, basket: { m: .8, f: .5 }, hatbox: { m: .5, f: .5, round: 1 }, pot: { m: 1.8, f: .55, round: 1, snd: 'glass' }, books: { m: 1.6, f: .6 }, book: { m: .6, f: .6 }, toy: { m: .3, f: .5 }, hat: { m: .15, f: .6 }, cup: { m: .25, e: .2, f: .45, round: 1, snd: 'glass' }, plate: { m: .8, f: .5, snd: 'glass' }, reel: { m: .5, f: .5, snd: 'tin' }, tool: { m: 1, f: .6, snd: 'tin' }, frame: { m: .8, f: .5 }, teapot: { m: .6, f: .5, snd: 'glass' }, yarn: { m: .2, f: .6 }, linen: { m: .8, f: .8 }, instrument: { m: 1, f: .5 }, curio: { m: .6, f: .5 }, mask: { m: .4, f: .5 }, puppet: { m: .3, f: .6 }, clock: { m: 1.4, f: .5 }, silver: { m: .6, e: .2, f: .45, snd: 'tin' }, thread: { m: .2, f: .6 }, bell: { m: .5, f: .5, snd: 'tin' }, candles: { m: .5, f: .5 }, lampoff: { m: 1.1, f: .5, snd: 'glass' }, specimen: { m: .7, f: .5, round: 1, snd: 'glass' },
@@ -22,10 +23,9 @@ export function itemOnFloor(q, it, id) {
   else if (k === 'glow') { q.push(0, .0092, -.05, 0, Math.PI / 2); q.mat('plain', 0x16351c); q.cyl(0, .142, 0, .0092, .0088, .012, 14); q.mat('plain', 0x22ff44, .3); q.lathe(0, 0, 0, [[0, 0], [.005, .002], [.0078, .008], [.0082, .02], [.0082, .142]], 14); q.pop(); }
   else if (k === 'match') { q.mat('wood_light', 0xe0c090); q.push(0, .0016, -.03, 0, Math.PI / 2); q.tube([0, 0, 0], [0, .05, 0], .0017, .0015, 5); q.mat('plain', it.t > 19.9 ? 0x6a1c14 : 0x120c0a); q.ball(0, .051, 0, .0026, 6); q.pop(); }
   else if (k === 'candle') { const L = .154 * clamp(it.t / it.full, .12, 1), wax = () => { q.mat('plain', 0xe2d8ba); q.cyl(0, 0, 0, .0088, .0085, L, 14, { bottom: true }); q.mat('plain', 0x1a1612); q.tube([0, L - .002, 0], [.001, L + .009, 0], .0009, .0007, 5); }; if (it.holder) { lootGeo(q, 'holder'); q.push(0, .009, 0); wax(); q.pop(); } else { q.push(0, .0088, -L / 2, 0, Math.PI / 2); wax(); q.pop(); } }
-  else if (k === 'key') keyGeo(q);
+  else if (k === 'key') keyFlat(q, it.name);
   else lootGeo(q, k);
 }
-export function keyGeo(q) { q.mat('brass', 0xffffff); q.push(0, .005, 0, 0, Math.PI / 2); q.path([[.02, .05, 0], [.035, .07, 0], [.02, .09, 0], [0, .09, 0], [-.01, .07, 0], [0, .05, 0], [.02, .05, 0]], .005, 6); q.tube([.01, .05, 0], [.01, -.05, 0], .005, .005, 6); q.box(.022, -.05, 0, .024, .02, .006, { b: 0 }); q.pop(); }
 export class Loose {
   constructor(H) { this.H = H; this.g = H.g; this.all = []; this.hash = new Map(); this.live = new Set(); this.moved = new Set(); this.lifted = []; this.drops = []; this.acc = 0; this.budget = 26; }
   // ---- what stands in a room: called while it is modelled. v0: where its vertices begin in b

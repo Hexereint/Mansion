@@ -2,7 +2,7 @@
 // the music are made here in code.
 import { rng } from './util.js'; import { unpack } from './pack.js';
 // how loud each sound is played, on top of what the caller asks for. The clips themselves are already levelled
-const GAIN = { wood: .48, stone: .55, carpet: .48, gravel: .46, forest: .44, grass: .62, asphalt: .44, creak: .42, timber: .55, door: .75, doorShut: .7, slam: 1, locked: .8, unlock: .8, steps: .8, stall: .75, starter: .9, cough: .9, catch: 1, relay: .7, carDoor: .85, carOpen: .8, gasp: 1, sigh: 1, whisper: .9, wake: 1, bird: .32, crow: .30, glass: 1, thud: 1, trip: .8, click: .7, crank: .8, pick: .8, keys: .8, drawerOpen: .7, drawerShut: .7, match: 1, puff: .5, shutter: .9, beep: 7, dial: 6 };
+const GAIN = { wood: .48, stone: .55, carpet: .48, gravel: .46, forest: .44, grass: .62, asphalt: .44, creak: .42, timber: .55, door: .75, doorShut: .7, slam: 1, locked: .8, unlock: .8, grille: .8, steps: .8, stall: .75, starter: .9, cough: .9, catch: 1, relay: .7, carDoor: .85, carOpen: .8, gasp: 1, sigh: 1, whisper: .9, wake: 1, bird: .32, crow: .30, glass: 1, thud: 1, trip: .8, click: .7, crank: .8, pick: .8, keys: .8, drawerOpen: .7, drawerShut: .7, match: 1, puff: .5, shutter: .9, beep: 7, dial: 6 };
 // beds: which loops, how loud, and how wide they sit
 const BEDS = { wind: ['wind', .85, .8], howl: ['howl', .55, .5], leaves: ['leaves', .45, .9], crickets: ['crickets', .42, .8], rain: ['rain', 1.3, .9], rainIn: ['rainIn', 1.1, .7], rainCar: ['rainCar', 1, .5], fire: ['fire', 1, 0], engine: ['engine', 1.5, 0], idle: ['idle', 1.2, 0], tyres: ['road', 2.0, .5], pant: ['pant', 1.2, 0], breath: ['breath', .7, 0], falling: ['fall', 2.2, .7] };
 // some of the clips do double duty, faster or slower

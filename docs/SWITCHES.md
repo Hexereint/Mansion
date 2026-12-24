@@ -22,6 +22,7 @@ Every room but the meadow room has one. None of them works. To make one work, co
 - `1:Stair A`
 - `1:Stair B`
 - `1:Stair C`
+- `1:Store`
 - `1:Washroom`
 - `1:Wine store`
 
@@ -56,6 +57,7 @@ Every room but the meadow room has one. None of them works. To make one work, co
 - `1.5:Stair A`
 - `1.5:Stair B`
 - `1.5:Stair C`
+- `1.5:Store`
 - `1.5:Study`
 - `1.5:Sun parlour`
 - `1.5:Trophy room`
@@ -79,7 +81,6 @@ Every room but the meadow room has one. None of them works. To make one work, co
 - `2:Guest room 11`
 - `2:Guest room 12`
 - `2:Guest room 1`
-- `2:Guest room 2`
 - `2:Guest room 3`
 - `2:Guest room 4`
 - `2:Guest room 5`
@@ -89,6 +90,7 @@ Every room but the meadow room has one. None of them works. To make one work, co
 - `2:Guest room 9`
 - `2:Hall`
 - `2:Ironing room`
+- `2:Landing`
 - `2:Linen room`
 - `2:Linen store`
 - `2:Music nursery`
@@ -100,7 +102,9 @@ Every room but the meadow room has one. None of them works. To make one work, co
 - `2:Reading nook`
 - `2:Sewing room`
 - `2:Stair A`
+- `2:Stair B`
 - `2:Stair C`
+- `2:Store`
 - `2:Toy room`
 - `2:Trunk room`
 - `2:Tutor's room`
@@ -155,6 +159,7 @@ Every room but the meadow room has one. None of them works. To make one work, co
 - `3:Stair C`
 - `3:Stamp room`
 - `3:Storage`
+- `3:Store`
 - `3:Toy room`
 - `3:Trophy room`
 - `3:Trunk store`
@@ -182,6 +187,7 @@ Every room but the meadow room has one. None of them works. To make one work, co
 - `4:Herbarium`
 - `4:Ink room`
 - `4:Lamp room`
+- `4:Landing`
 - `4:Ledger vault`
 - `4:Library`
 - `4:Locked study`
@@ -198,7 +204,6 @@ Every room but the meadow room has one. None of them works. To make one work, co
 - `4:Printing room`
 - `4:Records`
 - `4:Relic store`
-- `4:Reliquary`
 - `4:Salt room`
 - `4:Scale room`
 - `4:Scriptorium`
@@ -235,11 +240,11 @@ Every room but the meadow room has one. None of them works. To make one work, co
 - `5:Lace room`
 - `5:Lady's bath`
 - `5:Lady's chamber`
+- `5:Landing`
 - `5:Letter desk`
 - `5:Letter room`
 - `5:Linen press`
 - `5:Maid's room`
-- `5:Master bath`
 - `5:Master bedchamber`
 - `5:Music parlour`
 - `5:Night linen`
@@ -255,6 +260,7 @@ Every room but the meadow room has one. None of them works. To make one work, co
 - `5:Silver room`
 - `5:Snug`
 - `5:Stair A`
+- `5:Stair B`
 - `5:Study annex`
 - `5:Sun room`
 - `5:Tea nook`

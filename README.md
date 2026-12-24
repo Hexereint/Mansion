@@ -37,7 +37,9 @@ Desktop browser with keyboard, mouse and WebGL 2.
 - The mansion is built and sent to the graphics card behind the title, the drive and the walk, a few thousandths of a second per frame. If a slow machine is not ready when the car stops, the stop lasts up to 7 seconds longer.
 - Autosaves. Death puts you back at the latest one. You can walk out, go back to the car and leave at any time.
 
-The way up: grand stairs, then stair A on the west side, which climbs all the way to floor 5. Stair C on the east side goes to floor 4. Stair B is a third way between floors 3 and 4.
+The way up, on floors numbered 1 to 6 as in the plan of the route (the code and the anomalies still use the old names 1, 1.5, 2, 3, 4 and 5): grand stairs from 1 to 2, stair C to 3, across floor 3, stair A to 4, the front corridor and the long corridor on the east side to the back, stair B to 5, the long corridor on the west side to the front, stair A to 6. The way down: stair B from 6 to 1, the kitchen's back door, the hedge maze, the glasshouse on the right and out at the front. Everything else that leads up or down is blocked: by furniture, broken steps or folding grilles.
+
+Five keys open the way, always in the same rooms: black iron (Cloak room, 2) for stair C, red tin (Nursery, 3) for stair A to 4, old iron (Key room, 4) for stair B to 5, brass with a cross (Vestry, 5) for stair A to 6, silver with a lyre (Music parlour, 6) for the whole way out. Four small keys with a paper tag open the supply rooms, and lie in a different room each game. Every supply room holds a battery. Keys are never lost: death and old saves both leave the player with every key they need.
 
 The mansion has no working lights. Batteries (rare), boxes of matches, candles, candle holders and letters lie about in a few rooms, in some drawers and wardrobes, and under some beds. A box of matches and a candle always lie on the small table beside the grand stairs. Four rooms are locked, and each key lies in another room; nothing behind them is needed to reach the top. The letters have nothing written in them yet.
 
@@ -66,11 +68,14 @@ Debug mode: up, up, down, down, left, right, left, right on the arrow keys, then
 - `data/dialogue.json`: every line, with the number of its recording in `public/s/voice`. `python3 -I tools/bake/voice.py <folder>` turns new recordings into what the game loads.
 - `data/layout.json`: rooms, doors and stairs, taken from the floor plans by `tools/extract-plan.mjs`.
 - `tools/bake/`: works out the stored light and surfaces in `public/g` and `public/t`. The `.bin` files are written by `tools/bake/pack.py` and read by `src/core/pack.js`: lists of numbers, squeezed without losing anything. `python3 tools/bake/torches.py` turns the torch models into what the game loads, and `tools/bake/car.py` and `tools/bake/characters.py` do the same for the car and for the figures in the mirrors. After changing a hand or torch, run `npm run build && node tools/bake/hold.mjs`, then build again. `tools/bake/sound.py` downloads, cuts and levels the recordings into `public/s/sounds.bin` and writes `docs/SOUNDS.md`; what to cut and how loud is listed in the script, and how loud each is played is at the top of `src/core/audio.js`.
+- `src/world/blocks.js`: grilles, broken steps and piles of furniture. `src/world/keys.js`: what each key looks like. `src/game/deal.js`: where the supply keys, candles and holders lie in a new game.
 - `src/world/recipes.js`: one line per room saying what it is furnished with.
 
 ## Where the plans needed a decision
 
-- Stair B: floors 3 and 4 do not line up on the plan, so it uses a short fade.
+- Stair B is one straight stairwell through all six floors, behind double doors, where the plan of the route puts it. `tools/route-layout.mjs` makes the changes to the floor plans that the route needs.
+- The stairs at the front open through arches about 2 m wide on the lines the walls already had, a little to the side of where the drawing has them. The furniture beside stair C on floor 3 stands further left for the same reason.
+- Floor 3's front row of small rooms stays, though the drawing of the route leaves it out.
 - The dashed kitchen door is a real double door.
 - The greenhouses follow the floor plan's width, not the side view's.
 - The outside walls have some extra windows with no room behind them, so no side is blank.
@@ -85,7 +90,9 @@ node tests/voice.mjs                   # every spoken line has its recording, an
 node tests/loading.mjs                 # the drive hides the loading: rooms ready in time, in small slices, nothing pops in
 node tests/peek.mjs                    # the lit window is hidden from most of the path and shows in a few places
 node tests/carry.mjs                   # controls, inventory, dropping, physics, wardrobes, crouching, the ending by car
-node tests/stairs.mjs                  # both side stairs, every floor, up and down
+node tests/stairs.mjs                  # stairs A, B and C, every flight that can be used, up and down, and that the rest cannot be passed
+node tests/route.mjs                   # which floors can be reached with which keys, where the supply keys land over many games
+node tests/keys.mjs                    # taking and using every key, death, saves, old saves
 node tests/figures.mjs                 # who stands in the mirrors
 node tests/debug.mjs                   # the debug mode, and that a refresh clears it
 node tests/anom-*.mjs                  # one file for each anomaly, their sounds and what is said
