@@ -1,0 +1,36 @@
+// 16. Paranoia Peripheral. After a long time in the house, when the torch has pointed one way for a while, somebody dark without feet
+// comes walking at the edge of sight. Never in the middle of it, and gone the instant the light or the eye turns to him.
+import * as THREE from 'three';
+import { Anomaly } from './anomaly.js';
+import { v3 } from './kit.js';
+import { clamp, lerp } from '../core/util.js';
+const DEG = Math.PI / 180;
+// Black on black would not be seen at all: his outline catches a trace of what the room gives back from the torch, the rest of him nothing
+const gloom = { value: 0 }, dark = new THREE.ShaderMaterial({ uniforms: { k: gloom }, vertexShader: '#include <common>\n#include <skinning_pars_vertex>\nvarying vec3 n,v; varying float h; void main(){ vec3 transformed=position, objectNormal=normal;\n#include <skinbase_vertex>\n#include <skinnormal_vertex>\n#include <skinning_vertex>\n vec4 p=modelViewMatrix*vec4(transformed,1.); n=normalize(normalMatrix*objectNormal); v=-p.xyz; h=(modelMatrix*vec4(transformed,1.)).y-modelMatrix[3].y; gl_Position=projectionMatrix*p; }', fragmentShader: 'uniform float k; varying vec3 n,v; varying float h; void main(){ float r=pow(1.-abs(dot(normalize(n),normalize(v))),1.6); gl_FragColor=vec4(vec3(1.,.97,.9)*(r*.35+.45)*k*smoothstep(.05,.75,h),1.); }' });
+export class Peripheral extends Anomaly {
+  id = 'peripheral'; n = 16; name = 'Paranoia Peripheral'; where = 'Anywhere, after a long time inside'; figures = ['shade'];
+  constructor(A) { super(A); this.dir = v3(); this.reset(); }
+  reset() { this.on = false; this.hold = 0; this.next = 0; this.fig?.show(false); this.A.over(this); }
+  body() { if (!this.fig && (this.fig = this.kit.spawn('shade'))) { for (const m of this.fig.parts.dark) if (m.layers.mask & 1) m.material = dark; this.fig.shadow(false); } return this.fig; }
+  half() { const c = this.g.camera; return Math.atan(Math.tan(c.fov * DEG / 2) * c.aspect) / DEG; } // half the width of the picture, in degrees
+  // between the edge of the light and the edge of the picture
+  band() { const M = this.g.gear.M, h = this.half(), a = Math.max(this.v.inner, M && M.half < 90 ? M.half * this.v.cone : 0); return [Math.min(a, h - 3), h + 2]; }
+  angle(p) { const c = this.kit.eye, y = Math.atan2(-(p.x - c.x), -(p.z - c.z)); let q = (y - this.g.camera.rotation.y) % (Math.PI * 2); if (q > Math.PI) q -= Math.PI * 2; if (q < -Math.PI) q += Math.PI * 2; return q / DEG; }
+  place(near = 0) {
+    const [a, b] = this.band(), v = this.v, y = this.p.y, id = this.P.space, sp = [1, -1]; if (Math.random() < .5) sp.reverse(); if (b - a < 4) return null;
+    for (const d of [7.5, 6.5, 5.5, 4.6, 3.8, 3.1, 2.6]) if (d >= near) for (const s of sp) for (const k of [.45, .6, .3, .8]) { const q = this.g.camera.rotation.y + s * lerp(a, b - 2, k) * DEG, x = this.p.x - Math.sin(q) * d, z = this.p.z - Math.cos(q) * d; if (this.H.idAt(x, z, y + .1) !== id || !this.kit.free(x, z, y, .3) || !this.kit.walk(v3(x, y, z), v3(lerp(x, this.p.x, .5), y, lerp(z, this.p.z, .5)), y, .25)) continue; const e = v3(x, y + 1.3, z); if (!this.kit.clear(this.kit.eye, e)) continue; return v3(x, y, z); } return null;
+  }
+  update(dt, P) {
+    const v = this.v, G = this.g.gear; this.s.t = (this.s.t || 0) + (P.space ? dt : 0); if (!this.on) {
+      if (!(G.k > .5) || !P.space || G.M?.half > 90) { this.hold = 0; return; } if (G.dir.angleTo(this.dir) > v.steady * DEG) { this.dir.copy(G.dir); this.hold = 0; } else this.hold += dt; this.next -= dt; if (this.s.t < v.after || this.hold < v.hold || this.next > 0) return; this.next = 1.5; if (!this.A.turn(this)) return; const q = this.body() && this.place(); if (!q) return this.A.over(this); return this.come(q); }
+    this.t += dt; gloom.value = v.gloom * Math.min(1, G.k) * clamp(this.t * 1.2); const p = this.pos, dx = P.p.x - p.x, dz = P.p.z - p.z, d = Math.hypot(dx, dz), a = Math.abs(this.angle(p)), wide = Math.atan(.28 / Math.max(d, .3)) / DEG, [in_, out] = this.band();
+    if (a - wide < in_ * .93 || this.kit.beam(v3(p.x, this.kit.eye.y, p.z)) < .98 || a > out + 14 || d < v.nearest || this.t > v.time || this.t > 1 && !(G.k > .1)) return this.vanish([a, wide, in_, this.kit.beam(v3(p.x, this.kit.eye.y, p.z)), d]);
+    const nx = p.x + dx / d * v.speed * dt, nz = p.z + dz / d * v.speed * dt; if (!this.kit.free(nx, nz, p.y, .2)) return this.vanish('blocked'); p.x = nx; p.z = nz; this.ph += v.speed * dt / .62 * Math.PI; this.fig.pose('stand').stride(this.ph, .8, .22); this.fig.put(p.x, p.y + .02, p.z, Math.atan2(dx, dz));
+  }
+  come(q) { this.on = true; this.pos = q; this.t = 0; this.ph = 0; this.fig.pose('stand').put(q.x, q.y + .02, q.z, Math.atan2(this.p.x - q.x, this.p.z - q.z), this.P.space).show(); this.s.n = (this.s.n || 0) + 1; }
+  vanish(why) { this.why = why; this.fig.show(false); this.on = false; this.hold = 0; this.next = lerp(...this.v.every, Math.random()); this.A.over(this); }
+  trigger() {
+    if (!this.body()) return false; const g = this.g, P = this.P, G = g.gear; g.S.torchOn = true; G.k = 1; G.prof(); this.A.turn(this); const turn = near => { for (let i = 0; i < 24; i++) { P.yaw += Math.PI / 12; P.pitch = 0; P.camera(0); this.kit.look(); const q = this.place(near); if (q) { G.dir.set(0, 0, -1).applyQuaternion(g.camera.quaternion); this.come(q); return true; } } return false; };
+    if (P.space && turn(4.5)) return true; this.go(0, 13, 2, 0); this.H.furnish(this.H.S(P.space)); this.H.show(this.H.flood()); return turn(4.5) || turn(0);
+  }
+}

@@ -11,7 +11,8 @@ import { clamp, damp } from '../core/util.js';
 import { Sleeper } from './sleeper.js';
 import { RedGirl } from './redgirl.js';
 import { Footsteps } from './footsteps.js';
-const ALL = [Sleeper, RedGirl, Footsteps];
+import { Peripheral } from './peripheral.js';
+const ALL = [Sleeper, RedGirl, Footsteps, Peripheral];
 const V = new THREE.Vector3();
 export class Anomalies {
   constructor(g) { this.g = g; this.kit = new Kit(g); this.all = ALL.map(C => new C(this)); this.by = Object.fromEntries(this.all.map(a => [a.id, a])); this.list = this.all.map(({ id, n, name, where }) => ({ id, n, name, where })); this.figures = [...new Set(this.all.flatMap(a => a.figures || []))]; this.last = -999; this.err = {}; }

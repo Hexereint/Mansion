@@ -203,6 +203,10 @@
     "footsteps": {
       "_about": "climbed: metres of height before it can start. chance: for each climb after the first time. from: how far below they begin. every: seconds between steps at the start and at the end. hush: how loud the rest of the house stays while it is quiet, for 'silence' seconds.",
       "climbed": 0.8, "chance": 0.3, "time": 4.6, "from": 17, "every": [0.36, 0.17], "silence": 3.4, "hush": 0.12
+    },
+    "peripheral": {
+      "_about": "after: seconds inside the house before the first. steady: degrees the torch may drift and still count as held one way, for 'hold' seconds. inner: degrees from the middle of the picture he keeps away. cone: the same as a part of the torch's own cone. every: seconds until the next. gloom: how much of the room's light his outline gives back.",
+      "after": 1200, "steady": 9, "hold": 9, "inner": 30, "cone": 1.06, "speed": 0.55, "nearest": 1.5, "time": 9, "every": [90, 240], "gloom": 0.032
     }
   },
   "stamina": {
