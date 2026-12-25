@@ -1,8 +1,8 @@
 // The arms: node tests/rig.mjs [dir with ref_<id>_<pose>.bin from Blender]. Bones keep their length, the wrist gets where it should, nothing is torn
-import fs from 'node:fs'; import { parse, solve, skin } from '../src/gfx/rig.js';
+import fs from 'node:fs'; import zlib from 'node:zlib'; import { parse, solve, skin } from '../src/gfx/rig.js';
 const ref = process.argv[2]; let bad = 0; const ok = (c, t) => { if (!c) { bad++; console.log('NOT OK', t); } }, d = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 for (const id of ['rationalist', 'stranger', 'coward']) {
-  const b = fs.readFileSync(new URL(`../public/t/arm_${id}.bin`, import.meta.url)), arm = parse(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); ok(arm.f.every(i => i < arm.nv), id + ' corners');
+  const b = zlib.gunzipSync(fs.readFileSync(new URL(`../public/t/arm_${id}.bin`, import.meta.url))), arm = parse(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); ok(arm.f.every(i => i < arm.nv), id + ' corners');
   for (const [name, P] of Object.entries(arm.poses)) {
     const s = solve(arm, name), S = P.shoulder ?? arm.shoulder, t = Object.fromEntries(arm.bones.map((k, i) => [k, s.t[i]])), m = skin(arm, s), l = skin(arm, s, -1); let far = 0;
     ok(Math.abs(d(S, s.elbow) - arm.up) < 1e-4, `${id} ${name} upper arm ${d(S, s.elbow)}`); ok(Math.abs(d(s.elbow, t.hand) - arm.fore) < 2e-3, `${id} ${name} forearm ${d(s.elbow, t.hand)} for ${arm.fore}`); ok(s.reach < .98, `${id} ${name} reach ${s.reach}`); ok(name === 'rest' || s.reach < .88, `${id} ${name}: the elbow is too straight, reach ${s.reach}`); ok(name === 'rest' || name === 'wheel' || P.view?.length === 3, `${id} ${name} has no view`); ok(name !== 'crank' || P.view.join() === arm.poses.wind.view.join(), id + ': the winding hand is moved unlike the torch'); ok(m.p.every(Number.isFinite) && m.n.every(Number.isFinite), `${id} ${name} numbers`);

@@ -17,7 +17,7 @@ export function itemGeo(e, k, mesh) {
   else if (k === 'battery') { for (const [x, z] of [[.012, -.020], [.062, -.028]]) { q.mat('plain', 0xa83022); q.cyl(x, -.012, z, .024, .024, .1, 20); q.mat('plain', 0x17181a); q.cyl(x, -.008, z, .0245, .0245, .030, 20, { caps: false }); q.mat('metal', 0xc8c4b8); q.cyl(x, .088, z, .009, .009, .007, 12); q.cyl(x, -.013, z, .0215, .0215, .002, 16); } e.add(mesh(q)); }
   else if (k === 'letter') { q.push(.032, .035, -.003, -.02, -.10, .06); q.mat('paper', 0xe8dcc0); q.box(0, -.05, 0, .15, .1, .0025, { b: 0 }); q.mat('linen', 0xd8caa8); for (const s of [-1, 1]) q.quad([-.075, .05 * s, .0016], [.075, .05 * s, .0016], [.004, .002, .003], [-.004, .002, .003]); q.mat('plain', 0x6a1414); q.push(0, .003, .002, 0, Math.PI / 2); q.ball(0, 0, 0, .009, 14, .35); q.pop(); q.pop(); e.add(mesh(q)); }
   else if (k === 'key') U.make = mesh; // which one: see showKey
-  else if (k === 'phone') { q.mat('plain', 0x101113); q.box(0, -.05, .01, .076, .155, .009, { b: .004 }); e.add(mesh(q)); }
+  else if (k === 'phone') { q.mat('plain', 0x101113); q.box(0, -.0775, 0, .076, .155, .009, { b: .004 }); e.add(mesh(q)); }
 }
 function wax(w) { const H = .154; w.mat('plain', 0xe2d8ba); w.lathe(0, 0, 0, [[0, 0], [.0088, 0], [.0088, H - .022], [.0083, H - .010], [.0062, H - .008], [0, H - .010]], 20); w.lathe(.0062, H * .74, .005, [[0, -.016], [.0022, -.012], [.0026, 0], [.0014, .014], [0, .016]], 8); w.lathe(-.0066, H * .56, .004, [[0, -.012], [.0019, -.008], [.0022, 0], [.0012, .010], [0, .013]], 8); w.mat('plain', 0x1a1612); w.tube([0, H - .011, 0], [.001, H, 0], .0009, .0007, 5); }
 // The keys all look different. Each is modelled the first time it is taken in hand: bow between the fingers, bit up

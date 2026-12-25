@@ -31,4 +31,17 @@ export function skin(arm, bones, mirror = 1) {
   }
   let g = f; if (mirror < 0) { g = new Uint16Array(f.length); for (let i = 0; i < f.length; i += 3) { g[i] = f[i]; g[i + 1] = f[i + 2]; g[i + 2] = f[i + 1]; } } return { p: P, n: N, uv, f: g };
 }
-const got = new Map(); export const loadArm = (id, base = './') => { if (!got.has(id)) got.set(id, fetch(`${base}t/arm_${id}.bin`).then(r => { if (!r.ok) throw Error('arm_' + id + ': ' + r.status); return r.arrayBuffer(); }).then(parse).catch(e => { got.delete(id); throw e; })); return got.get(id); };
+/** between two poses (a name, or what this gives back), k from 0 to 1: the wrist goes straight there, every joint turns the shortest way. swing: by how much the whole arm swings up about the shoulder */
+export function between(arm, a, b, k, swing = 0) {
+  const A = arm.poses[a] ?? a, B = arm.poses[b] ?? b, S = arm.shoulder, mix = (p, q) => p.map((v, i) => v + (q[i] - v) * k), q4 = (p, q) => { const s = p[0] * q[0] + p[1] * q[1] + p[2] * q[2] + p[3] * q[3] < 0 ? -1 : 1; return unit4(p.map((v, i) => v * (1 - k) + q[i] * s * k)); }, X = turn([1, 0, 0], swing), q = {}; for (const n in A.q) q[n] = q4(A.q[n], B.q[n]);
+  return { q, swivel: A.swivel + (B.swivel - A.swivel) * k, wrist: add(S, app(X, sub(mix(A.wrist, B.wrist), S))), R: rows(mul(X, quat(q4(toQuat(columns(A.R)), toQuat(columns(B.R)))))) };
+}
+const unit4 = a => { const l = Math.hypot(...a) || 1; return a.map(v => v / l); };
+export const toQuat = m => { const [[a, d, g], [b, e, h], [c, f, i]] = m, t = a + e + i; if (t > 0) { const s = Math.sqrt(t + 1) * 2; return [(h - f) / s, (c - g) / s, (d - b) / s, s / 4]; } if (a > e && a > i) { const s = Math.sqrt(1 + a - e - i) * 2; return [s / 4, (b + d) / s, (c + g) / s, (h - f) / s]; } if (e > i) { const s = Math.sqrt(1 + e - a - i) * 2; return [(b + d) / s, s / 4, (f + h) / s, (c - g) / s]; } const s = Math.sqrt(1 + i - a - e) * 2; return [(c + g) / s, (f + h) / s, s / 4, (d - b) / s]; };
+export const IDS = ['rationalist', 'stranger', 'coward'];
+export const RIG = { data: null, async load(base) { this.data = Object.fromEntries(await Promise.all(IDS.map(async id => { const r = await fetch(`${base}arm_${id}.bin`); if (!r.ok) throw Error('arm_' + id + ' ' + r.status); return [id, parse(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())]; }))); } };
+// into a batch of modelling, posed. side: 1 the right arm, -1 the left. move: added to every point
+export function arm(b, id, pose, side = 1, move = [0, 0, 0]) {
+  const A = RIG.data[id], m = skin(A, solve(A, pose), side), from = b.nv; b.mat(`arm_${id}`);
+  for (let i = 0; i < A.nv; i++) b.v(m.p[i * 3] + move[0] * side, m.p[i * 3 + 1] + move[1], m.p[i * 3 + 2] + move[2], m.n[i * 3], m.n[i * 3 + 1], m.n[i * 3 + 2], m.uv[i * 2], 1 - m.uv[i * 2 + 1]); for (const k of m.f) b.i.push(from + k); return b;
+}

@@ -102,6 +102,8 @@ def main(id, d):
     for n, r in (('candle', .0088), ('match', .0019)):
         g = h.grip(lambda p, r=r: rod(p, r, r, -.05, .15), [.10, .10, .97], [0, 1, 0], [-.0605, .0985, .018], pinch=True, fingers={k: dict(v) for k, v in four.items()}, thumb=dict(y=.004, hold=(0, 0, 1), start=[0, 5, 5, 5, 0])); put(n, g, stand(id, g, HA, [0, 1, 0], [0, 0, 1], range(-180, 180, 10), view=small))
     g = h.grip(lambda p: rod(p, .0085, .0085, -.2, .2), [0, .16, .98], [0, 1, 0], [-.030, .073, -.012], thumb=dict(y=.016, start=[0, 10, 10, 10, 0])); put('glow', g, stand(id, g, HA, [0, 1, 0], [0, 0, 1], range(-180, 180, 10), view=small))
+    # something flat, a letter or a key or the ring of a saucer: its face to the eyes, the rest of it reaching in toward the middle
+    g = h.grip(lambda p: rod(p, .0022, .0022, -.05, .15), [.10, .10, .97], [0, 1, 0], [-.0605, .0985, .018], pinch=True, fingers={k: dict(v) for k, v in four.items()}, thumb=dict(y=.004, hold=(0, 0, 1), start=[0, 5, 5, 5, 0])); put('show', g, stand(id, g, HA, [0, 1, 0], [-1, 0, 0], range(-50, 51, 5), view=small))
     # the wheel: along the rim, thumb up along it; its middle lies below, on the palm's far side
     g = h.grip(lambda p: rim(p[..., [1, 0, 2]] * [1, 1, 1]), [0, .22, .97], [.35, -.94, 0], [-.034, .073, -.002], thumb=dict(y=.040, start=[0, -5, 0, 0, 0])); put('wheel', g, wheel(id, g))
     if id == 'rationalist': g = h.grip(slab, [0, .95, .31], [-1, 0, 0], [-.030, .092, .006], press=-.002, fingers={n: dict(want=(0, .2, 1), start=[0, -8, 8, 8]) for n in H.FINGERS}, thumb=dict(y=.02, start=[0, -20, 0, 0, 0])); put('phone', g, stand(id, g, CAM(.0, -.03, -.30), [0, 1, .0], [0, 0, 1], [0]))

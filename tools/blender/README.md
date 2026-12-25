@@ -9,11 +9,11 @@ Rebuild (Python with bpy, numpy, scipy, scikit-image, pillow; D is any empty fol
     python tools/blender/pack.py D public/t
     node tests/rig.mjs
 
-Joining it to the game (`src/gfx/rig.js`; not done yet, nothing in the game loads it so far):
+Then `npm run build && node tools/bake/hold.mjs && npm run build`, for how the hands shade themselves.
 
-- `solve(arm, 'torch')` then `skin(arm, bones, 1 or -1)` gives the posed mesh in the frame of the eyes. `item` and `at` of a pose say how the thing held stands (turn by rows, place).
-- The arms are relaxed: the upper arm hangs, the elbow is bent and only the forearm reaches out. That is lower than the eyes see, so for the view from the eyes add the pose's `view` to every point (arm and item alike). Every pose has its own: the Rationalist carries the lantern at the belt and is moved further. Leave it out for the figure in the mirrors. The torch still points straight ahead.
-- `game/gear.js`: replace grip, carry, pinch and sleeve with this. `game/body.js`: leave out the old arm, cuff and hand pieces and draw the same posed arm on the figure, with the same pose name.
-- `world/car.js`: pose `wheel`, for the wheel standing straight; its `shoulder` is the seated one.
-- Left hand: solve as a right arm, mirror in x. Stranger's winding: right `wind`, left `crank`. Other small things: `match` or `candle`. Empty: `rest`.
-- Still to do in the game: the Rationalist washes out in the mirror, and `hold.bin` has to be baked again.
+In the game:
+
+- `src/gfx/rig.js` reads the arms and works a pose out: `solve` for the bones, `skin` for the mesh, `between` for the way from one pose to another. Everything is worked out as a right arm in the frame of the eyes (x right, y up, -z ahead); a left one is mirrored in x.
+- The arms are relaxed: the upper arm hangs, the elbow is bent and only the forearm reaches out. That is lower than the eyes see, so first person adds the pose's `view` to every point, arm and thing alike. The figure in the mirrors stands without it.
+- `src/game/limb.js`: an arm on its bones, and `lies`: where each thing is in the hand. `src/game/gear.js` builds first person from it, `src/game/body.js` the figure in the mirrors, `src/game/ghost.js` the double on the road, `src/world/car.js` the driver.
+- Poses: `torch`, `candle`, `match`, `glow`, `show` (letter, key, batteries, candle holder), `phone`, `wheel`, `rest`, and for the Stranger `wind` and `crank`.

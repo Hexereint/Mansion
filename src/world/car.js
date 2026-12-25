@@ -4,7 +4,8 @@ import * as THREE from 'three';
 import { Geo } from '../gfx/geo.js';
 import { MAT } from '../gfx/material.js';
 import { smooth, lerp } from '../core/util.js';
-import { onWheel, sleeve } from '../gfx/arms.js';
+import { RIG, skin, solve, columns } from '../gfx/rig.js';
+import { Limb } from '../game/limb.js';
 import { carPart } from '../gfx/carmodel.js';
 export const SEAT = new THREE.Vector3(-.37, 1.17, .20);
 const HUB = [-.37, .7995, -.27], TILT = -1.955; // the steering wheel: its middle, and how it leans (its own y runs away from the driver)
@@ -37,17 +38,14 @@ export function buildCar() {
       if(cabin>.5){ vec2 q=vec2(c.x,c.y+.02); float win=max(abs(q.x)-.40+q.y*.10,abs(q.y-.04)-.33); float hr=min(length((q-vec2(.27,-.30))*vec2(a,1.))-.30,length((q-vec2(-.27,-.30))*vec2(a,1.))-.30); float in_=max(smoothstep(-.012,.012,win),1.-smoothstep(-.012,.012,hr)); col=mix(col*.8,vec3(.006,.007,.009),in_); }
       col*=.72; col+=vec3(.010,.011,.013)*smoothstep(-.05,0.,edge); gl_FragColor=vec4(col,1.); }` })); m.position.set(x, y, z); m.rotation.set(rx, ry, 0, 'YXZ'); car.add(m); }; // v: where the middle of the glass looks (across, up) and how wide a view it holds
   glassAt(.222, .048, 0, 1.300, -.0775, 0, 0, [.10, .0, .62], 1); glassAt(.160, .098, -.985, 1.035, -.547, 0, 0, [.06, -.03, .55], 0); glassAt(.160, .098, .985, 1.035, -.547, 0, 0, [-.02, -.03, .7], 0);
-  // the driver's hands, at ten to two. They hold the rim and turn with it; the forearms run from the wrists to elbows that stay put
-  const drv = new THREE.Group(), grips = new THREE.Group(), arms = [], E = new THREE.Vector3(.235, -.26, .47), DOWN = new THREE.Vector3(0, 1, 0), tilt = new THREE.Matrix4().makeRotationX(TILT), W0 = new THREE.Vector3(), W1 = new THREE.Vector3(), QA = new THREE.Quaternion(); wheel.add(grips); drv.position.copy(wheel.position); car.add(drv);
-  const dim = (b, f) => { for (let i = 0; i < b.nv; i++) { const g = f(b.p[i * 3], b.p[i * 3 + 1], b.p[i * 3 + 2]); for (let e = 0; e < 3; e++) b.c[i * 3 + e] *= g; } }; // inside a car at dusk: the light comes in over the dash
+  // the driver's arms, at ten to two. The hands hold the rim and turn with it, and the elbows give way: the shoulders stay where they are
+  const drv = new THREE.Group(), arms = [], W = new THREE.Vector3(), AXIS = new THREE.Vector3(0, 1, 0).applyAxisAngle(new THREE.Vector3(1, 0, 0), TILT), T = new THREE.Matrix4(), hub = new THREE.Vector3(...HUB).sub(SEAT); drv.position.copy(SEAT); car.add(drv);
   const dress = S => {
-    for (const g of [grips, drv]) { g.traverse(o => o.isMesh && o.geometry.dispose()); g.clear(); } arms.length = 0; const b = new Geo(0), h = onWheel(b, .185, .0135, 1.0, S.id), v = new THREE.Vector3(); drv.wrist = new THREE.Vector3(...h.at); E.set(...h.dir).applyMatrix4(tilt).multiplyScalar(.5).add(v.copy(drv.wrist).applyMatrix4(tilt)); drv.userData.elbow = E.toArray();
-    dim(b, (x, y, z) => lerp(.13, .34, smooth(-.10, .16, v.set(x, y, z).applyMatrix4(tilt).y)));
-    const a = new Geo(0); sleeve(a, S.id, [0, 0, 0], [0, 1, 0], [0, 0, 1]); dim(a, (x, y) => lerp(.36, .16, smooth(0, .3, y)));
-    const hm = b.mesh(MAT.dbl, { dynamic: true }), am = a.mesh(MAT.dbl, { dynamic: true }); for (const s of [1, -1]) { const m = s > 0 ? hm : hm.clone(true), g = new THREE.Group(); g.scale.x = s; g.add(m); grips.add(g); const f = new THREE.Group(), n = new THREE.Group(); n.scale.x = s; f.add(s > 0 ? am : am.clone(true)); n.add(f); drv.add(n); arms.push([f, s]); } for (const g of [grips, drv]) g.traverse(o => { if (o.isMesh) o.receiveShadow = true; }); steer(wheel.rotation.y);
+    drv.clear(); for (const l of arms) l.dispose(); arms.length = 0; const A = RIG.data[S.id], P = skin(A, solve(A, 'wheel')).p, dim = i => { const y = P[i * 3 + 1] - hub.y, z = P[i * 3 + 2] - hub.z; return lerp(.13, .34, smooth(-.10, .16, y)) * lerp(1, .55, smooth(.05, .35, z)); }; // inside a car at dusk: the light comes in over the dash
+    for (const side of [1, -1]) { const l = new Limb(S.id, side, 0, { deep: true, dim }); arms.push(l); drv.add(l.root); } steer(wheel.rotation.y);
   };
-  const steer = t => { wheel.rotation.y = t; if (!drv.wrist) return; for (const [f, s] of arms) { W0.copy(drv.wrist).applyAxisAngle(DOWN, t * s).applyMatrix4(tilt); f.position.copy(W0); f.quaternion.setFromUnitVectors(DOWN, W1.copy(E).sub(W0).normalize()); } };
-  const driver = { get visible() { return drv.visible; }, set visible(v) { drv.visible = grips.visible = v; } };
+  const steer = t => { wheel.rotation.y = t; for (const l of arms) { const P = l.arm.poses.wheel, R = columns(P.R); T.makeRotationAxis(AXIS, t * l.side); const turn = v => W.fromArray(v).applyMatrix4(T).toArray(); l.set('wheel', { wrist: W.fromArray(P.wrist).sub(hub).applyMatrix4(T).add(hub).toArray(), R: R.map(turn) }); } };
+  const driver = { get visible() { return drv.visible; }, set visible(v) { drv.visible = v; } };
   const lm = MAT.glow(); lm.emissiveIntensity = 0; const lq = new Geo(0); lq.mat('plain', 0xfff0cf); carPart(lq, 'body', ['Projector', 'LED']); car.add(lq.mesh(lm, { dynamic: true }));
   car.traverse(o => { if (o.isMesh) { o.receiveShadow = true; } });
   return { group: car, wheel, needle, dials: hands, mirror: mu, driver, steer, dress, warn: warnM, gauges: gm, lamps: lm, glass };
