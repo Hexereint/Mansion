@@ -13,8 +13,8 @@ export const YARD = { x: 40, z0: -52, z1: 47, y: -.45 };  // fenced grounds roun
 export const PATH = [[12, 122.5], [7, 113], [13, 101], [26, 92], [28, 80], [15, 70], [1, 64], [-4, 56], [0, 46]];
 // the way out: from the front end of the right glasshouse, through a break in the garden wall, up to the road behind the car. Its last
 // steps run along behind the rail, so that nobody looks down it from the road
-export const WAY = [[20.9, 19.4], [21.6, 22.4], [25.2, 27.6], [28.4, 33.6], [29.6, 40.6], [30.4, 47], [33.4, 55.5], [40, 65], [43.4, 77], [42.6, 90], [38.6, 101.5], [37.6, 111], [34.4, 117.6], [30, 120.6], [27.4, 122.1]];
-export const CLIMB = { x: 27.4, z: 122.1, to: 124.7 }; // where the rail can be climbed, and how far onto the road that leads
+export const WAY = [[20.9, 19.4], [21.6, 22.4], [25.2, 27.6], [28.4, 33.6], [29.6, 40.6], [30.4, 47], [33.4, 55.5], [40, 65], [43.4, 77], [43.2, 90], [43.0, 101.5], [44.2, 110], [43.2, 117], [39.6, 120.7], [36.5, 122.1]];
+export const CLIMB = { x: 36.5, z: 122.1, to: 124.7 }; // where the rail can be climbed, 19 m behind the car, and how far onto the road that leads
 const cr = (a, b, c, d, t) => .5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t);
 const line = A => { const P = [], cum = [0]; let L = 0; for (let i = 0; i < A.length - 1; i++) for (let k = 0; k < 6; k++) { const g = j => A[clamp(i + j, 0, A.length - 1)]; P.push([cr(g(-1)[0], g(0)[0], g(1)[0], g(2)[0], k / 6), cr(g(-1)[1], g(0)[1], g(1)[1], g(2)[1], k / 6)]); } P.push(A[A.length - 1]); for (let i = 1; i < P.length; i++) cum.push(L += Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1])); return { P, cum, L }; };
 const near = ({ P, cum, L }, x, z) => { let b = 1e9, t = 0, px = x, pz = z; for (let i = 0; i < P.length - 1; i++) { const [ax, az] = P[i], [bx, bz] = P[i + 1], dx = bx - ax, dz = bz - az, k = clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz)); const d = Math.hypot(x - ax - dx * k, z - az - dz * k); if (d < b) { b = d; px = ax + dx * k; pz = az + dz * k; t = (cum[i] + (cum[i + 1] - cum[i]) * k) / L; } } return { d: b, t, x: px, z: pz }; };

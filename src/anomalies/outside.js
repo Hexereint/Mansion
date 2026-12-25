@@ -1,4 +1,4 @@
-// 20. Hand Outside. While somebody faces a window, tiny pebbles tick against the outside of the glass. Whoever then goes right up to it
+// 20. Hand Outside. While somebody faces a window, stones crack against the outside of the glass. Whoever then goes right up to it
 // to look out has a wet hand slap the pane in front of their face: only the print of it, never an arm, and the rain takes it away.
 import * as THREE from 'three';
 import { Anomaly } from './anomaly.js';
@@ -64,10 +64,10 @@ export class HandOutside extends Anomaly {
   end() { this.s.t = this.g.S.t; this.on = null; this.A.over(this); }
   // ---------------------------------------------------------------- the pebbles
   toss(q) {
-    const o = this.on, L = this.stones ??= Array.from({ length: 4 }, (_, i) => { const m = this.kit.prop(0, b => { b.mat('plain', [0x8d877a, 0x77736c, 0x9a9184, 0x6f6a60][i]); b.ball(0, 0, 0, .0085, 7); }, { cast: false }); m.scale.set(1.25, .75, 1); m.visible = false; return { m, v: v3(), t: 0 }; }), s = L.find(s => !s.m.visible); if (!s) return;
+    const o = this.on, L = this.stones ??= Array.from({ length: 4 }, (_, i) => { const m = this.kit.prop(0, b => { b.mat('plain', [0x8d877a, 0x77736c, 0x9a9184, 0x6f6a60][i]); b.ball(0, 0, 0, [.021, .026, .023, .029][i], 7) /* as big as walnuts: they are seen coming */; }, { cast: false }); m.scale.set(1.25, .75, 1); m.visible = false; return { m, v: v3(), t: 0 }; }), s = L.find(s => !s.m.visible); if (!s) return;
     const r = this.rel(q), [a, b] = q.gaps.map(g => [Math.abs(clamp(r.u, ...g) - r.u) + Math.random() * .5, g]).sort((x, y) => x[0] - y[0])[0][1], h = 1.12 + Math.random() * .45, hit = q.at(a + Math.random() * (b - a), PANE - .012, h); s.hit = hit; s.q = q; s.k = Math.random() - .5; s.t = -.16; s.m.position.copy(hit); s.m.visible = true; s.rang = 0; o.n++; this.fly(0);
   }
-  fly(dt) { for (const s of this.stones ?? []) { if (!s.m.visible) continue; s.t += dt; if (s.t >= 0 && !s.rang) { s.rang = 1; this.kit.play('pebble', s.hit, .8, { ref: 1.6 }); } const t = s.t, n = s.q.n, X = s.q.w.ax === 'x', out = t < 0 ? -t * 7.5 : t * 1.5, down = t < 0 ? t * 2.2 : t * .35 - 4.9 * t * t, side = (t < 0 ? t * 1.2 : t * .7) * s.k; s.m.position.set(s.hit.x - n.x * out + (X ? side : 0), s.hit.y + down, s.hit.z - n.z * out + (X ? 0 : side)); s.m.rotation.set(t * 19, t * 11, t * 7); if (t > .75) s.m.visible = false; } }
+  fly(dt) { for (const s of this.stones ?? []) { if (!s.m.visible) continue; s.t += dt; if (s.t >= 0 && !s.rang) { s.rang = 1; this.kit.play('pebble', s.hit, this.v.loud, { ref: 3.2 }); } const t = s.t, n = s.q.n, X = s.q.w.ax === 'x', out = t < 0 ? -t * 7.5 : t * 1.5, down = t < 0 ? t * 2.2 : t * .35 - 4.9 * t * t, side = (t < 0 ? t * 1.2 : t * .7) * s.k; s.m.position.set(s.hit.x - n.x * out + (X ? side : 0), s.hit.y + down, s.hit.z - n.z * out + (X ? 0 : side)); s.m.rotation.set(t * 19, t * 11, t * 7); if (t > .75) s.m.visible = false; } }
   // ---------------------------------------------------------------- the hand
   slap(q, r, e) {
     const o = this.on; o.hand = 1; o.t = 0; const [a, b] = q.gaps.map(g => [Math.abs(clamp(r.u, ...g) - r.u), g]).sort((x, y) => x[0] - y[0])[0][1], pit = Math.max(0, -this.P.pitch), y = clamp(e.y - q.y - .02 - Math.min(.30, Math.tan(Math.min(pit, 1.1)) * r.d * .55), SILL + .22, SILL + .85 - .15), W = .25, HH = W * 1.25 / .70;

@@ -136,8 +136,8 @@ export class Outdoors {
       for (let k = 0; k < 9; k++) { const [x, z] = beside(i, R(), s * R.range(1.0, 3.6)), d = wayAt(x, z).d, q = R(), v = R(); if (z < 47.5 && T(x, z) || z < 20.5 || d < .95 || roadD(x, z) > -5.7) continue; const kd = d > 1.5 && q < .5 ? 'bush' : q < .7 ? 'bram' : q < .88 ? 'fern' : 'tuft', n1 = Math.min(.8 + v * .8, clear(kd, 1.7, d + .3)); if (n1 >= .3) lay(kd, x, z, n1, turn(), tint()); }
     }
     // its mouth: brush right up to the rail, so that from the road there is nothing there but more of the same
-    for (let i = 0; i < 46; i++) { const x = R.range(23.6, 33), z = R.range(117, 122.6), d = wayAt(x, z).d, q = R(); if (d < .75 || z > 121.6 && Math.abs(x - CLIMB.x) < 1.0) continue; const k = d > 1.5 && q < .7 ? 'bush' : q < .75 ? 'fern' : 'tall'; lay(k, x, z, k === 'tall' ? R.range(.8, 1.3) : Math.min(R.range(1, 1.7), clear(k, 1.7, d + .35) || .5), turn(), tint()); }
-    for (const x of [26.7, 27.25, 27.9, 28.4]) lay('tall', x, 122.75 + R() * .1, R.range(.7, .9), turn(), tint());
+    for (let i = 0; i < 46; i++) { const x = CLIMB.x + R.range(-3.8, 5.6), z = R.range(117, 122.6), d = wayAt(x, z).d, q = R(); if (d < .75 || z > 121.6 && Math.abs(x - CLIMB.x) < 1.0) continue; const k = d > 1.5 && q < .7 ? 'bush' : q < .75 ? 'fern' : 'tall'; lay(k, x, z, k === 'tall' ? R.range(.8, 1.3) : Math.min(R.range(1, 1.7), clear(k, 1.7, d + .35) || .5), turn(), tint()); }
+    for (const x of [-.7, -.15, .5, 1.0]) lay('tall', CLIMB.x + x, 122.75 + R() * .1, R.range(.7, .9), turn(), tint());
   }
   // the grounds, gone wild: long grass in drifts, brush against every wall, a few young trees. Its own dice, so the path stays as it was
   yard(put, under) {

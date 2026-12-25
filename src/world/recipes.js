@@ -19,7 +19,7 @@ Cold store|tile_white|tile_white|f~|fridge rack:food shelf:food|crates|calendar|
 Main lounge|wp_green/wood_dark|floor_oak+rug_red|-|fireplace:lit sofa:throw armchair sidetable:lamp bookcase|table:tea|land clock face|magazines i:books i:shoes
 Washroom|tile_green|tile_check|f|bath wardrobe basin toilet basketL|chair|mirror towel|mop i:shoes
 Kitchen|tile_white|tile_check|p|counter:kitchen stove sink fridge|dining:kitchen|pans calendar shelf:spices|i:basket
-Serving room|wp_cream/wood_dark|floor_oak|x|sideboard:plates sideboard:silver shelf:china counter:china|table:china|bells still|i:basket i:plate
+Serving room|wp_cream/wood_dark|floor_oak|x|sideboard:plates sideboard:silver shelf:china counter:china|table:china|bells still|i:basket
 Billiard room|wp_green/wood_dark|carpet_green|l|armchair:leather sideboard:bottles chair bookcase|billiard|board antlers land|magazines i:cup
 Music room|wp_red/wood_dark|parquet+rug_red|-|piano cello musicstand sofa sidetable:lamp shelf:instruments|musicstand chair chair|face shelf:instruments clock|cello i:paper i:paper
 Sun parlour|plaster/wood_paint|tile_terra|x|chaise plants plants armchair|table:tea|tree|plantbig plantbig i:pot
@@ -39,7 +39,7 @@ Sewing store|wp_cream|floor_worn|b|shelf:yarn sewing mannequin rack:linen|table:
 Electrical room|brick|stone|b|-|-|-|-
 Record room|wp_cream/wood_dark|floor_worn|x|shelf:reels shelf:papers gramophone rack:papers desk:papers|table:reels chair|board clock|i:reel i:reel cartons i:paper
 Drinks room|wp_red/wood_dark|floor_dark|-|sideboard:bottles case:bottles rack:wine sofa:leather sidetable:lamp|table:bottles barrel|land mirror|i:bottle i:bottle crates
-Dining hall|wp_gold/wood_dark|parquet|c~|fireplace sideboard:silver sideboard:plates clock case:china plantbig|dining:candles dining:china|facebig land facebig|i:plate
+Dining hall|wp_gold/wood_dark|parquet|c~|fireplace sideboard:silver sideboard:plates clock case:china plantbig|dining:candles dining:china|facebig land facebig|
 Guest room|wp_floral|carpet_blue|-|bed:made night:lamp wardrobe chest chair|-|land small|suitcases i:shoes i:book
 Linen store|plaster/wood_paint|floor_worn|b|shelf:linen rack:linen|table:linen|calendar|basketL i:linen mop
 2:Trunk room|plaster|floor_worn|x|trunk trunk shelf:boxes suitcases|crates|board|cartons i:box suitcases
@@ -101,7 +101,7 @@ Match store|plaster|floor_worn|b~|shelf:boxes rack:candles chest:candles|-|calen
 Brandy room|stone_dark|stone|x|rack:wine case:bottles sideboard:bottles|barrel|mirror land|i:bottle crates
 3:Sewing store|wp_cream|floor_worn|x|sewing shelf:yarn mannequin rack:linen|table:thread|board|basketL i:yarn mannequin
 3:Map room|wp_cream/wood_dark|floor_oak+rug_blue|-|desk:papers+lamp globe rack:papers case:papers|table:papers|map map|i:paper i:paper i:paper
-China store|wp_blue|floor_oak|x|case:china shelf:china sideboard:china|-|plates|crates i:plate
+China store|wp_blue|floor_oak|x|case:china shelf:china sideboard:china|-|plates|crates
 Silver room|wp_gold/wood_dark|floor_dark|x|case:silver sideboard:silver safe vitrine:silver|table:silver|mirror|crates i:silver
 Spice store|plaster|tile_terra|b|shelf:spices shelf:jars counter:spices|-|shelf:spices calendar|sacks i:basket
 Kettle room|tile_white|tile_check|b|stove counter:tea shelf:tea|-|pans|i:pan i:basket
@@ -159,7 +159,7 @@ Workshop|brick|floor_worn|b|counter:tools rack:tools shelf:tools ropes easel|tab
 Herb store|plaster|tile_terra|x|shelf:herbs rack:herbs counter:jars|-|still|sacks i:basket
 Coil room|brick|floor_worn|b~|ropes rack:tools shelf:reels|crates|board|i:reel i:tool
 Slide room|wood_dark|floor_worn|x|projector shelf:reels chest:boxes|chair chair|-|i:box i:reel
-Plate room|wp_blue|floor_worn|x|case:plates shelf:plates sideboard:plates|table:plates|plates plates|crates i:plate
+Plate room|wp_blue|floor_worn|x|case:plates shelf:plates sideboard:plates|table:plates|plates plates|crates
 Bell room|plaster|floor_worn|x|shelf:bells vitrine:bells chest:bells|table:bells|bells bells|i:bell crates
 Cage room|brick|floor_worn|x|cage cage shelf:birds|cage|hooks|sacks i:basket
 Tool store|brick|stone|b|rack:tools shelf:tools ropes|barrel|board|tub i:tool i:tool mop
@@ -195,7 +195,7 @@ Dressing room|wp_rose|carpet_blue|-|vanity:lamp gowns wardrobe mirrorstand scree
 Lady's chamber|wp_floral|carpet_blue|-|wardrobe vanity:dead chest chaise|-|facebig small cluster|i:shoes i:book basketL i:hatbox
 Private study|wp_green/wood_dark|floor_dark+rug_red|-|desk:papers+lamp bookcase bookcase armchair:leather globe case:curios|table:books|face map clock|i:books i:paper i:paper
 Private sitting room|wp_gold/wood_dark|floor_oak+rug_blue|-|fireplace sofa:throw armchair sidetable:lamp tv:off bookcase|table:tea|mirrorbig facebig cluster|magazines i:cup i:books
-Private dining|wp_red/wood_dark|parquet|c~|sideboard:silver case:china clock chair|dining:candles|land still|i:plate i:cup
+Private dining|wp_red/wood_dark|parquet|c~|sideboard:silver case:china clock chair|dining:candles|land still|i:cup
 Lady's bath|tile_green|tile_mosaic|x|bath basin toilet screen chest:perfume|chair|mirror towel towel|basketL i:shoes
 Boudoir|wp_rose|carpet_red|-|vanity:lamp chaise screen wardrobe|table:perfume|mirror small|i:shoes i:gloves
 Sun room|plaster/wood_paint|tile_terra|x|chaise plants plants|table:tea|tree|plantbig i:pot

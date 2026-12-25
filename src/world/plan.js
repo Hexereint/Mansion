@@ -41,7 +41,7 @@ export const grandY = (x, z) => { const g = GRAND; if (x < g.x0 || x > g.x1 || z
 // Walls: every room edge, with the space on either side and the openings in it.
 export function walls(f) {
   const L = new Map(); const add = (ax, at, a, b) => { let k = null; for (const q of L.keys()) if (q[0] === ax && (Math.abs(+q.slice(1) - at) < .001 || Math.abs(+q.slice(1) - at) < .07 && L.get(q).some(i => i[0] < Math.max(a, b) + 1 && i[1] > Math.min(a, b) - 1))) k = q; /* two lines a few centimetres apart are one wall, but only where they meet */ if (!k) L.set(k = ax + at, []); L.get(k).push([Math.min(a, b), Math.max(a, b)]); };
-  for (const r of [...FL[f].rooms, B, ...(FL[f].solid || []).map(([x0, z0, x1, z1]) => ({ x0, z0, x1, z1 }))]) { add('x', r.z0, r.x0, r.x1); add('x', r.z1, r.x0, r.x1); add('z', r.x0, r.z0, r.z1); add('z', r.x1, r.z0, r.z1); }
+  for (const r of [...FL[f].rooms.filter(r => !r.gone), B, ...(FL[f].solid || []).map(([x0, z0, x1, z1]) => ({ x0, z0, x1, z1 }))]) { add('x', r.z0, r.x0, r.x1); add('x', r.z1, r.x0, r.x1); add('z', r.x0, r.z0, r.z1); add('z', r.x1, r.z0, r.z1); }
   if (f === 0) for (let i = 0; i < KPOLY.length; i++) { const [a, b] = KPOLY[i], [c, d] = KPOLY[(i + 1) % KPOLY.length]; if (Math.abs(b - d) < .01) add('x', b, a, c); else add('z', a, b, d); }
   const out = []; for (const [k, iv] of L) {
     const ax = k[0], at = +k.slice(1); const cuts = [...new Set([...iv.flat(), ...(FL[f].walled ?? []).filter(q => q.axis === ax && Math.abs(q.at - at) < .01).map(q => q.seam)].map(v => +v.toFixed(3)))].sort((a, b) => a - b); let cur = null;

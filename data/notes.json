@@ -1,7 +1,7 @@
 {
   "_about": "What others have left behind. in: the room, as floor index and name (hall: the open floor). at: where its middle lies, y above the floor. size: metres. rows: the same words as text, broken into the lines they are written in. out: the torn outline, from the top left corner. tools/bake/notes.py writes the pictures from this file: run it after any change to rows or size.",
   "notes": [
-    { "id": "kev1", "in": "2:hall", "at": [-3.36, 0.747, 12.62], "ry": 0.35, "size": [0.17, 0.125], "hand": "kev", "paper": "ruled", "label": "Read the note", "text": "Kev I waited 2 hours. gone up to find a phone. I've got your jacket", "rows": ["Kev I waited 2 hours.", "gone up to find a", "phone. I've got", "your jacket"],
+    { "id": "kev1", "in": "2:hall", "at": [-6.26, 0.747, 14.22], "ry": 0.35, "size": [0.17, 0.125], "hand": "kev", "paper": "ruled", "label": "Read the note", "text": "Kev I waited 2 hours. gone up to find a phone. I've got your jacket", "rows": ["Kev I waited 2 hours.", "gone up to find a", "phone. I've got", "your jacket"],
       "out": [[0.01, 0.03], [0.5, 0.0], [0.99, 0.02], [0.985, 0.4], [1, 0.97], [0.9, 0.95], [0.8, 0.985], [0.68, 0.955], [0.55, 0.99], [0.42, 0.96], [0.3, 0.985], [0.17, 0.95], [0.02, 0.98], [0.0, 0.5]] },
     { "id": "kev2", "in": "3:Key room", "at": [-16.38, 0.785, 11.62], "ry": 3.02, "size": [0.16, 0.115], "hand": "kev", "paper": "brown", "label": "Read the note", "text": "theres a kid up here. she wont stop when I call", "rows": ["theres a kid up", "here. she wont stop", "when I call"],
       "out": [[0.0, 0.05], [0.12, 0.02], [0.25, 0.05], [0.42, 0.01], [0.6, 0.04], [0.8, 0.0], [0.98, 0.03], [0.96, 0.25], [1, 0.5], [0.965, 0.72], [0.99, 0.96], [0.6, 1], [0.03, 0.97], [0.01, 0.5]] },

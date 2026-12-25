@@ -66,6 +66,8 @@ export class Meadow {
     const p = (n, x, z, ry, k) => { b.push(x, y, z, ry); PROP[n][3](b, R, c, k); b.pop(); }; p('chair', r.x0 + .5, r.z0 + .12, .3); p('chest', r.x0 + .72, r.z1 - .09, Math.PI, 'medicine'); b.push(r.x0 + .076, y + 1.62, r.z0 + .85, Math.PI / 2); HUNG.land[1](b, R, c, ''); b.pop(); for (const [x, z, k] of [[16.6, 9, 'book'], [17.2, 12.1, 'shoes'], [16.4, 11.8, 'paper'], [17.6, 9.3, 'frame'], [16.8, 12.3, 'paper']]) { b.push(x, y, z, R() * 6); ITEM[k](b, R, .3, c); b.pop(); } this.H.solidBox(r.x0, r.z1 - .55, r.x0 + 1.2, r.z1, y, y + 1);
     this.lampS = this.H.lamp(s, r.x1 + .3, y + 2.1, (r.z0 + r.z1) / 2 - .6, { color: 0xffe9c4, power: 60, range: 17, shadow: true, prio: 5 }); this.H.lamp(s, r.x1 - 1, y + .9, (r.z0 + r.z1) / 2, { color: 0xdfe8c0, power: 10, range: 9, shadow: false, prio: 5 }); this.H.flush(s);
   }
+  // which way the feet go out there, whatever key is pressed: at the tree, or for whoever has turned round, back to the hole in the wall. No other way
+  way(p, yaw) { if (!this.holds(p.x, p.z, p.y) || p.x < XW) return null; const to = (x, z) => { const l = Math.hypot(x - p.x, z - p.z) || 1; return [(x - p.x) / l, (z - p.z) / l, l]; }, t = to(...TREE), b = to(XW - .9, clamp(p.z, 9.4, 11.8)); return -Math.sin(yaw) * t[0] - Math.cos(yaw) * t[1] > 0 ? t[2] < 1.6 ? [0, 0] : t : b; }
   holds(x, z, y) { return this.on && y > Y - 1 && x > 18.9; }
   reset() { this.set(false); this.quiet = 0; this.hush = 0; this.H.ownsSound = false; this.bird = 2; this.falling = false; this.f = 0; }
   set(v) { if (this.on === v) return; this.on = v; this.g.visible = v; this.H.stale = 1; }

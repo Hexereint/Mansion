@@ -8,5 +8,7 @@ game.pictures = { seen, spots: SPOTS }; window.__game = game; window.__three = T
 game.boot().catch(e => { console.error(e); document.querySelector('.load b').textContent = 'Could not start: ' + e.message; window.__err = e.stack; });
 import { DEF, TINY } from './gfx/surface.js';
 import { spaceAt } from './world/plan.js';
-import { ITEM } from './world/props.js';
-window.__bake = { DEF, TINY, spaceAt, HOLD, ITEM }; // for tools/bake
+import { ITEM, PROP } from './world/props.js';
+import { heaps, piece, heapGeo } from './world/blocks.js';
+import { Geo } from './gfx/geo.js';
+window.__bake = { DEF, TINY, spaceAt, HOLD, ITEM, PROP, Geo, heaps, piece, heapGeo }; // for tools/bake

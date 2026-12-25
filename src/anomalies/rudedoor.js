@@ -17,7 +17,7 @@ export class RudeDoor extends Anomaly {
   roll(d) { if (this.spare(d)) return false; this.rolls++; const hit = Math.random() < 1 / this.v.oneIn; if (hit) this.hits++; return hit; }
   // in a room, looking back at the door one has come in by
   trigger() {
-    const H = this.H, f = Math.max(1, this.floor); for (const [i, r] of [...FL[f].rooms.entries()].sort((a, b) => Math.abs(a[1].x0 - this.p.x) + Math.abs(a[1].z0 - this.p.z) - Math.abs(b[1].x0 - this.p.x) - Math.abs(b[1].z0 - this.p.z))) {
+    const H = this.H, f = Math.max(1, this.floor); for (const [i, r] of [...FL[f].rooms.entries()].filter(([, r]) => !r.gone).sort((a, b) => Math.abs(a[1].x0 - this.p.x) + Math.abs(a[1].z0 - this.p.z) - Math.abs(b[1].x0 - this.p.x) - Math.abs(b[1].z0 - this.p.z))) {
       const R = this.room(r.name, f, FL[f].rooms.slice(0, i).filter(q => q.name === r.name).length), D = this.door(R.id, this.hall(f)).filter(d => !d.locked && !d.key && !this.spare(d)); if (!D.length || H.S(R.id).stair) continue; H.furnish(H.S(R.id)); const d = D[0], X = Math.abs(d.x - R.x0) < .2 || Math.abs(d.x - R.x1) < .2, ux = X ? Math.sign(R.x - d.x) : 0, uz = X ? 0 : Math.sign(R.z - d.z);
       for (const k of [2.4, 2.1, 2.7, 1.8]) for (const o of [0, .3, -.3, .6, -.6]) { const x = d.x + ux * k + uz * o, z = d.z + uz * k + ux * o; if (H.idAt(x, z, R.y + .1) !== R.id || !this.kit.free(x, z, R.y, .3)) continue; this.ajar(d); this.go(x, z, f, Math.atan2(x - d.x, z - d.z), -.1); d.rude = true; this.at = R.id; this.on = { d, t: 0 }; return true; }
     } return false;

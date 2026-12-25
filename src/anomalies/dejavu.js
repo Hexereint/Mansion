@@ -10,7 +10,7 @@ export class DejaVu extends Anomaly {
   id = 'dejavu'; n = 19; name = 'The Deja Vu'; where = 'The road, after the climb over the barrier';
   // ---- what is written down, once in a game: from getting out of the car until the trees, a few times a second.
   // s.r: five whole numbers for each moment: x, z, where the eyes point (two), and what is going on. s.e: [moment, what was done at the car]
-  reset() { this.on = null; this.wait = 0; this.ghost?.hide(); this.g.player && (this.g.player.hold = 0); this.acc = 0; }
+  reset() { this.on = null; this.wait = 0; this.ghost?.hide(); if (this.lamp) { this.lamp.on = false; this.lamp.y = -99; } this.g.player && (this.g.player.hold = 0); this.acc = 0; }
   mark(what) { const s = this.s; if (s.r && !s.end) s.e.push([(s.n0 || 0) + s.r.length / F, what]); }
   record(dt, P) {
     const g = this.g, S = g.S, s = this.s, { x, z } = P.p; if (s.end || S.flags.over || P.space) return; if (!s.r) { if (S.carLeft == null || Math.abs(roadD(x, z)) > 5) return; s.r = []; s.e = []; s.n0 = 0; this.acc = STEP; }
@@ -26,7 +26,7 @@ export class DejaVu extends Anomaly {
     if (M.length >= 4 && s.end) { const cut = Math.max(0, M.length - Math.round(this.v.play / STEP)); return { kind: 'recorded', M: M.slice(cut), E: s.e.map(([i, what]) => ({ t: (i - s.n0 - cut) * STEP, what })).filter(e => e.t >= 0) }; }
     // no record: it stands at the car for a while, looks at it, and goes
     const T = []; let p = at(-1.75, .1).clone(), yaw = Math.atan2(p.x - c.position.x, p.z - c.position.z), here = { x: p.x, z: p.z }; const f = TORCH; for (let i = 0; i < this.v.stands / STEP; i++) T.push({ ...here, yaw: yaw + (i > 8 ? .5 * Math.sin(i * .22) : 0), pitch: -.12, f }); let y = yaw;
-    for (const [lx, lz] of [[-1.75, -1.6], [-.6, -3.5], [1.5, -4.6]]) { const q = at(lx, lz).clone(); const d = Math.hypot(q.x - here.x, q.z - here.z), n = Math.max(1, Math.round(d / (1.9 * STEP))), a = Math.atan2(here.x - q.x, here.z - q.z), o = { ...here }; for (let i = 1; i <= n; i++) { y += wrap(a - y) * .45; T.push({ x: lerp(o.x, q.x, i / n), z: lerp(o.z, q.z, i / n), yaw: y, pitch: -.1, f }); } here = { x: q.x, z: q.z }; }
+    for (const [lx, lz] of [[-1.75, 1.7], [-.7, 3.4], [1.0, 3.5], [1.9, 1.2], [1.8, -3.2]] /* round the back of the car, where it can be seen from the rail */) { const q = at(lx, lz).clone(); const d = Math.hypot(q.x - here.x, q.z - here.z), n = Math.max(1, Math.round(d / (1.9 * STEP))), a = Math.atan2(here.x - q.x, here.z - q.z), o = { ...here }; for (let i = 1; i <= n; i++) { y += wrap(a - y) * .45; T.push({ x: lerp(o.x, q.x, i / n), z: lerp(o.z, q.z, i / n), yaw: y, pitch: -.1, f }); } here = { x: q.x, z: q.z }; }
     return { kind: 'made up', M: T, E: [] };
   }
   begin() { if (this.on) return; this.g.player.hold = .25; this.fetch(); this.on = { t: 0, all: 0, shown: false, plan: this.plan(), i: 0, d: 0 }; }
@@ -37,8 +37,11 @@ export class DejaVu extends Anomaly {
   act(what) {
     const g = this.g, A = g.audio, o = this.on, p = this.target(what), v = .5; o.reach = { p, until: o.t + (what === 'boot' ? 1.7 : 1.2), low: what === 'boot' }; if (what === 'try') A.play('starter', p, v); else if (what === 'fail') { o.reach = null; A.play('cough', p, v); } else { A.play('carOpen', p, v); g.after(.9, () => this.on === o && A.play('carDoor', p, v)); } if (what === 'boot') o.glow = o.t + 1.0; // a glow stick of its own, no more real than the rest of it
   }
+  // so far off the torch in the player's hand no longer reaches: this is what it would show of the figure if it did
+  shine() { const g = this.g, G = this.ghost, on = !!this.on?.shown && !!G, L = this.lamp ??= g.lamps.add({ x: 0, y: -99, z: 0, color: 0xfff2e0, power: 0, range: 6, space: 0, on: false, prio: 14, shadow: false, soft: true }); L.on = on; if (!on) { L.y = -99; return; } const P = g.player.p, x = P.x - G.x, z = P.z - G.z, l = Math.hypot(x, z) || 1; L.x = G.x + x / l * 2.0; L.z = G.z + z / l * 2.0; L.y = G.y + 1.75; L.power = this.v.light * clamp(l / 9); }
   sight() { return !!this.on?.shown; }
-  update(dt, P) {
+  update(dt, P) { this.tick(dt, P); if (this.on || this.lamp?.on) this.shine(); }
+  tick(dt, P) {
     const g = this.g, S = g.S; this.record(dt, P); if (!P.space && P.p.x > 22 && P.p.z > 85 && !S.flags.over || S.flags.over && !this.s.done) this.fetch(); if (S.flags.over && !this.s.done && !this.on && !P.space && !g.climb && Math.abs(roadD(P.p.x, P.p.z)) < 5) this.begin();
     const o = this.on; if (!o) return; if (o.held && g.climb) { if (this.ghost && !o.shown) this.show(o); if (o.shown) this.ghost.update(dt, this.want(o, o.plan.M[0])); return; } o.held = false;
     // whatever goes wrong, this is how long it can take. The hold on the feet runs out by itself when nothing renews it

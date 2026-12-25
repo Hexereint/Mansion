@@ -4,8 +4,9 @@ import * as THREE from 'three';
 import { Geo } from '../gfx/geo.js';
 import { MAT } from '../gfx/material.js';
 import { rng, damp, lerp, clamp, smooth } from '../core/util.js';
-import { LV, CH, FL, HALL, ARCH, sid, SH, back, FLIGHTS, stairY, OLDHOLE, LEFT, GH } from './plan.js';
+import { LV, CH, FL, HALL, ARCH, sid, SH, back, FLIGHTS, stairY, OLDHOLE, LEFT, STEPS, GH } from './plan.js';
 import { PROP } from './props.js';
+import HEAPS from '../../data/piles.json';
 const v3 = (x, y, z) => new THREE.Vector3(x, y, z);
 // ---------------------------------------------------------------- grilles and glass doors
 // grille: in front of the lane up (1) or down (2) of a shaft on floor f. glass: at the end s of a glasshouse
@@ -69,25 +70,25 @@ export function broken(H, { b, s, f, F, y, X, bar, solid, newel, flight, under, 
     solid(.12, L, a1 + .05, hi, y, y + 2.2); solid(1.0, L, lo, hi, y, y + 2.2); }
 }
 // ---------------------------------------------------------------- piles of furniture
-const BIG = [['wardrobe'], ['bookcase'], ['shelf', 'boxes'], ['crates'], ['cartons'], ['stackchairs'], ['trunk'], ['cot'], ['barrel']], TOP = [['chair'], ['trunk'], ['stackchairs'], ['table', ''], ['chair'], ['suitcases'], ['crates'], ['cartons'], ['chair']];
+// How the pieces of each heap lie has been worked out once by tools/bake/piles.mjs, which lets them down one after another until each
+// rests on the floor or on what is under it, and leans it over where it would not stand: data/piles.json, [prop, kind, seed, axes and place]
 const mute = c => new Proxy({}, { get: (_, k) => k === 'W' ? c.W : () => ({ dead: 1 }) }); // nothing in a heap can be opened or taken
-// fills the box x0..x1, z0..z1 up to h. base: the height of what it stands on
-export function jam(H, s, [x0, z0, x1, z1], h, { base = () => LV[s.f], seed = '', sb } = {}) {
-  const R = rng('jam' + s.f + seed + x0), X = x1 - x0 >= z1 - z0, W = X ? x1 - x0 : z1 - z0, D = X ? z1 - z0 : x1 - x0, b = H.geo(s, (x0 + x1) / 2, (z0 + z1) / 2), c = mute(H.ctx(s)), ctx = b.ctx, fine = b.swap; b.ctx = () => c; b.swap = null;
-  const P = (u, v) => X ? [x0 + u, z0 + v] : [x0 + v, z0 + u], put = (n, k, u, v, y, ry, rx = 0, rz = 0, sc = 1) => { const Q = PROP[n], [x, z] = P(u, v); b.push(x, y, z, ry + (X ? 0 : Math.PI / 2), rx, rz, sc); b.push(0, 0, -Q[1] / 2); Q[3](b, R, c, k ?? ''); b.pop(); b.pop(); };
-  const rows = Math.max(1, Math.round(D / 1.0)), dv = D / rows; let last = ''; const pick = (L, w, hh) => { for (let i = 0; i < 24; i++) { const q = R.pick(L), p = PROP[q[0]]; if (q[0] !== last && p[0] <= w + .12 && p[2] <= hh + .25) { last = q[0]; return q; } } return ['chair']; };
-  for (let r = 0; r < rows; r++) { const v = dv * (r + .5), out = r < rows / 2 ? Math.PI : 0; let u = 0; while (u < W - .25) { let q = pick(BIG, W - u, h), p = PROP[q[0]]; const w = Math.min(p[0], W - u), m = u + w / 2, y0 = base(...P(m, v)); let y = y0; put(q[0], q[1], m, v, y, (rows > 1 ? out : R.chance(.5) ? 0 : Math.PI) + R.range(-.10, .10), 0, R.range(-.03, .03)); y += p[2] * .97;
-      while (y < y0 + h - .3) { q = pick(TOP, Math.max(.6, w), Math.max(.8, y0 + h - y)); p = PROP[q[0]]; if (w > .95 && p[0] < .75) { put(q[0], q[1], m - w * .28, v, y, R.range(-.6, .6), R.range(-.1, .1), R.range(-.15, .15)); put('chair', '', m + w * .28, v + R.range(-.1, .1), y + 1.0, R.range(0, 6), Math.PI + R.range(-.15, .15), R.range(-.2, .2)); y += Math.min(p[2], 1.0) * .8; continue; } const over = /chair|table/.test(q[0]) && R.chance(.6); put(q[0], q[1], m + R.range(-.06, .06), v + R.range(-.08, .08), over ? y + p[2] * .93 : y, R.range(-.5, .5) + (R.chance(.5) ? Math.PI : 0), over ? Math.PI + R.range(-.12, .12) : R.range(-.08, .08), R.range(-.14, .14)); y += p[2] * .86; } u += w * .97; } }
-  // boards, a broken bed frame and table legs pushed in between, so there is nothing to get a hold on
-  for (let i = 0; i < 4 + W * 3 * rows; i++) { const [x, z] = P(R.range(.15, W - .15), R.range(.1, D - .1)), l = R.range(.7, 1.7); b.push(x, base(x, z) + R.range(.3, h * .75), z, (X ? 0 : Math.PI / 2) + R.range(-.35, .35), R.range(-.2, .2), R.range(-1.2, 1.2)); b.mat(R.pick(['wood_grey', 'wood_mid', 'wood_dark']), R.pick([0xb0a898, 0xd0c4b4])); b.box(0, -.02, 0, Math.min(l, W * .8), R.range(.05, .15), .03, { b: .003 }); b.pop(); }
-  b.ctx = ctx; b.swap = fine; if (sb) H.solidBox(...sb); else { const y = base((x0 + x1) / 2, (z0 + z1) / 2); H.solidBox(x0, z0, x1, z1, y - .1, y + CH(s.f)); }
-}
+export const piece = (b, [n, k, seed, ...m]) => { const Q = PROP[n]; b.frame(m.slice(9, 12), m.slice(0, 3), m.slice(3, 6), m.slice(6, 9)); b.push(0, 0, -Q[1] / 2); Q[3](b, rng('piece' + seed), b.ctx(), k); b.pop(); b.pop(); };
+export const heapGeo = (H, s, b) => { const c = mute(H.ctx(s)), was = [b.ctx, b.swap]; b.ctx = () => c; b.swap = null; return () => { [b.ctx, b.swap] = was; }; };
 // where they are. In corridors: [floor, box]; the rest stands in a doorway or on the stairs
 export const PILES = [[0, [15.4, -8.42, 17.9, -7.32]], [2, [10.85, 9.57, 12.3, 14.62]], [3, [-15.75, 12.35, -14.1, 13.35]], [3, [-.9, 12.25, .95, 13.35]], [3, [11.14, 12.3, 12.5, 13.4]], [4, [-13.98, 12.95, -12.7, 14.55]]];
+// the heaps of one space: r the box it fills up to h, base what it stands on, sb what is solid
+export function heaps(f, name) {
+  const y = LV[f], top = CH(f), flat = () => y; if (name === 'Hall') return PILES.map(([q, r], i) => ({ q, id: 'hall' + i, f, r, h: 2.15, base: flat, top: y + top })).filter(p => p.q === f);
+  const on = (k, lane, u0, u1, up) => { // on the steps of a flight: up from this floor, or the last ones that come up to it
+    const S = SH[k], z = lane === 1 ? S.z1 : S.z2, F = FLIGHTS.find(F => F.s === S && F.f === (up ? f : f - 1)), a = S.xs + S.dir * u0, c = S.xs + S.dir * u1, r = [Math.min(a, c), z[0] + .06, Math.max(a, c), z[1] - .08], st = S.run / STEPS, rise = F.H / 2 / STEPS;
+    return [{ id: k + f, f, r, h: up ? 1.9 : 2.0, base: x => { const u = (x - S.xs) * S.dir; return up ? LV[f] + (u < 0 ? 0 : rise * (Math.floor(u / st) + 1)) : u < 0 ? y : y - rise * Math.floor(u / st); }, top: up ? y + 2.75 : y + 2.2, sb: [r[0], z[0] - .05, r[2], z[1] + .06, up ? y : y - 1.1, up ? y + 2.6 : y + 1.75] }];
+  };
+  if (name === 'Stair A' && f === 1) return [{ id: 'A1', f, r: [-14.4, 14.7, -12.4, 15.75], h: 2.3, base: flat, top: y + top, sb: [-14.5, 14.5, -12.3, 15.75, y, y + 3] }];
+  if (name === 'Stair C' && f === 4) return [{ id: 'C4', f, r: [12.4, 14.7, 14.4, 15.75], h: 2.3, base: flat, top: y + top, sb: [12.3, 14.5, 14.5, 15.75, y, y + 3] }];
+  if (name === 'Stair A' && f === 2) return on('A', 2, .08, 1.7, false); if (name === 'Stair C' && f === 2) return on('C', 1, .08, 1.7, true); if (name === 'Stair C' && f === 3) return on('C', 2, .08, 1.7, false); return [];
+}
 export function* jams(H, s) {
-  const f = s.f, y = LV[f]; if (s.hall) { if (s.id !== sid(f, HALL)) return; for (const [q, r] of PILES) if (q === f) { yield; jam(H, s, r, 2.15); } return; }
-  const on = (k, lane, u0, u1, up) => { const S = SH[k], z = lane === 1 ? S.z1 : S.z2, F = FLIGHTS.find(F => F.s === S && F.f === (up ? f : f - 1)), a = S.xs + S.dir * u0, c = S.xs + S.dir * u1, r = [Math.min(a, c), z[0] + .06, Math.max(a, c), z[1] - .08]; jam(H, s, r, up ? 1.9 : 2.0, { base: (x, q) => stairY(F, x, clamp(q, z[0], z[1])) ?? y, seed: k + lane, sb: [r[0], z[0] - .05, r[2], z[1] + .06, up ? y : y - 1.1, up ? y + 2.6 : y + 1.75] }); };
-  if (s.name === 'Stair A' && f === 1) jam(H, s, [-14.4, 13.95, -12.4, 14.95].map((v, i) => i === 1 ? 14.7 : i === 3 ? 15.75 : v), 2.3, { sb: [-14.5, 14.5, -12.3, 15.75, y, y + 3] });
-  if (s.name === 'Stair C' && f === 4) jam(H, s, [12.4, 14.7, 14.4, 15.75], 2.3, { sb: [12.3, 14.5, 14.5, 15.75, y, y + 3] });
-  if (s.name === 'Stair A' && f === 2) on('A', 2, .08, 1.7, false); if (s.name === 'Stair C' && f === 2) on('C', 1, .08, 1.7, true); if (s.name === 'Stair C' && f === 3) on('C', 2, .08, 1.7, false);
+  if (s.hall && s.id !== sid(s.f, HALL)) return; const y = LV[s.f];
+  for (const p of heaps(s.f, s.name)) { const [x0, z0, x1, z1] = p.r, b = H.geo(s, (x0 + x1) / 2, (z0 + z1) / 2), done = heapGeo(H, s, b); (s.heaps ??= []).push({ id: p.id, r: p.r }); for (const q of HEAPS[p.id] ?? []) { yield; piece(b, q); } done(); H.solidBox(...p.sb ?? [x0, z0, x1, z1, y - .1, y + CH(s.f)]); }
 }

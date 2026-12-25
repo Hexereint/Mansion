@@ -1,5 +1,5 @@
 // 18. The Maid. She strolls among the tables of the Central kitchen, as far from the player as their light just reaches, so that she is
-// never more than a shape. Whoever goes after her finds nobody. And now and then something of steel falls to the floor there, never
+// never more than a shape. Whoever goes after her, or holds the light on her, sees her fade. And now and then something of steel falls to the floor there, never
 // where anybody is looking.
 import * as THREE from 'three';
 import { Anomaly } from './anomaly.js';
@@ -33,14 +33,15 @@ export class Maid extends Anomaly {
       this.in += dt; const G = this.g.gear; if (this.in < v.after || !(G.k > .3)) return; if (!this.rolled) { this.rolled = true; this.will = Math.random() < v.chance[this.g.S.id]; } if (!this.will || (this.ask = (this.ask || 0) - dt) > 0) return; this.ask = 1.5; if (!lanes(this.H) || !this.A.turn(this)) return; const c = this.body() && this.start(); if (!c) return this.A.over(this); return this.come(c);
     }
     this.t += dt; const p = this.pos, d = this.dist(p), [a, b] = this.band, shut = Math.max(0, ((this.d0 ?? d) - d) / Math.max(dt, .001)); this.d0 = d; this.close = lerp(this.close || 0, shut, clamp(dt * 6)); const seen = this.noticed(p); if (seen) this.seen = (this.seen || 0) + dt; this.gone = seen ? 0 : (this.gone || 0) + dt; /* how long out of sight: no part of her may vanish at the edge of a row */
-    // somebody comes nearer: she is behind the next row, or the dark has her
-    if (this.fade < 1 || d < a + this.close * v.fade * 1.25 + .1) { if (this.gone > .2) return this.leave('hidden'); this.fade -= dt / v.fade; if (this.fade <= 0) return this.leave('dark'); }
+    // somebody comes nearer, soon enough that she is gone before they can be there, or puts the middle of the light on her: she walks on and fades away. Once begun, it is never taken back
+    this.beam = seen && d < v.near * this.g.C.torch.reach && Math.min(...pts(p).map(q => k.beam(q))) < v.core && this.g.C.torch.half <= 90 ? (this.beam || 0) + dt : 0;
+    if (this.fade < 1 || d < Math.max(a, this.close * v.fade * 1.15 + 1.2) || this.beam > v.rest) { if (this.gone > .2) return this.leave('hidden'); this.fade -= dt / v.fade; if (this.fade <= 0) return this.leave('dark'); }
     if (this.t > v.time && !seen) return this.leave('done');
     const tx = this.to.x - p.x, tz = this.to.z - p.z, l = Math.hypot(tx, tz); if (l < .06) { this.cell = this.to; this.next(); } else { const s = Math.min(l, v.speed * dt); p.x += tx / l * s; p.z += tz / l * s; this.ph += s / .5 * Math.PI; const y = Math.atan2(tx, tz); let q = (y - this.yaw) % (Math.PI * 2); if (q > Math.PI) q -= Math.PI * 2; if (q < -Math.PI) q += Math.PI * 2; this.yaw += clamp(q, -2.4 * dt, 2.4 * dt); }
     this.fig.pose('stand').stride(this.ph, .30, .02); this.show();
   }
   show() { const f = this.fig, m = this.mat; f.put(this.pos.x, Y, this.pos.z, this.yaw, ID).show(); m.uniforms.a.value = clamp(this.fade); const e = Math.max(...pts(this.pos).map(q => this.kit.lit(q))); m.uniforms.k.value = this.v.gloom * Math.sqrt(clamp(e / this.v.full)); f.root.visible = this.fade > 0; }
-  come(c) { this.on = true; this.cell = this.from = c; this.pos = v3(c.x, Y, c.z); this.t = this.ph = this.close = this.seen = 0; this.d0 = undefined; this.fade = 1; this.next(); this.yaw = Math.atan2(this.to.x - c.x, this.to.z - c.z); this.show(); this.s.n = (this.s.n || 0) + 1; }
+  come(c) { this.on = true; this.cell = this.from = c; this.pos = v3(c.x, Y, c.z); this.t = this.ph = this.close = this.seen = this.beam = 0; this.d0 = undefined; this.fade = 1; this.next(); this.yaw = Math.atan2(this.to.x - c.x, this.to.z - c.z); this.show(); this.s.n = (this.s.n || 0) + 1; }
   leave(why) { this.why = why; this.on = false; this.will = Math.random() < this.v.again; this.in = -lerp(...this.v.pause, Math.random()); this.fig?.show(false); this.A.over(this); }
   trigger() {
     const H = this.H, g = this.g; if (!this.body()) return false; H.furnish(H.S(ID)); const M = lanes(H); if (!M) return false; g.S.torchOn = true; g.gear.k = 1; g.gear.prof(); this.A.turn(this); this.rolled = true; let best = null; const [a, b] = this.band;
