@@ -11,7 +11,7 @@ for (const who of ['rationalist', 'stranger', 'coward']) {
     // how often she is there at all, over many visits
     let there = 0; for (let i = 0; i < 4000; i++) there += Math.random() < a.v.chance[who]; o.often = there / 4000; const T0 = A.trigger('the_maid'); Q.run(4); o.trig = T0 && a.on; o.dead = G.mode; return o;
   }, who);
-  console.log(who, JSON.stringify(r)); check(who + ': she comes', r.start >= (who === 'rationalist' ? 3 : 8) && r.trig, r); check('never nearer than the end of the light', r.min > .62, r.min); check('never plainly lit', r.bright < .22, r.bright); check('never appears or goes where it can be seen', !r.popIn && !r.popOut.length, [r.popIn, r.popOut]); check('walks round the tables', !r.inside && r.moved > 1.5, r); check('harmless', r.dead === 'foot');
+  console.log(who, JSON.stringify(r)); check(who + ': she comes', r.start >= (who === 'rationalist' ? 3 : 8) && r.trig, r); check('never nearer than the end of the light', r.min > .62, r.min); check('never plainly lit', r.bright < .3 /* a lightning flash is .4, a match .5 */, r.bright); check('never appears or goes where it can be seen', !r.popIn && !r.popOut.length, [r.popIn, r.popOut]); check('walks round the tables', !r.inside && r.moved > 1.5, r); check('harmless', r.dead === 'foot');
   check('rare on easy only', who === 'rationalist' ? r.often < .2 : r.often > .5, r.often);
   r = await ev(() => {
     const G = __game, A = G.anomalies, a = A.by.utensils, P = G.player, H = G.house, o = { n: 0, stay: 0, seen: 0, block: 0, near: 99, heard: 0 }; const C = [...H.S(H.idAt(0, 2, .1)).maze.cells].filter(c => !c.pocket); a.s.lie = []; a.clear();

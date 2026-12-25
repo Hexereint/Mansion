@@ -37,6 +37,7 @@ Desktop browser with keyboard, mouse and WebGL 2.
 - Three characters who are also the three difficulties.
 - The Broken chamber on floor 5, and 17 anomalies in the rooms, corridors and mirrors: `docs/ANOMALIES.md` lists them. Their figures are made by `tools/bake/anomfig.py`, their sounds by `tools/bake/anomsound.py`.
 - The mansion is built and sent to the graphics card behind the title, the drive and the walk, a few thousandths of a second per frame. If a slow machine is not ready when the car stops, the stop lasts up to 7 seconds longer.
+- A heartbeat when an anomaly is in sight (Stranger and Coward), a child's laugh from the nurseries, an electrical room, an overgrown front yard, and deep creaks of the house itself every 35 to 120 seconds. The Red Girl's first appearance, on floor 4 of the plan, comes with a flash of lightning.
 - Autosaves. Death puts you back at the latest one. Until the front door slams you can walk out, go back to the car and leave.
 
 There are three goals: seek shelter, seek help, find a way out. A goal shows for a few seconds and is then only on the Esc screen, with the full list of keys. In play the screen is empty but for a small dot on what can be used, the subtitles, and a hint the first time a key is needed. Once somebody has reached the grand stairs, or gone any other way further in, the front door slams and is jammed for the rest of the game.
@@ -97,6 +98,8 @@ node tests/peek.mjs                    # the lit window is hidden from most of t
 node tests/rooms.mjs                  # every room is furnished the same, whatever was furnished before it
 node tests/notes.mjs                  # the four notes: in place in every game, the exact words, and reading stops nothing
 node tests/outside.mjs                # pebbles and the hand at the windows
+node tests/screen.mjs                 # goals, hints, the dot, the front door that jams, the deep creaks
+node tests/reach.mjs                  # nothing is taken through a wall, a shut door or a floor
 node tests/wayout.mjs                 # the shut courtyard, the path to the road, the climb and The Deja Vu
 node tests/carry.mjs                   # controls, inventory, dropping, physics, wardrobes, crouching, the ending by car
 node tests/stairs.mjs                  # stairs A, B and C, every flight that can be used, up and down, and that the rest cannot be passed
