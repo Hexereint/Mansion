@@ -4,13 +4,14 @@
 import * as THREE from 'three';
 import { heightAt } from '../world/ground.js';
 import { clamp, damp, lerp, smooth } from '../core/util.js';
+import { between } from './limb.js';
 const v = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), AX = v(1), AY = v(0, 1), AZ = v(0, 0, 1), q0 = () => new THREE.Quaternion(), wrap = a => { a %= Math.PI * 2; return a > Math.PI ? a - Math.PI * 2 : a < -Math.PI ? a + Math.PI * 2 : a; };
 const A = v(), B = v(), C = v(), K = v(), F = v(), Q1 = q0(), Q2 = q0(), Q3 = q0(), I = q0();
 export class Ghost {
   constructor(g, c) {
     this.g = g; this.c = c; const { J, root } = c, at = b => root.worldToLocal(b.getWorldPosition(v())); root.position.set(0, 0, 0); root.rotation.set(0, 0, 0); for (const b of c.B) b.quaternion.copy(b.userData.r); root.updateMatrixWorld(true); this.D = new Map(); this.dress();
     this.leg = ['l', 'r'].map((n, i) => { const h = at(J['thigh_' + n]), k = at(J['calf_' + n]), a = at(J['foot_' + n]), b = at(J['ball_' + n]); return { n, s: i ? -1 : 1, hip: h, r1: k.clone().sub(h), r2: a.clone().sub(k), out: b.clone().sub(a).setX(0), x: 0, z: 0, yaw: 0, up: 0, pitch: 0, t: 1 }; });
-    const s = at(J.upperarm_l), e = at(J.lowerarm_l), h = at(J.hand_l), f = at(J.fingers_l); this.arm = { r1: e.clone().sub(s), r2: h.clone().sub(e), r3: f.clone().sub(h) }; this.lamp = g.lamps.add({ x: 0, y: -99, z: 0, color: 0xfff0d8, power: 2.6, range: 7, space: 0, on: false, prio: 12, shadow: false });
+    this.lamp = g.lamps.add({ x: 0, y: -99, z: 0, color: 0xfff0d8, power: 2.6, range: 7, space: 0, on: false, prio: 12, shadow: false });
   }
   dress() { const { L, R } = this.c; for (const S of [L, R]) for (const k in S) S[k].visible = false; }
   // turn a bone: q is the turn away from how it stands at rest, in the figure's own directions; its parent has been turned by p
@@ -46,16 +47,12 @@ export class Ghost {
     const sw = clamp((l.lag - r.lag) / (S || 1), -1, 1) * (going ? 1 : 0); this.sway = damp(this.sway, -sw, 14, dt); const m = this.sway, a = clamp(sp / 2.2), R = s.reach, k = this.k = damp(this.k, R ? 1 : 0, 6, dt); if (R) (this.to ??= v()).copy(R.p); const low = this.low = damp(this.low || 0, R?.low ? 1 : 0, 5, dt), pt = clamp(this.pitch, -.9, .8), turn = clamp(wrap(this.yaw - this.by), -1.0, 1.0), br = Math.sin(this.clock * 1.6) * .008;
     const T = (b, p, ...r) => { const q = q0(); for (const [x, n] of r) if (n) q.multiply(Q1.setFromAxisAngle(x, n)); q.premultiply(p); this.set(b, q, p); return q; }; const s1 = T(J.spine_01, I, [AX, .03 * a + .13 * this.run + .30 * this.cr + .34 * low - pt * .08], [AY, turn * .22 - m * .05]), s3 = T(J.spine_03, s1, [AX, .02 * a + .10 * this.cr + .24 * low + k * .06 - pt * .10 + br], [AY, turn * .28 + m * .09]);
     const nk = T(J.neck_01, s3, [AY, turn * .22], [AX, -pt * .20 - .10 * this.cr - .12 * low]); T(J.head, nk, [AY, turn * .28], [AX, -pt * .30 - .16 * this.cr - .1 * low - .06 * this.run]);
-    const tw = s.torch ? 1 : .35; const ur = T(J.upperarm_r, s3, [AX, (-pt * .5 - .1) * tw + m * .10 * a]); T(J.lowerarm_r, ur, [AX, -.18 * this.run]); T(J.fingers_r, q0(), []); J.fingers_r.quaternion.copy(J.fingers_r.userData.r); { const u = J.fingers_r.userData; J.fingers_r.quaternion.copy(u.wi).multiply(Q1.setFromAxisAngle(AZ, 1.15)).multiply(u.w).multiply(u.r); }
-    // the left arm swings, and reaches when there is something to reach for
-    const ul = T(J.upperarm_l, s3, [AX, -m * (.42 + .2 * this.run) * a + (s.glow ? -.5 : 0)], [AZ, .05]), el = T(J.lowerarm_l, ul, [AX, -(.12 + .16 * a + this.run * .95) - (s.glow ? .9 : 0)]);
-    if (k > .01 && this.to) {
-      root.updateMatrixWorld(true); const M = this.arm; root.worldToLocal(A.copy(this.to)).sub(root.worldToLocal(J.upperarm_l.getWorldPosition(F))); const x = M.r1.length(), y = M.r2.length() + .05, d = clamp(A.length(), .2, x + y - .02); A.setLength(d); B.set(.55, -.8, -.25); B.addScaledVector(A, -B.dot(A) / (d * d)).normalize(); const u = (x * x - y * y + d * d) / (2 * d), h = Math.sqrt(Math.max(0, x * x - u * u)); K.copy(A).multiplyScalar(u / d).addScaledVector(B, h); const e = smooth(0, 1, k);
-      const i1 = q0().setFromUnitVectors(B.copy(M.r1).normalize(), C.copy(K).normalize()), i2 = q0().setFromUnitVectors(B.copy(M.r2).normalize(), C.copy(A).sub(K).normalize()); i1.slerp(ul, 1 - e); i2.slerp(el, 1 - e); this.set(J.upperarm_l, i1, s3); this.set(J.lowerarm_l, i2, i1);
-    }
-    { const u = J.fingers_l.userData; J.fingers_l.quaternion.copy(u.wi).multiply(Q1.setFromAxisAngle(AZ, s.glow ? -1.15 : -.25 - .5 * this.run)).multiply(u.w).multiply(u.r); }
-    root.updateMatrixWorld(true); const e = c.L.glow; if (e) { e.visible = !!s.glow; if (s.glow) e.position.copy(root.worldToLocal(J.middle_02_l.getWorldPosition(A))); }
-    if (c.T.parent !== J.torch_socket) J.torch_socket.add(c.T); c.T.visible = true; const on = s.torch ? 1 : 0; c.lens.emissiveIntensity = .02 + (on && !s.lantern ? 9 : 0); c.tube.emissiveIntensity = on && s.lantern ? 4 : 0; J.torch_socket.getWorldPosition(A); const L = this.lamp, f = s.lantern ? .5 : 2.7; L.on = !!on; L.x = A.x - Math.sin(this.yaw) * f; L.z = A.z - Math.cos(this.yaw) * f; L.y = on ? Math.max(heightAt(L.x, L.z) + .45, A.y - .25 + Math.sin(pt) * f) : -99;
+    // the same arms as in the mirrors: the right one carries the torch, the left one swings, or reaches when there is something to reach for
+    const { L: al, R: ar } = c.arms, tw = s.torch ? 1 : .35; ar.set(between(ar.arm, 'rest', 'torch', 1, (pt * .5 + .1) * tw - m * .10 * a)); const pose = between(al.arm, 'rest', 'glow', s.glow ? 1 : Math.max(.8 * smooth(0, 1, k), Math.min(.75, .10 * a + .7 * this.run)), m * (.42 + .2 * this.run) * a);
+    if (k > .01 && this.to) { root.updateMatrixWorld(true); const S0 = al.arm.shoulder, e = smooth(0, 1, k); c.eye.worldToLocal(A.copy(this.to)); A.x *= -1; A.sub(B.fromArray(S0)); A.setLength(clamp(A.length() - .10, .2, (al.arm.up + al.arm.fore) * .95)).add(B); pose.wrist = pose.wrist.map((q, i) => lerp(q, A.getComponent(i), e)); }
+    al.set(pose);
+    root.updateMatrixWorld(true); const e = c.L.glow; if (e) { e.visible = !!s.glow; if (s.glow) al.holds('glow', e.matrix); }
+    ar.holds('torch', c.T.matrix); c.T.visible = true; const on = s.torch ? 1 : 0; c.lens.emissiveIntensity = .02 + (on && !s.lantern ? 9 : 0); c.tube.emissiveIntensity = on && s.lantern ? 4 : 0; c.eye.localToWorld(A.setFromMatrixPosition(c.T.matrix)); const L = this.lamp, f = s.lantern ? .5 : 2.7; L.on = !!on; L.x = A.x - Math.sin(this.yaw) * f; L.z = A.z - Math.cos(this.yaw) * f; L.y = on ? Math.max(heightAt(L.x, L.z) + .45, A.y - .25 + Math.sin(pt) * f) : -99;
     root.updateMatrixWorld(true);
   }
 }

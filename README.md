@@ -63,7 +63,7 @@ Chairs, boots, bottles, books and other small things can be pushed and knocked o
 
 The car can be tried again once it has cooled down. It fails five times and starts on the sixth.
 
-The figure of whoever is being played shows in mirrors, and nowhere else. The arms in view are cut from the same models (`art/characters`).
+The figure of whoever is being played shows in mirrors, and nowhere else. The arms are made in Blender (`tools/blender`): one arm for each character, in the same pose in view, on the steering wheel and in the mirrors.
 
 Debug mode: up, up, down, down, left, right, left, right on the arrow keys, then A and B, brings up a menu to be faster and never tired, turn the house lights on, keep the torch from running down, never die, get any item, and start any of the anomalies. Until the page is refreshed it is also in Settings; a refresh turns all of it off.
 
@@ -74,7 +74,7 @@ Debug mode: up, up, down, down, left, right, left, right on the arrow keys, then
 - `power` in `data/balance.json`: the electricity. The lever in the electrical room on the half floor turns it on; its key lies on a table in the Central kitchen, another one each game. How many rooms and corridor lamps then have light, how dim, and which rooms never do because an anomaly has its place there.
 - `data/dialogue.json`: every line, with the number of its recording in `public/s/voice`. `python3 -I tools/bake/voice.py <folder>` turns new recordings into what the game loads.
 - `data/layout.json`: rooms, doors and stairs, taken from the floor plans by `tools/extract-plan.mjs`.
-- `tools/bake/`: works out the stored light and surfaces in `public/g` and `public/t`. The `.bin` files are written by `tools/bake/pack.py` and read by `src/core/pack.js`: lists of numbers, squeezed without losing anything. `python3 tools/bake/torches.py` turns the torch models into what the game loads, and `tools/bake/car.py` and `tools/bake/characters.py` do the same for the car and for the figures in the mirrors. `python3 tools/bake/arms.py` takes the arms of those models apart for the view of whoever is playing; `src/gfx/arms.js` bends the fingers round what is held. After changing a hand or torch, run `npm run build && node tools/bake/hold.mjs`, then build again. `tools/bake/sound.py` downloads, cuts and levels the recordings into `public/s/sounds.bin` and writes `docs/SOUNDS.md`; what to cut and how loud is listed in the script, and how loud each is played is at the top of `src/core/audio.js`.
+- `tools/bake/`: works out the stored light and surfaces in `public/g` and `public/t`. The `.bin` files are written by `tools/bake/pack.py` and read by `src/core/pack.js`: lists of numbers, squeezed without losing anything. `python3 tools/bake/torches.py` turns the torch models into what the game loads, and `tools/bake/car.py` and `tools/bake/characters.py` do the same for the car and for the figures in the mirrors. `tools/blender` makes the arms and works out every pose; `src/gfx/rig.js` puts them in it. After changing a hand or torch, run `npm run build && node tools/bake/hold.mjs`, then build again. `tools/bake/sound.py` downloads, cuts and levels the recordings into `public/s/sounds.bin` and writes `docs/SOUNDS.md`; what to cut and how loud is listed in the script, and how loud each is played is at the top of `src/core/audio.js`.
 - `src/world/blocks.js`: grilles, broken steps and heaps of furniture. How the pieces of each heap lie is in `data/piles.json`; `tools/bake/piles.mjs` works it out by letting them down one after another until each of them rests. `src/world/keys.js`: what each key looks like. `src/game/deal.js`: where the supply keys, candles and holders lie in a new game.
 - `src/world/recipes.js`: one line per room saying what it is furnished with.
 
@@ -108,6 +108,7 @@ node tests/route.mjs                   # which floors can be reached with which 
 node tests/keys.mjs                    # taking and using every key, death, saves, old saves
 node tests/figures.mjs                 # who stands in the mirrors
 node tests/arms.mjs                    # the arms in view, and the wall of pictures on floor 4
+node tests/rig.mjs                     # every pose of the arms: bones, reach, nothing torn (no browser)
 node tests/paper.mjs                   # the wallpaper runs on without a break
 node tests/round.mjs                   # field of view, the rocking horse, lone chairs, candle rooms, the nailed door
 node tests/again.mjs                   # the lounge of floor 3, the heaps, the Maid's fade, the meadow walk, keys on tables, stones

@@ -5,7 +5,7 @@ import { LAYERS, PAINT_FACE } from './textures.js';
 import { fbm } from '../core/util.js';
 import { shade, HOLD } from './hold.js'; import { unpack } from '../core/pack.js';
 import { CAR } from './carmodel.js';
-import { TORCH } from './torches.js'; import { ARMS } from './arms.js';
+import { TORCH } from './torches.js'; import { RIG } from './rig.js';
 import { PH } from './polyhaven.js';
 const VERT = `
 in vec4 tint; out vec3 vP,vN,vQ,vM; out vec2 vUv; out vec4 vC; flat out float vS;
@@ -108,6 +108,9 @@ void main(){
     vec3 t1=normalize(cross(M,abs(M.y)<.9?vec3(0.,1.,0.):vec3(1.,0.,0.))),t2=cross(M,t1); vec2 b=((a2.gb-.5)*.34+(a1.gb-.5)*.10)*near_*(1.-lips*.6); N=normalize(N+mat3(modelMatrix)*(t1*b.x+t2*b.y));
     tex*=.93+.14*a1.r; tex*=mix(vec3(1.),vec3(1.05,.97,.95),(a1.g-.5)*2.); rough=mix(uRough+(a2.r-.5)*.16*near_,.30,lips); }
 #endif
+#ifdef PALE
+  tex/=1.+PALE*max(0.,dot(tex,vec3(.3,.5,.2))-.12); // a pale shirt stays pale without burning out in a light held close
+#endif
   // each object its own shade; large slow stains so tiled textures never read as repeats
   vec3 big=texture(tDetail,vQ.xz*.19+vQ.y*.23).rgb; vec3 mid=texture(tDetail,vQ.xy*.61+vQ.zy*.37).rgb; 
 #ifndef SKIN
@@ -186,6 +189,7 @@ void main(){
 }`;
 const D = (tex, o = {}) => ({ tex, ...o });
 const wood = { M: ['M_UV', 'TINT'], dust: .4 }, wall = (t, n, o = {}) => D(t, { n, M: ['M_WORLD', 'FREEV', 'PAPER', 'TINT'], still: 1, f0: .025, ...o }), floor = (t, o = {}) => D(t, { M: ['M_WORLD', 'FREEV', 'TINT'], still: 1, f0: .024, dust: .30, rk: 1.15, ...o }), block = (t, o = {}) => D(t, { M: ['M_WORLD', 'FREEV', 'TINT'], still: 1, f0: .02, ...o }), pic = (t, o = {}) => D('!' + t, { n: 'oil', M: ['M_UV', 'WHOLE', 'M_IMG', 'TINT'], rough: .42, f0: .03, k: [1.5, 1.45, 1.3], ...o }), sheet = (t, o = {}) => D('!' + t, { M: ['M_IMG', 'TINT'], rough: .85, f0: .02, ...o }), metal = { M: ['M_BLEND', 'MASKMETAL'], dust: .4 };
+const PALE = { rationalist: '3.' };
 export const DEF = {
   tile_white: D('tile_white', { ns: .6, M: ['M_WORLD'], still: 1, f0: .045 }), tile_check: D('tile_check', { M: ['M_FLAT'], still: 1, f0: .022, rk: 1.25 }), ceiling: D('ceiling', { M: ['M_FLAT'], still: 1, f0: .02 }),
   tile_green: block('tile_green', { f0: .04 }), tile_terra: floor('tile_terra'), tile_mosaic: floor('tile_mosaic', { rk: 1.3 }),
@@ -202,7 +206,9 @@ export const DEF = {
   label: D('!label', { M: ['M_IMG'], rough: .8, f0: .02 }), labels: sheet('labels', { rough: .7 }), clock: D('!clock', { M: ['M_IMG'], rough: .3, flip: 1 }), paper: D('!note', { M: ['M_IMG', 'TINT'], rough: .85, f0: .02, flip: 1 }), news: sheet('news'), map: sheet('map'), calendar: sheet('calendar'), sheetmusic: sheet('sheetmusic'), keys: sheet('keys', { rough: .25, f0: .045 }), stain: sheet('stain', { rough: .15, f0: .05 }), books: D('books', { M: ['M_UV', 'WHOLE', 'TINT'], f0: .03, dust: .5 }),
   ...Object.fromEntries('kev1 kev2 kev3 diary'.split(' ').map(n => ['nt_' + n, pic('nt_' + n, { rough: .95, f0: .008, k: [.86, .86, .86], ns: .3 })])), ...Object.fromEntries('p_vale p_sea p_wood p_tree p_house p_still'.split(' ').map(n => [n, pic(n)])), ...Object.fromEntries(PAINT_FACE.map(n => [n, pic(n, /lead|kin[124]/.test(n) ? { rough: .86, f0: .012, k: [.78, .77, .74] } : { rough: .8, f0: .012, k: [1.25, 1.2, 1.1] })])), // dull with age, so that black stays black in the beam
   ...Object.fromEntries(['rationalist', 'stranger', 'coward'].flatMap(k => [3, 5, 7].map(r => [`torch_${k}_${r}`, D('!torch_' + k, { M: ['M_UV', 'WHOLE'], rk: { 3: .58, 5: .84, 7: 1.2 }[r], f0: r === 7 ? .02 : .035, k: [.62, .62, .62] })]))),
-  ...Object.fromEntries(['rationalist', 'stranger', 'coward'].map(k => [`body_${k}_matt`, D('!body_' + k, { M: ['M_UV', 'WHOLE', 'TINT'], rough: .88, f0: .02 })])),
+  ...Object.fromEntries(['rationalist', 'stranger', 'coward'].map(k => [`body_${k}_matt`, D('!body_' + k, { M: ['M_UV', 'WHOLE', 'TINT'], rough: .88, f0: .02, pale: PALE[k] })])),
+  // the arms from Blender; the picture also says how rough skin and cloth are. h: every piece of them the same shade as the figure in the mirrors
+  ...Object.fromEntries(['rationalist', 'stranger', 'coward'].map(k => [`arm_${k}`, D('!arm_' + k, { n: 'arm_' + k, M: ['M_UV', 'WHOLE', 'TINT'], f0: .026, h: 128 / 255, pale: PALE[k] })])),
   // the Stranger's face gives back next to nothing, and only the thin edge of the hair catches a light
   body_stranger_shade: D('!body_stranger', { M: ['M_UV', 'WHOLE'], rough: 1, f0: 0 }), body_stranger_rim: D('!body_stranger', { M: ['M_UV', 'WHOLE', 'RIM'], rough: 1, f0: 0 }),
   car_paint: D(null, { M: ['TINT'], rough: .26, f0: .06 }), car_skin: D(null, { M: ['TINT'], rough: .66, f0: .03 }), car_plate: D('!car_plate', { M: ['M_IMG'], rough: .6, f0: .03, k: [.8, .8, .8] }),
@@ -223,7 +229,7 @@ export const SURF = {
   kinds() { const g = new THREE.Group(), seen = new Set(); for (const [k, d] of Object.entries(DEF)) { const id = JSON.stringify([d.M, !!d.tex, !!d.dbl]); if (seen.has(id)) continue; seen.add(id); const e = new THREE.BufferGeometry(), z = (n, s) => e.setAttribute(n, new THREE.BufferAttribute(new Float32Array(3 * s), s)); z('position', 3); z('normal', 4); z('uv', 2); z('tint', 4); z('aSp', 1); const m = new THREE.Mesh(e, this.mat(k, {}, 0, k === 'glass')); m.frustumCulled = false; g.add(m); } return g; },
   use(k, v, blank) { const o = this.load(k); if (o.t) v.value = o.t; else { v.value = blank; o.users.push(v); } },
   mat(name, extra = {}, em = 0, dbl = false) {
-    const own = typeof em === 'object', key = name + JSON.stringify(extra) + em + dbl; let m = own ? null : this.by.get(key); if (m) return m; const d = DEF[name], u = { ...G, tDetail: this.detail, tEnv: this.env, uEnvAvg: { value: .22 }, uDbg: this.dbg, uWet: this.wet }, img = d.tex?.[0] === '!', i = d.tex && !img ? this.info[d.tex] : null, def = {}; for (const x of d.M) def[x] = 1; for (const k in extra) def[k] = extra[k]; if (d.tex) def.MAPS = 1; def.BLK = this.q[0]; def.PCF = this.q[1];
+    const own = typeof em === 'object', key = name + JSON.stringify(extra) + em + dbl; let m = own ? null : this.by.get(key); if (m) return m; const d = DEF[name], u = { ...G, tDetail: this.detail, tEnv: this.env, uEnvAvg: { value: .22 }, uDbg: this.dbg, uWet: this.wet }, img = d.tex?.[0] === '!', i = d.tex && !img ? this.info[d.tex] : null, def = {}; for (const x of d.M) def[x] = 1; for (const k in extra) def[k] = extra[k]; if (d.tex) def.MAPS = 1; if (d.pale) def.PALE = d.pale; def.BLK = this.q[0]; def.PCF = this.q[1];
     const v = (k, x) => u[k] = { value: x }; v('tA', null); v('tB', null); if (d.tex) this.use(d.tex.replace('!', '') + '_c', u.tA, this.grey); if (d.tex && (!img || d.n)) this.use((d.n || d.tex) + '_n', u.tB, this.flat); else u.tB.value = this.flat;
     v('uSize', new THREE.Vector2(i?.w ?? 1, i?.h ?? 1)); v('uK', new THREE.Color(...(d.k || [1, 1, 1]))); v('uMetal', d.metal ?? 0); v('uRough', d.rough ?? .6); v('uDust', d.dust ?? 0); v('uNs', d.ns ?? 1); v('uF0', d.f0 ?? .04); v('uTint', d.tk ?? 1); v('uRk', d.rk ?? 1); v('uEm', own ? 0 : em); if (own) u.uEm = em;
     m = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: u, defines: def, vertexShader: VERT, fragmentShader: FRAG, side: dbl ? THREE.DoubleSide : THREE.FrontSide }); if (name === 'glass') { m.transparent = true; m.depthWrite = false; } m.name = name; m.userData.surface = 1; if (!own) this.by.set(key, m); return m;
@@ -231,6 +237,8 @@ export const SURF = {
   detail: { value: null }, env: { value: null }, dbg: { value: 0 }, wet: { value: 0 },
 };
 export const depthM = new THREE.ShaderMaterial({ side: THREE.DoubleSide, vertexShader: 'void main(){ gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'void main(){ gl_FragColor=vec4(1.); }', colorWrite: false });
+// the same for something with bones
+export const depthB = new THREE.ShaderMaterial({ side: THREE.DoubleSide, vertexShader: '#include <common>\n#include <skinning_pars_vertex>\nvoid main(){\n#include <skinbase_vertex>\nvec3 transformed=position;\n#include <skinning_vertex>\ngl_Position=projectionMatrix*modelViewMatrix*vec4(transformed,1.); }', fragmentShader: 'void main(){ gl_FragColor=vec4(1.); }', colorWrite: false });
 // Takes a finished batch of modelling and hands back a group: one mesh per material, plus one bare mesh for shadows and depth.
 // o.lit: material for layers that have no realistic version. o.held: seen in the hand. o.door: belongs to the two rooms either side.
 // The work is done in slices: whoever drives splitG may stop after any of them and carry on later.
@@ -240,7 +248,7 @@ export function* splitG(b, o = {}) {
   const n = b.nv, P = new Float32Array(b.p), T = b.t, X = b.x, C = b.c, U_ = b.u, I = b.i, uv = new Float32Array(n * 2), nr = new Int8Array(n * 4), tn = new Uint8Array(n * 4), sf = o.held ? shade(b, o.lamp) : null, sp = new Int8Array(n).fill((o.door ? DOORWAY : o.held ? HELD : idx(b.space)) - 127); const grp = new THREE.Group(); grp.matrixAutoUpdate = o.dynamic ?? false;
   const force = o.force, names = []; const nameOf = l => names[l] ??= force || LAYERS[l].name;
   for (let i = 0; i < n; i++) {
-    if (!(i & 4095)) yield; const l = T[i * 4], nm = nameOf(l), d = DEF[nm], img = d?.tex?.[0] === '!' || d?.M.includes('WHOLE'), s = img ? 1 : LAYERS[l].tile, h = d?.still ? 0 : (X[i] * .6180339) % 1; let u = U_[i * 2] * s, v = U_[i * 2 + 1] * s; if (nm === 'label') u = (Math.min(1, Math.max(0, u)) * .99 + .005 + Math.floor(h * 3.999)) / 4; if (img && nm !== 'label') v = 1 - v; uv[i * 2] = u; uv[i * 2 + 1] = v;
+    if (!(i & 4095)) yield; const l = T[i * 4], nm = nameOf(l), d = DEF[nm], img = d?.tex?.[0] === '!' || d?.M.includes('WHOLE'), s = img ? 1 : LAYERS[l].tile, h = d?.h ?? (d?.still ? 0 : (X[i] * .6180339) % 1); let u = U_[i * 2] * s, v = U_[i * 2 + 1] * s; if (nm === 'label') u = (Math.min(1, Math.max(0, u)) * .99 + .005 + Math.floor(h * 3.999)) / 4; if (img && nm !== 'label') v = 1 - v; uv[i * 2] = u; uv[i * 2 + 1] = v;
     for (let e = 0; e < 3; e++) { nr[i * 4 + e] = b.n[i * 3 + e] * 127; tn[i * 4 + e] = Math.min(255, Math.sqrt(C[i * 3 + e]) * 255); } tn[i * 4 + 3] = h * 255;
   }
   const bins = new Map(), tile = o.tile || 0, dep = [], old = new Map(); for (let i = 0; i < I.length; i += 3) { if (!(i % 12288)) yield; const a = I[i], l = T[a * 4], em = T[a * 4 + 3], nm = nameOf(l); if (!DEF[nm]) { let q = old.get(0); if (!q) old.set(0, q = []); q.push(a, I[i + 1], I[i + 2]); continue; } const k = nm + (em >= .2 ? '|' + em : '|') + (tile ? '|' + Math.floor((P[a * 3] + 40) / tile) + '|' + Math.floor((P[a * 3 + 2] + 40) / tile) : ''); let q = bins.get(k); if (!q) bins.set(k, q = { nm, em: em >= .2 ? em : 0, i: [], t: tile ? k.split('|').slice(2).join() : '' }); q.i.push(a, I[i + 1], I[i + 2]); }
@@ -256,7 +264,7 @@ export function* splitG(b, o = {}) {
 // a part that can light up: hands back something with an emissiveIntensity that every piece of it shares
 export const glowing = () => { const v = { value: 0 }; return { glow: v, userData: {}, get emissiveIntensity() { return v.value; }, set emissiveIntensity(k) { v.value = k; } }; };
 export async function initSurfaces(r, { samples = [16, 40], half = false } = {}) {
-  SURF.q = samples; SURF.half = half; SURF.an = Math.min(8, r.capabilities.getMaxAnisotropy()); SURF.info = await (await fetch(SURF.base + 'mats.json')).json(); await Promise.all([TORCH.load(SURF.base), ARMS.load(SURF.base), CAR.load(SURF.base), PH.load(SURF.base, DEF)]); try { HOLD.read(await unpack(SURF.base + 'hold.bin')); } catch { /* worked out on the spot instead */ }
+  SURF.q = samples; SURF.half = half; SURF.an = Math.min(8, r.capabilities.getMaxAnisotropy()); SURF.info = await (await fetch(SURF.base + 'mats.json')).json(); await Promise.all([TORCH.load(SURF.base), RIG.load(SURF.base), CAR.load(SURF.base), PH.load(SURF.base, DEF)]); try { HOLD.read(await unpack(SURF.base + 'hold.bin')); } catch { /* worked out on the spot instead */ }
   const S = 256, d = new Uint8Array(S * S * 4), c = v => Math.max(0, Math.min(1, (v - .5) * 1.7 + .5)) * 255; for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const u = x / S, v = y / S, i = (y * S + x) * 4; d[i] = c(fbm(u * 4, v * 4, 6, 4)); d[i + 1] = c(fbm(u * 8 + 8, v * 8, 5, 8)); d[i + 2] = c(fbm(u * 16, v * 16 + 16, 4, 16)); d[i + 3] = 255; }
   const t = new THREE.DataTexture(d, S, S); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = SURF.an; t.needsUpdate = true; SURF.detail.value = t; const b = SURF.env.value = new THREE.WebGLCubeRenderTarget(1).texture; void b; SURF.ready = true;
 }
