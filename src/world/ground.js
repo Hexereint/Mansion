@@ -51,7 +51,7 @@ export const driveD = (x, z) => { const r = Math.hypot(x, z - 31); return Math.m
 // nobody has weeded it for years: grass has grown over nearly all of it. How much of the stones still shows, 0 to 1: the line people
 // walk from the gate round the fountain to the door, worn and broken, and a few bald patches
 export const trod = (x, z) => { const r = Math.hypot(x, z - 31), l = Math.abs(x - .55 * Math.sin(z * .42)); return Math.min(z > 36.2 || z < 25.8 ? l : 9, Math.abs(r - 5.5 + .4 * Math.sin(x * .6))); };
-export const stones = (x, z) => { if (driveD(x, z) <= 0) return 0; const n = fbm(x * .8 + 3, z * .8 + 8, 3); return clamp(Math.max(smooth(.75, .1, trod(x, z) + (n - .42) * 3.4) * .72, smooth(.74, .84, fbm(x * .45 + 21, z * .45, 3)) * .6)); };
+export const stones = (x, z) => { if (driveD(x, z) <= 0) return 0; const n = fbm(x * .8 + 3, z * .8 + 8, 3); return clamp(Math.max(smooth(.75, .1, trod(x, z) + (n - .42) * 3.4 + smooth(29.5, 26, z) * .55) * .72, smooth(.74, .84, fbm(x * .45 + 21, z * .45, 3)) * .6)); };
 // where the player may walk outdoors
 export function walkable(x, z) {
   const iy = inYard(x, z), o = wayAt(x, z); if (iy < -.35) return !thicket(x, z); if (Math.abs(roadD(x, z)) < 4.75) return x > -48 && x < 78;
