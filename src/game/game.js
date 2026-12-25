@@ -17,7 +17,7 @@ import { UI } from './ui.js';
 import { Bag } from './bag.js';
 import { Drive } from './drive.js';
 import { Body } from './body.js';
-import { SPECS, Gear } from './gear.js';
+import { Gear } from './gear.js';
 import { Debug } from './debug.js';
 import { Player } from './player.js';
 import { Anomalies } from '../anomalies/index.js';
@@ -84,7 +84,7 @@ export class Game {
   unpause() { this.paused = false; this.ui.menu.classList.remove('on'); this.audio.ctx?.resume(); this.input.lock(); this.canvas.focus(); }
   // ---------------------------------------------------------------- session
   begin(id) { this.audio.start(); this.audio.volume(this.set.vol); this.S = this.fresh(id); this.setChar(id); this.fadeT = 1; this.ui.menu.className = 'menu'; this.input.lock(); this.mode = 'black'; this.after(1.2, () => { this.house?.reset?.(this.S); this.anomalies.reset(); this.startDrive(); }); }
-  setChar(id) { this.car?.dress({ ...SPECS[id], small: id === 'coward' }); this.C = this.bal.characters[id]; this.L = this.dlg.characters[id].lines; this.gear.equip(id); this.body.set(id); this.audio.sex(id === 'coward' ? 'f' : 'm'); this.audio.cast(id, Object.values(this.L).flat().map(e => e.a).filter(Boolean)); this.ui.hush = () => this.audio.hush(); this.said = {}; this.lowSaid = false; this.eyeOffset = (this.C.eye - 1.62) * .5; }
+  setChar(id) { this.car?.dress({ id }); this.C = this.bal.characters[id]; this.L = this.dlg.characters[id].lines; this.gear.equip(id); this.body.set(id); this.audio.sex(id === 'coward' ? 'f' : 'm'); this.audio.cast(id, Object.values(this.L).flat().map(e => e.a).filter(Boolean)); this.ui.hush = () => this.audio.hush(); this.said = {}; this.lowSaid = false; this.eyeOffset = (this.C.eye - 1.62) * .5; }
   startDrive() { this.mode = 'drive'; this.leaving = 0; this.wet = 0; this.player.yaw = this.player.pitch = 0; this.drive.reset(); this.setObj('drive'); this.fade = 1; this.fadeT = 0; this.app.classList.remove('play'); this.after(1.5, () => this.mode === 'drive' && !this.leaving && this.ui.help('Space: skip', 5)); this.after(4, () => this.mode === 'drive' && this.say('drive_start')); }
   resume(s) { this.audio.start(); this.audio.volume(this.set.vol); this.input.lock(); this.ui.menu.className = 'menu'; this.S = this.older({ ...this.fresh(s.id), ...s, photos: [] }, s); this.setChar(s.id); this.snap = structuredClone({ ...this.S, photos: [] }); this.snapPhotos = []; this.fadeT = 1; this.mode = 'black'; this.after(1.1, () => this.restore(false)); }
   // saves from before there were candle holders, or while there was a gate on Stair C, still work

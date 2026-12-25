@@ -253,8 +253,8 @@ export class House {
   // low, some crooked, one about to fall. They are pictures and no more: none of them is ever the Horrific Frame
   long(F) { return F.w.f === 3 && F.w.ax === 'z' && F.side > 0 && Math.abs(F.w.at - 16.075) < .05; }
   *gallery(s, L, y, items) {
-    const R = rng(4177), a = Math.min(...L.map(F => F.w.a)) + .35, e = Math.max(...L.map(F => F.w.b)) - .35, x = L[0].w.at + T / 2 + .004; let u = a, n = 0, land = 0, big = 0, own = [], cell = -1;
-    const tall = (p, q) => items.some(i => i.ph > 1.2 && Math.abs(i[0] - x) < .4 && i[1] < q + .05 && i[3] > p - .05), one = (z, h, w, H, face, rz) => { const t = Math.floor((z + 40) / 6.5); if (t !== cell) { cell = t; const l = PAINT_LAND.filter(q => !own.slice(0, 2).includes(q)), i = R.int(0, l.length - 1); own = [l[i], l[(i + 1 + R.int(0, l.length - 2)) % l.length], ...[0, 0, 0].map(() => R.pick(PAINT_FACE))]; } const b = this.geo(s, x, z); b.push(x, y + h, z, Math.PI / 2); pictureFrame(b, R, w, H, face ? own[2 + n % 3] : own[land++ % 2], 0, rz); b.pop(); n++; };
+    const R = rng(4177), a = Math.min(...L.map(F => F.w.a)) + .35, e = Math.max(...L.map(F => F.w.b)) - .35, x = L[0].w.at + T / 2 + .004; let u = a, n = 0, land = 0, big = 0, own = [], cell = -1; const hung = s.gallery = [];
+    const tall = (p, q) => items.some(i => i.ph > 1.2 && Math.abs(i[0] - x) < .4 && i[1] < q + .05 && i[3] > p - .05), one = (z, h, w, H, face, rz) => { const t = Math.floor((z + 40) / 6.5); if (t !== cell) { cell = t; const l = PAINT_LAND.filter(q => !own.slice(0, 2).includes(q)), i = R.int(0, l.length - 1); own = [l[i], l[(i + 1 + R.int(0, l.length - 2)) % l.length], ...[0, 0, 0].map(() => R.pick(PAINT_FACE))]; } const b = this.geo(s, x, z); b.push(x, y + h, z, Math.PI / 2); pictureFrame(b, R, w, H, face ? own[2 + n % 3] : own[land++ % 2], 0, rz); b.pop(); hung.push([z, h, w, H]); n++; };
     while (u < e - .3) {
       yield; const k = R(), tilt = () => R.chance(.34) ? R.range(.03, .10) * (R.chance(.5) ? 1 : -1) : R.range(-.008, .008); let w; const at = w => u + w / 2;
       if (k < .20 && big > 3) { w = .80; big = 0; if (u + w > e) break; if (!tall(u, u + w)) one(at(w), 1.80 + R.range(-.04, .06), .72, .98, 1, tilt()); }
@@ -264,7 +264,6 @@ export class House {
       else { w = .36; if (u + w > e) break; if (!tall(u, u + w)) one(at(w), 1.62 + R.range(-.2, .36), .24, .30, 1, n > 12 && n < 20 ? .42 : tilt()); }
       big++; u += w + R.range(.10, .42);
     }
-    s.gallery = n;
   }
   // a picture stays if a door looks straight at it; of the rest only one now and then
   keepPic(s, F, u) { const w = F.w, faces = s.doors.some(d => { const o = (d.wall.at - w.at) * F.side; return d.wall.ax === w.ax && o > .5 && o < 6 && Math.abs((d.a + d.b) / 2 - u) < d.wd / 2 + .3; }), L = this.pics ??= [], p = w.ax === 'x' ? [s.f, u, w.at] : [s.f, w.at, u]; if (!faces && L.some(q => q[0] === s.f && Math.hypot(q[1] - p[1], q[2] - p[2]) < 9)) return false; L.push(p); return faces ? 2 : 1; }
