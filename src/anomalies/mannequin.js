@@ -12,7 +12,7 @@ export class Mannequin extends Anomaly {
   reset() { this.st = 'still'; this.i = 0; this.seen = false; this.out = 0; this.t = 0; if (this.way) this.stand(0); }
   // the places it takes one after the other: beside the machine, three on the way, and in front of the door
   plan() {
-    const r = this.r, y = r.y, K = this.kit, d = this.door(r.id)[0], ok = (x, z, q = .3) => K.free(x, z, y, q); let a = null;
+    const r = this.r, y = r.y, K = this.kit, d = this.door(r.id)[0], ok = (x, z, q = .3) => x > r.x0 + .2 && x < r.x1 - .2 && z > r.z0 + .2 && z < r.z1 - .2 && K.free(x, z, y, q); let a = null;
     for (const s of find('sewing', r.id).sort((p, q) => Math.hypot(q.x - d.x, q.z - d.z) - Math.hypot(p.x - d.x, p.z - d.z))) for (const [x, z] of [[.86, .4], [-.86, .4], [.95, .7], [-.95, .7], [1.05, .95], [-1.05, .95]]) { const p = inHouse(s, x, 0, z); if (!a && ok(p.x, p.z, .24)) a = { x: p.x, z: p.z, yaw: Math.atan2(s.x + Math.sin(s.ry) * .3 - p.x, s.z + Math.cos(s.ry) * .3 - p.z) }; }
     const b = { x: d.x + .62, z: d.z }; if (!a || !ok(b.x, b.z, .22)) return null; this.way = [a]; for (const k of [.3, .55, .78]) { let best = null; const cx = a.x + (b.x - a.x) * k, cz = a.z + (b.z - a.z) * k; for (let x = r.x0 + .5; x < r.x1 - .4; x += .2) for (let z = r.z0 + .5; z < r.z1 - .4; z += .2) { const q = Math.hypot(x - cx, z - cz); if (q < 1.6 && (!best || q < best.q) && ok(x, z, .34)) best = { x, z, q }; } if (best) this.way.push(best); } this.way.push({ ...b, yaw: Math.PI / 2 }); return this.way;
   }

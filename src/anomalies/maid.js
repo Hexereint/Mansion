@@ -32,9 +32,9 @@ export class Maid extends Anomaly {
     if (!this.on) {
       this.in += dt; const G = this.g.gear; if (this.in < v.after || !(G.k > .3)) return; if (!this.rolled) { this.rolled = true; this.will = Math.random() < v.chance[this.g.S.id]; } if (!this.will || (this.ask = (this.ask || 0) - dt) > 0) return; this.ask = 1.5; if (!lanes(this.H) || !this.A.turn(this)) return; const c = this.body() && this.start(); if (!c) return this.A.over(this); return this.come(c);
     }
-    this.t += dt; const p = this.pos, d = this.dist(p), [a, b] = this.band, shut = Math.max(0, ((this.d0 ?? d) - d) / Math.max(dt, .001)); this.d0 = d; this.close = lerp(this.close || 0, shut, clamp(dt * 6)); const seen = this.noticed(p); if (seen) this.seen = (this.seen || 0) + dt;
+    this.t += dt; const p = this.pos, d = this.dist(p), [a, b] = this.band, shut = Math.max(0, ((this.d0 ?? d) - d) / Math.max(dt, .001)); this.d0 = d; this.close = lerp(this.close || 0, shut, clamp(dt * 6)); const seen = this.noticed(p); if (seen) this.seen = (this.seen || 0) + dt; this.gone = seen ? 0 : (this.gone || 0) + dt; /* how long out of sight: no part of her may vanish at the edge of a row */
     // somebody comes nearer: she is behind the next row, or the dark has her
-    if (this.fade < 1 || d < a + this.close * v.fade * 1.25 + .1) { if (!seen && this.fade === 1) return this.leave('hidden'); this.fade -= dt / v.fade; if (this.fade <= 0) return this.leave('dark'); }
+    if (this.fade < 1 || d < a + this.close * v.fade * 1.25 + .1) { if (this.gone > .2) return this.leave('hidden'); this.fade -= dt / v.fade; if (this.fade <= 0) return this.leave('dark'); }
     if (this.t > v.time && !seen) return this.leave('done');
     const tx = this.to.x - p.x, tz = this.to.z - p.z, l = Math.hypot(tx, tz); if (l < .06) { this.cell = this.to; this.next(); } else { const s = Math.min(l, v.speed * dt); p.x += tx / l * s; p.z += tz / l * s; this.ph += s / .5 * Math.PI; const y = Math.atan2(tx, tz); let q = (y - this.yaw) % (Math.PI * 2); if (q > Math.PI) q -= Math.PI * 2; if (q < -Math.PI) q += Math.PI * 2; this.yaw += clamp(q, -2.4 * dt, 2.4 * dt); }
     this.fig.pose('stand').stride(this.ph, .30, .02); this.show();
