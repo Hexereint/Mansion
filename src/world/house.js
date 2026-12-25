@@ -286,6 +286,17 @@ export class House {
   }
   // how much of the lightning gets to somebody standing here: none without a window in sight, less from one far away
   skyAt(x, z, y) { let e = 0; const f = floorOf(y); for (const id of this.vis) { const s = this.S(id); if (s?.f !== f) continue; for (const w of s.wins || []) { const d = Math.hypot((w.ax === 'x' ? (w.a + w.b) / 2 : w.at) - x, (w.ax === 'x' ? w.at : (w.a + w.b) / 2) - z); if (d < 26 && 1.15 - d / 26 > e) e = Math.max(e, this.sight(x, z, w, y) * Math.min(1, 1.15 - d / 26)); } } return e; }
+  // can a hand get from the eye at c to this thing? Not through a wall, a shut door, a pane or a floor. The furniture it lies in or on is
+  // no hindrance. A door is asked for as far as the opening it hangs in
+  reach(c, t) {
+    const p = t.p, y0 = this.g.player.p.y; if (this.meadow.holds(c.x, c.z, y0) || this.meadow.holds(p.x, p.z, p.y)) return true; const lev = y => { let n = 0; while (n < 5 && y > LV[n + 1]) n++; return n; }, at = (x, z, f) => Math.abs(x) < 19.1 && Math.abs(z) < 19.1 ? spaceAt(x, z, f) : 0;
+    const l = c.distanceTo(p), end = l - (t.door || t.gate ? .28 : 0), n = Math.ceil(end / .04); let f = lev(c.y), id = at(c.x, c.z, f);
+    for (let i = 1; i <= n; i++) {
+      const k = Math.min(end, i * .04) / l, x = c.x + (p.x - c.x) * k, y = c.y + (p.y - c.y) * k + .03 * (i / n), z = c.z + (p.z - c.z) * k, g = lev(y); if (g !== f) { if (!inHole(x, z, Math.max(f, g))) return false; f = g; id = at(x, z, f); continue; } const q = at(x, z, f);
+      if (q !== id) { if (!this.doors.some(d => d.k > .2 && x > d.min[0] - (d.wall.ax === 'x' ? 0 : .1) && x < d.max[0] + (d.wall.ax === 'x' ? 0 : .1) && z > d.min[2] - (d.wall.ax === 'x' ? .1 : 0) && z < d.max[2] + (d.wall.ax === 'x' ? .1 : 0) && y > d.y - .6 && y < d.y + 2.5)) return false; id = q; }
+      if (!q) for (const o of this.hash.get(Math.floor(x / 2) * 1000 + Math.floor(z / 2)) || []) if (o.y1 - o.y0 > 1.8 && Math.min(o.x1 - o.x0, o.z1 - o.z0) < .4 && x > o.x0 && x < o.x1 && z > o.z0 && z < o.z1 && y > o.y0 && y < o.y1 && (!o.on || o.on())) return false;
+    } return true;
+  }
   sees(q) { return this.vis.has(q.space) || (q.space === 0 && this.outVisible); }
   things() { const P = this.g.player; return this.T.filter(t => t.sp.some(q => q === P.space) || (t.sp.some(q => this.vis.has(q)) && !t.door)).map(t => { if (t.lift) t.p.copy(t.lift()); return t; }).concat(this.loose.things()); }
   reset(S) { for (const d of this.doors) { if (d.arch) continue; d.t = d.k = 0; if (d.key) d.locked = !S.flags['open:' + d.lock]; this.swing(d); } for (const s of this.sp.values()) for (const l of s.lamps) l.on = l.on0; this.meadow.reset(); this.drawers.reset(); this.switches.reset(); this.power.reset(); this.nursery.reset(); this.locks.reset(S); this.supply.reset(S); this.notes.close(true); this.loose.reset(S); this.slam = null; this.active = true; this.g.lamps.dirty(); this.ease = 0; this.calm = false; }
