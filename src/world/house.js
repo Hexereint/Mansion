@@ -1,11 +1,11 @@
 // The mansion: shell, doors, stairs, lamps, what is visible, what is solid, what can be used.
 import * as THREE from 'three';
 import { depthM } from '../gfx/surface.js';
-import { Geo } from '../gfx/geo.js';
+import { Geo, X } from '../gfx/geo.js';
 import { MAT, U } from '../gfx/material.js';
 import { split, splitG, finish, SURF } from '../gfx/surface.js';
 import { G, idx } from '../gfx/light.js';
-import { L } from '../gfx/textures.js';
+import { L, LAYERS } from '../gfx/textures.js';
 import { rng, clamp, damp, lerp, smooth, noise } from '../core/util.js';
 import { build as kitchen } from './kitchen.js';
 import { LV, CH, T, DOOR, ARCH, SILL, HEAD, B, GRAND, LOUNGE, FL, HALL, KIT, KPOLY, sid, spaceAt, floorOf, SH, FLIGHTS, LEFT, STEPS, OLDHOLE, turn, back, shaftOf, shaftsOf, stairY, holes, inHole, grandY, walls } from './plan.js';
@@ -63,7 +63,7 @@ export class House {
   floor(f) {
     const y = LV[f], h = CH(f), F = FL[f]; const hall = this.space(sid(f, HALL), f, 'Hall', B, true); if (f === 0) this.space(sid(0, KIT), 0, 'Central kitchen', { x0: B.x0, z0: -7.25, x1: B.x1, z1: 11 }, true);
     F.rooms.forEach((r, i) => { const s = this.space(sid(f, i), f, r.name, r); s.stair = r.stair ? shaftOf(f, r.name.split(' ')[1]).k : null; s.key = F.id + ':' + r.name; }); for (const s of this.sp.values()) if (s.f === f) s.rec = this.recOf(s);
-    const { walls: W, doors } = walls(f); this.wallsBy[f] = W; for (const w of W) { this.wall(w, y, h); }
+    const { walls: W, doors } = walls(f); this.wallsBy[f] = W; this.papers(W); for (const w of W) { this.wall(w, y, h); }
     for (const d of doors) this.door(d, y);
     // floors and ceilings, cell by cell
     const xs = new Set([B.x0, B.x1]), zs = new Set([B.z0, B.z1]); for (const r of F.rooms) { xs.add(r.x0).add(r.x1); zs.add(r.z0).add(r.z1); } if (f === 0) for (const [a, b] of KPOLY) { xs.add(a); zs.add(b); } for (const q of [...holes(f), ...holes(f + 1)]) { xs.add(q.x0).add(q.x1); zs.add(q.z0).add(q.z1); } for (let k = -13; k <= 13; k += 13) { xs.add(k); zs.add(k); }
@@ -73,8 +73,20 @@ export class House {
     for (const s of this.sp.values()) if (s.f === f) { s.wins = []; for (const w of W) if (w.n === s.id || w.p === s.id) for (const q of w.wins) s.wins.push({ ...q, ax: w.ax, side: w.n === s.id ? -1 : 1 }); if (s.wins.length) this.windows(s, y); if (!s.hall) this.flush(s); }
   }
   flat(b, x0, z0, x1, z1, y, up) { const t = b.tile; const uv = [[x0 / t, -z1 / t], [x1 / t, -z1 / t], [x1 / t, -z0 / t], [x0 / t, -z0 / t]]; if (up > 0) b.quad([x0, y, z1], [x1, y, z1], [x1, y, z0], [x0, y, z0], uv); else b.quad([x0, y, z0], [x1, y, z0], [x1, y, z1], [x0, y, z1], [uv[3], uv[2], uv[1], uv[0]]); }
+  // The paper of a room runs on from one wall to the next: round the corners, over the doors and under the windows. Every face of a wall
+  // knows how far along the paper it begins; w.paper holds that for its two sides. Only where the way round a room closes can it miss
+  papers(W) {
+    const L = []; for (const w of W) { w.paper = {}; for (const [side, id] of [[-1, w.n], [1, w.p]]) if (id) {
+      const d = (w.ax === 'x' ? 1 : -1) * side, p = w.at + side * T / 2, [from, to] = d > 0 ? [w.a, w.b] : [w.b, w.a], F = { w, side, id, d, p, from, to, len: w.b - w.a }; L.push(F); } }
+    const at = (F, q) => F.w.ax === 'x' ? [q, F.w.at] : [F.w.at, q], near = (F, G) => { const [a, b] = at(F, F.to), [c, d] = at(G, G.from); return Math.abs(a - c) < .13 && Math.abs(b - d) < .13; };
+    const by = new Map(); for (const F of L) { if (!by.has(F.id)) by.set(F.id, []); by.get(F.id).push(F); }
+    for (const R of by.values()) { // after a face comes the one that turns into the room, else the one straight on, else the one round the outer corner
+      for (const F of R) { const c = R.filter(G => G !== F && near(F, G)), turn = G => G.w.ax === F.w.ax ? 1 : G.d === F.side ? 0 : 2; F.next = c.sort((a, b) => turn(a) - turn(b))[0]; if (F.next) F.next.prev = F; }
+      const meet = (F, G) => F.w.ax === G.w.ax ? [F.to, F.to] : [G.p, F.p]; const flat = F => F.prev && F.prev.w.ax === F.w.ax ? 99 : F.len + (F.prev?.len ?? 0); /* it closes in a corner, where the walls are short */ for (const F0 of [...R].sort((a, b) => flat(a) - flat(b))) { if (F0.off !== undefined) continue; F0.off = 0; for (let F = F0, G; (G = F.next) && G.off === undefined; F = G) { const [u, v] = meet(F, G); G.off = F.d * u + F.off - G.d * v; } for (let F = F0, G; (G = F.prev) && G.off === undefined; F = G) { const [u, v] = meet(G, F); G.off = F.d * v + F.off - G.d * u; } }
+      for (const F of R) F.w.paper[F.side] = { d: F.d, off: ((F.off % 4.8) + 4.8) % 4.8 - 960 }; }
+  }
   // vertical quad on a wall face. side +1 looks toward +axis
-  face(b, w, side, off, a, c, y0, y1) { if (c - a < .004 || y1 - y0 < .004) return; const p = w.at + side * off, t = b.tile, uv = b.grain ? [[y0 / t, a / t], [y0 / t, c / t], [y1 / t, c / t], [y1 / t, a / t]] : [[a / t, y0 / t], [c / t, y0 / t], [c / t, y1 / t], [a / t, y1 / t]]; const P = (u, y) => w.ax === 'x' ? [u, y, p] : [p, y, u]; const fw = w.ax === 'x' ? side > 0 : side < 0; if (fw) b.quad(P(a, y0), P(c, y0), P(c, y1), P(a, y1), uv); else b.quad(P(c, y0), P(a, y0), P(a, y1), P(c, y1), [uv[1], uv[0], uv[3], uv[2]]); }
+  face(b, w, side, off, a, c, y0, y1) { if (c - a < .004 || y1 - y0 < .004) return; const own = X.inst; if (off <= T / 2) X.inst = 1 + b.space; const p = w.at + side * off, t = b.tile, q = LAYERS[b.layer].name.startsWith('wp_') && w.paper?.[side], U = q ? u => (q.d * u + q.off) / t : u => u / t, uv = b.grain ? [[y0 / t, a / t], [y0 / t, c / t], [y1 / t, c / t], [y1 / t, a / t]] : [[U(a), y0 / t], [U(c), y0 / t], [U(c), y1 / t], [U(a), y1 / t]]; const P = (u, y) => w.ax === 'x' ? [u, y, p] : [p, y, u]; const fw = w.ax === 'x' ? side > 0 : side < 0; if (fw) b.quad(P(a, y0), P(c, y0), P(c, y1), P(a, y1), uv); else b.quad(P(c, y0), P(a, y0), P(a, y1), P(c, y1), [uv[1], uv[0], uv[3], uv[2]]); X.inst = own; }
   bar(b, w, side, a, c, y, h, d) { if (c - a < .01) return; const p = w.at + side * (T / 2 + d / 2); if (w.ax === 'x') b.box0((a + c) / 2, y, p, c - a, h, d, { b: Math.min(.01, d * .4) }); else b.box0(p, y, (a + c) / 2, d, h, c - a, { b: Math.min(.01, d * .4) }); }
   wall(w, y, h) {
     const holesAt = [...w.doors.map(d => ({ a: d.a, b: d.b, y0: 0, y1: d.arch ? ARCH : DOOR, door: d })), ...w.wins.map(q => ({ a: q.a, b: q.b, y0: SILL, y1: HEAD }))].sort((p, q) => p.a - q.a);

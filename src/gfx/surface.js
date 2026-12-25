@@ -54,6 +54,9 @@ void main(){
   #endif
     if(n.y>n.x&&n.y>n.z){ u=vec2(vQ.x,-vQ.z)+off; T=vec3(1.,0.,0.); Bt=vec3(0.,0.,-1.); }
     else if(n.x>n.z){ float s=sign(M.x); u=vec2(-s*vQ.z,vQ.y)+off; T=vec3(0.,0.,-s); } else { float s=sign(M.z); u=vec2(s*vQ.x,vQ.y)+off; T=vec3(s,0.,0.); }
+  #ifdef PAPER
+    if(vUv.x<-480.) u=vec2(vUv.x+960.,vUv.y); /* the paper of a room: house.papers says where it begins */
+  #endif
   #ifndef FREEV
     if(n.y>n.x&&n.y>n.z) u.y=.9+u.y*.35;
   #endif
@@ -182,7 +185,7 @@ void main(){
   oC=vec4(min(c,vec3(uAOn<-.5?6.:200.)),1.); // no glints in a mirror
 }`;
 const D = (tex, o = {}) => ({ tex, ...o });
-const wood = { M: ['M_UV', 'TINT'], dust: .4 }, wall = (t, n, o = {}) => D(t, { n, M: ['M_WORLD', 'FREEV', 'TINT'], still: 1, f0: .025, ...o }), floor = (t, o = {}) => D(t, { M: ['M_WORLD', 'FREEV', 'TINT'], still: 1, f0: .024, dust: .30, rk: 1.15, ...o }), block = (t, o = {}) => D(t, { M: ['M_WORLD', 'FREEV', 'TINT'], still: 1, f0: .02, ...o }), pic = (t, o = {}) => D('!' + t, { n: 'oil', M: ['M_UV', 'WHOLE', 'M_IMG', 'TINT'], rough: .42, f0: .03, k: [1.5, 1.45, 1.3], ...o }), sheet = (t, o = {}) => D('!' + t, { M: ['M_IMG', 'TINT'], rough: .85, f0: .02, ...o }), metal = { M: ['M_BLEND', 'MASKMETAL'], dust: .4 };
+const wood = { M: ['M_UV', 'TINT'], dust: .4 }, wall = (t, n, o = {}) => D(t, { n, M: ['M_WORLD', 'FREEV', 'PAPER', 'TINT'], still: 1, f0: .025, ...o }), floor = (t, o = {}) => D(t, { M: ['M_WORLD', 'FREEV', 'TINT'], still: 1, f0: .024, dust: .30, rk: 1.15, ...o }), block = (t, o = {}) => D(t, { M: ['M_WORLD', 'FREEV', 'TINT'], still: 1, f0: .02, ...o }), pic = (t, o = {}) => D('!' + t, { n: 'oil', M: ['M_UV', 'WHOLE', 'M_IMG', 'TINT'], rough: .42, f0: .03, k: [1.5, 1.45, 1.3], ...o }), sheet = (t, o = {}) => D('!' + t, { M: ['M_IMG', 'TINT'], rough: .85, f0: .02, ...o }), metal = { M: ['M_BLEND', 'MASKMETAL'], dust: .4 };
 export const DEF = {
   tile_white: D('tile_white', { ns: .6, M: ['M_WORLD'], still: 1, f0: .045 }), tile_check: D('tile_check', { M: ['M_FLAT'], still: 1, f0: .022, rk: 1.25 }), ceiling: D('ceiling', { M: ['M_FLAT'], still: 1, f0: .02 }),
   tile_green: block('tile_green', { f0: .04 }), tile_terra: floor('tile_terra'), tile_mosaic: floor('tile_mosaic', { rk: 1.3 }),

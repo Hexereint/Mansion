@@ -70,9 +70,9 @@ def paper(name, w, px, base, layers, emb=None, tear=1, nname=None, seed=3):
     U, V = grid(px, w, w); fib = fbm(U, V, 90, 200, 3, 5); col = np.broadcast_to(hx(base), U.shape + (3,)).copy(); 
     for m, c in layers: col = mix(col, hx(c) if isinstance(c, int) else c, m)
     col = col * (1 + (fib - .5) * .10)[..., None]; fade = fbm(U, V, 2, 2, 4, 40); col = mix(col, np.array([.62, .55, .42]), (fade * .16).astype('f4')); s = stains(U, V, 11); col = col * (1 - s[..., None] * np.array([.30, .40, .52])); spk = ss(.84, .95, fbm(U, V, 110, 110, 3, 8)) * ss(.6, .85, fbm(U, V, 5, 5, 3, 9)); col *= (1 - .45 * spk)[..., None]
-    sx = np.abs((U * w / (w / 3) + .5) % 1 - .5) * (w / 3); seam = np.exp(-(sx / .0011) ** 2); lift = np.exp(-(sx / .012) ** 2) * ss(.45, .7, fbm(U, V, 1, 7, 3, 21)); col *= (1 - seam * .35)[..., None]
+    # no printed joins between the strips: the paper runs on without a line
     T = fbm(U, V, 5, 4, 7, 77, .6); th = .86; tm = ss(th, th + .006, T) * tear; edge = ss(th - .035, th, T) * (1 - tm) * tear; pl = np.array([.50, .45, .37]) * (.75 + .5 * fbm(U, V, 14, 14, 5, 61))[..., None]; col = mix(col, np.array([.70, .65, .54]), edge * ss(th - .012, th, T) * .8); col = mix(col, pl, tm)
-    bub = ss(.55, .95, fbm(U, V, 9, 7, 3, 31)) * .0011; h = (0 if emb is None else blur(emb, .8) * .00035) + fib * .00012 + bub + lift * .0012 + edge ** 2 * .0016 - seam * .0004; h = h * (1 - tm) + tm * (-.0010 + fbm(U, V, 30, 30, 4, 62) * .0009); r = .80 - (0 if emb is None else emb * .10) + (fib - .5) * .1 + s * .06; r = r * (1 - tm) + tm * .94
+    bub = ss(.55, .95, fbm(U, V, 9, 7, 3, 31)) * .0011; h = (0 if emb is None else blur(emb, .8) * .00035) + fib * .00012 + bub + edge ** 2 * .0016; h = h * (1 - tm) + tm * (-.0010 + fbm(U, V, 30, 30, 4, 62) * .0009); r = .80 - (0 if emb is None else emb * .10) + (fib - .5) * .1 + s * .06; r = r * (1 - tm) + tm * .94
     save(name, w, w, col, None if nname else h, r, qn=76)
 def planks(name, w, h, px, n, tones, wear, gap=.0022, seed=1, L=(1.1, 2.2), cup=.0006):
     U, V = grid(px, w, h); r = np.random.default_rng(seed); row = np.floor(V * n).astype('i4'); fv = V * n - row; pw = h / n; X = U * w; col = np.zeros(U.shape + (3,), 'f4'); H = np.zeros(U.shape, 'f4'); R = np.zeros(U.shape, 'f4')
