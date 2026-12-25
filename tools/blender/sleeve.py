@@ -37,5 +37,7 @@ def main(id, out):
     # back to the straight arm, each point with the turn it was given
     ca, sa = np.cos(BENT), np.sin(BENT); R = np.array([[1, 0, 0], [0, ca, -sa], [0, sa, ca]]); e = np.array([0, -fore, 0]); B = np.empty_like(W)
     for i, (x, k) in enumerate(zip(W, w)): M = np.eye(3) * (1 - k) + R * k; B[i] = np.linalg.solve(M, x - e * k + R @ e * k - 0 * e)
+    # folds that ran into each other are eased apart, most at the elbow
+    for _ in range(4): e = np.concatenate([B[SEG:2 * SEG], B, B[-2 * SEG:-SEG]]).reshape(RINGS + 2, SEG, 3); g = B.reshape(RINGS, SEG, 3); a = (e[:-2] + e[2:] + np.roll(g, 1, 1) + np.roll(g, -1, 1)) / 4; k = (.12 + .40 * np.exp(-((y + fore) / .05) ** 2))[:, None, None] * (np.arange(RINGS) % (RINGS - 1) > 0)[:, None, None]; B = (g + (a - g) * k).reshape(-1, 3)
     np.savez(out, bind=B.reshape(RINGS, SEG, 3), posed=W.reshape(RINGS, SEG, 3), w=w.reshape(RINGS, SEG)); print(id, 'sleeve', B.min(0).round(3), B.max(0).round(3))
 if __name__ == '__main__': main(*sys.argv[1:3])

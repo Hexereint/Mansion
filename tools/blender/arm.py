@@ -105,6 +105,7 @@ def relief(H_, scale):
     h, w = H_.shape; gx = (np.roll(H_, -1, 1) - np.roll(H_, 1, 1)) / (2 * scale[0] / w); gy = np.gradient(H_, scale[1] / h, axis=0); n = np.stack([-gx, -gy, np.ones_like(H_)], -1); return unit(n) * .5 + .5
 def main(id, slv, tmp):
     bpy.ops.wm.read_factory_settings(use_empty=True); L, c = LOOK[id], SL[id]; hv, hn, huv, hf, hw, pic = hand(L, tmp); S = L['size'] * np.array([L['wide'], 1, L['wide']]); parts = []
+    k = np.clip((-.040 - hv[:, 1]) / .035, 0, 1); hv = hv * np.c_[1 - .24 * k, np.ones(len(k)), 1 - .24 * k]      # under the sleeve the arm keeps clear of the cloth
     parts.append((hv * S, unit(hn / S), huv * [.5, 1], hf, hw)); A, B = np.zeros((1024, 2048, 3)), np.zeros((1024, 2048, 3)); A[:, :1024], B[:, :1024] = pic['c'], pic['n']
     # sleeve: 4 out of 5 of the height of the right half
     z = np.load(slv); P = z['bind']; soft = P.copy(); wrap = lambda q: np.concatenate([q[:1]] * 4 + [q] + [q[-1:]] * 4)
