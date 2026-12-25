@@ -49,7 +49,7 @@ float doorwayQ(vec4 a,vec4 b,vec3 L,vec3 P,float sp){ if(a.w<=0.||abs(b.w-sp)>.5
   float in_=max(ex?g.z:g.x,g.y)<0.?1.-smoothstep(.0,.45,ex?g.x:g.z):0.; in_*=a.w;
   if(e.x<e.z){ t=(c.x-L.x)/d.x; vec3 q=L+d*t-c; o=abs(q.zy); h=e.zy*.5; } else { t=(c.z-L.z)/d.z; vec3 q=L+d*t-c; o=abs(q.xy); h=e.xy*.5; }
   if(t<=0.||t>=1.) return in_; float s=.03+.10*(1.-t)/max(t,.15); vec2 k=1.-smoothstep(h-s,h+s,o); return max(k.x*k.y*a.w,in_); }
-vec3 lampAt(int i,vec3 P,float sp,out vec3 L){ L=vec3(0.,1.,0.); vec4 q=uLQ[i],c=uLC[i]; if(c.r+c.g+c.b<=0.) return vec3(0.); vec3 v=q.xyz-P; float d2=dot(v,v); if(d2>c.a*c.a) return vec3(0.); L=v/sqrt(max(d2,1e-6)); float m=abs(sp-q.w)<.5?1.:max(doorwayQ(uQA[i*2],uQB[i*2],q.xyz,P,sp),doorwayQ(uQA[i*2+1],uQB[i*2+1],q.xyz,P,sp)); if(m<=0.) return vec3(0.); float w=clamp(1.-d2*d2/pow(c.a,4.),0.,1.); if(abs(uBN.w-float(i))<.5) m*=.30+.70*max(0.,dot(uBN.xyz,-L)); return c.rgb*m*w*w/(d2+.05); }
+vec3 lampAt(int i,vec3 P,float sp,out vec3 L){ L=vec3(0.,1.,0.); vec4 q=uLQ[i],c=uLC[i]; if(c.r+c.g+c.b<=0.) return vec3(0.); vec3 v=q.xyz-P; if(c.a<0.){ c.a=-c.a; c.rgb*=mix(.012,1.,smoothstep(-.06,.42,normalize(v).y)); } float d2=dot(v,v); if(d2>c.a*c.a) return vec3(0.); L=v/sqrt(max(d2,1e-6)); float m=abs(sp-q.w)<.5?1.:max(doorwayQ(uQA[i*2],uQB[i*2],q.xyz,P,sp),doorwayQ(uQA[i*2+1],uQB[i*2+1],q.xyz,P,sp)); if(m<=0.) return vec3(0.); float w=clamp(1.-d2*d2/pow(c.a,4.),0.,1.); if(abs(uBN.w-float(i))<.5) m*=.30+.70*max(0.,dot(uBN.xyz,-L)); return c.rgb*m*w*w/(d2+.05); }
 `;
 // bounced light, held in a grid of points per room
 export const PROBES = `

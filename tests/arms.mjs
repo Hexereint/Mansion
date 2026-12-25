@@ -1,13 +1,17 @@
-// The arms: node tests/arms.mjs [dir with ref_<id>_<pose>.bin from Blender]. Bones keep their length, the wrist gets where it should, nothing is torn
-import fs from 'node:fs'; import { parse, solve, skin } from '../src/gfx/arms.js';
-const ref = process.argv[2]; let bad = 0; const ok = (c, t) => { if (!c) { bad++; console.log('NOT OK', t); } }, d = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
-for (const id of ['rationalist', 'stranger', 'coward']) {
-  const b = fs.readFileSync(new URL(`../public/t/arm_${id}.bin`, import.meta.url)), arm = parse(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); ok(arm.f.every(i => i < arm.nv), id + ' corners');
-  for (const [name, P] of Object.entries(arm.poses)) {
-    const s = solve(arm, name), S = P.shoulder ?? arm.shoulder, t = Object.fromEntries(arm.bones.map((k, i) => [k, s.t[i]])), m = skin(arm, s), l = skin(arm, s, -1); let far = 0;
-    ok(Math.abs(d(S, s.elbow) - arm.up) < 1e-4, `${id} ${name} upper arm ${d(S, s.elbow)}`); ok(Math.abs(d(s.elbow, t.hand) - arm.fore) < 2e-3, `${id} ${name} forearm ${d(s.elbow, t.hand)} for ${arm.fore}`); ok(s.reach < .98, `${id} ${name} reach ${s.reach}`); ok(name === 'rest' || s.reach < .88, `${id} ${name}: the elbow is too straight, reach ${s.reach}`); ok(name === 'rest' || name === 'wheel' || P.view?.length === 3, `${id} ${name} has no view`); ok(name !== 'crank' || P.view.join() === arm.poses.wind.view.join(), id + ': the winding hand is moved unlike the torch'); ok(m.p.every(Number.isFinite) && m.n.every(Number.isFinite), `${id} ${name} numbers`);
-    let long = 0; const rest = i => [0, 1, 2].map(e => arm.p[i * 3 + e] * arm.scale); for (let i = 0; i < m.f.length; i += 3) for (let e = 0; e < 3; e++) { const a = m.f[i + e], c = m.f[i + (e + 1) % 3]; long = Math.max(long, d(m.p.subarray(a * 3, a * 3 + 3), m.p.subarray(c * 3, c * 3 + 3)) - d(rest(a), rest(c))); } ok(long < .025, `${id} ${name} an edge grew by ${long}`); for (let i = 0; i < m.p.length; i += 3) far = Math.max(far, Math.abs(m.p[i] + l.p[i]), Math.abs(m.p[i + 1] - l.p[i + 1])); ok(far === 0, `${id} ${name} left is not the right one mirrored`);
-    let off = ''; if (ref) { const q = fs.readFileSync(`${ref}/ref_${id}_${name}.bin`), r = new Float32Array(q.buffer.slice(q.byteOffset, q.byteOffset + q.length)); let e = 0; for (let i = 0; i < m.p.length; i += 3) e = Math.max(e, d(m.p.subarray(i, i + 3), r.subarray(i, i + 3))); ok(e < 4e-4, `${id} ${name} off Blender by ${e}`); off = ` off Blender ${(e * 1000).toFixed(2)} mm`; } console.log(`${id} ${name}: reach ${s.reach.toFixed(2)}, most an edge grew ${(long * 1000).toFixed(0)} mm${off}`);
-  }
-}
-console.log(bad ? bad + ' not ok' : 'ALL OK'); process.exit(bad ? 1 : 0);
+// The hands in view are those of the figure in the mirror: the arm of each lead's own model, whole, closed round their own torch. And
+// the wall of pictures on floor 4 keeps clear of everything one uses there.
+import { open } from './lib.mjs';
+const T = await open({ w: 320, h: 180, port: 5601 }); let bad = 0; const check = (what, ok, more) => { console.log((ok ? 'ok   ' : 'FAIL ') + what + (ok ? '' : ' ' + JSON.stringify(more))); if (!ok) bad = 1; };
+const r = await T.page.evaluate(() => {
+  const g = __game, out = {}; for (const id of ['rationalist', 'stranger', 'coward']) {
+    g.gear.equip(id); g.car.dress({ id }); const o = out[id] = { own: {}, other: [], hold: 0, far: 0, car: 0 }; g.camera.updateMatrixWorld(true);
+    const look = (root, f) => root.traverse(m => { if (m.isMesh && /^body_/.test(m.material.name)) f(m); }), add = m => { if (m.material.name !== `body_${id}_matt`) o.other.push(m.material.name); };
+    const parts = g.gear.vm.children; look(g.gear.vm, m => { add(m); let p = m; while (p.parent !== g.gear.vm) p = p.parent; const k = parts.indexOf(p); o.own[k] = (o.own[k] ?? 0) + m.geometry.index.count / 3; const a = m.geometry.attributes.position; for (let i = 0; i < a.count; i++) if (![a.getX(i), a.getY(i), a.getZ(i)].every(v => Math.abs(v) < 1.3)) o.far++; });
+    look(g.car.group, m => { add(m); o.car += m.geometry.index.count / 3; }); }
+  return out; });
+console.log('     ' + JSON.stringify(r)); for (const id in r) { const q = r[id]; check(`${id}: the hands and sleeves are those of their own model`, !q.other.length && Object.values(q.own).every(n => n > 800), q); check('  nothing torn or out of place', !q.far, q.far); check('  on the steering wheel as well, both of them', q.car > 1600, q.car); }
+const w = await T.page.evaluate(() => { const g = __game, H = g.house, y = 9.6, s = H.S(253); g.begin('rationalist'); g.drive.parked(); g.mode = 'foot'; H.furnish(s); const p = s.gallery ?? [], o = { n: p.length, cross: 0, low: 9, high: 0, use: [] };
+  p.forEach(([z, h, w, k], i) => { o.low = Math.min(o.low, h - k / 2); o.high = Math.max(o.high, h + k / 2); p.forEach((q, j) => { if (j > i && Math.abs(q[0] - z) < (q[2] + w) / 2 && Math.abs(q[1] - h) < (q[3] + k) / 2) o.cross++; }); for (const t of H.T ?? []) if (t.p && Math.abs(t.p.x - 16.15) < .3 && Math.abs(t.p.z - z) < w / 2 + .08 && Math.abs(t.p.y - y - h) < k / 2 + .08) o.use.push(t.label ?? t.k ?? 'thing'); });
+  o.doors = H.doors.filter(d => d.wall?.ax === 'z' && d.wall.f === 3 && Math.abs(d.wall.at - 16.075) < .05).filter(d => p.some(q => q[0] + q[2] / 2 > d.a && q[0] - q[2] / 2 < d.b)).length; return o; });
+console.log('     ' + JSON.stringify(w)); check('the long corridor of floor 4 has its wall full of pictures', w.n > 25, w); check('  none over another, over a door or over anything one uses', !w.cross && !w.doors && !w.use.length, w); check('  and all between the floor and the ceiling', w.low > .9 && w.high < 2.9, w);
+check('no errors', !T.errors.length, T.errors.slice(0, 2)); await T.close(); process.exit(bad);

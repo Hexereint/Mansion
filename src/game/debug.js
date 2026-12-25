@@ -1,5 +1,5 @@
 // Debug mode, for trying things out: up up down down left right left right A B brings up its menu, in play, when paused or on the
-// title. From then on Settings has a button for it. None of it is written down anywhere, so a refresh takes it all away.
+// title. From then on the pause menu has a button for it. None of it is written down anywhere, so a refresh takes it all away.
 const CODE = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'KeyA', 'KeyB'];
 const TOGGLES = { fast: 'Faster, never tired', lights: 'House lights on', torch: 'Torch never runs down', safe: 'No death' };
 export class Debug {

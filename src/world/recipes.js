@@ -44,10 +44,10 @@ Guest room|wp_floral|carpet_blue|-|bed:made night:lamp wardrobe chest chair|-|la
 Linen store|plaster/wood_paint|floor_worn|b|shelf:linen rack:linen|table:linen|calendar|basketL i:linen mop
 2:Trunk room|plaster|floor_worn|x|trunk trunk shelf:boxes suitcases|crates|board|cartons i:box suitcases
 Attendant|wp_cream|tile_check|f~|desk:keys+dead tv chair shelf:mixed|-|keys calendar clock|magazines i:cup i:cup i:shoes
-Ironing room|plaster/wood_paint|tile_white|b|ironing rack:linen washtub shelf:linen|table:linen|calendar|basketL basketL mop
+Ironing room|plaster/wood_paint|tile_white|b|ironing rack:linen washtub shelf:linen|table:linen|mirror calendar|basketL basketL mop
 Bath 3|tile_green|tile_white|f~|bath basin toilet|chair|mirror towel|basketL i:shoes mop
 Prayer nook|plaster/wood_dark|floor_dark|-|altar pew|-|small|i:candles i:books
-Music nursery|wp_nursery|floor_oak+rug_red|x|piano drums shelf:toys|musicstand|cluster|i:toy i:toy i:instrument
+Music nursery|wp_nursery|floor_oak+rug_red|x|piano drums shelf:toys|musicstand|mirror cluster|i:toy i:toy i:instrument
 2:Toy room|wp_nursery|floor_oak+rug_blue|p|dollhouse horse shelf:toys rack:toys|table:toys|cluster|i:toy i:toy i:toy i:toy
 Tutor's room|wp_cream|floor_oak|-|desk:papers+lamp globe bookcase chair|desk:books|map clock|i:book i:paper i:paper
 Dressing|wp_rose|carpet_red|-|vanity:lamp gowns wardrobe screen|chair|small|i:shoes i:hatbox i:shoes
@@ -55,18 +55,18 @@ Bath 2|tile_white|tile_mosaic|x|bath basin toilet chest:medicine|chair|mirror to
 Cot store|plaster|floor_worn|b~|cot cot shelf:toys horse|cot|cluster|i:toy cartons i:linen
 Powder room|wp_rose|tile_mosaic|x|vanity:dead basin chest:perfume chaise|chair|mirror small|i:hatbox i:shoes
 Reading nook|wp_green|carpet_green|-|armchair sidetable:lamp bookcase bookcase|table:books|land|i:books i:books magazines
-Nanny's room|wp_cream|floor_worn+rug_green|-|bed:iron night:lamp chest sewing|-|small calendar|i:shoes i:yarn satchel
+Nanny's room|wp_cream|floor_worn+rug_green|-|bed:iron night:lamp chest sewing|-|mirror small calendar|i:shoes i:yarn satchel
 2:Cloak room|plaster/wood_paint|floor_worn|x|coatrack wardrobe umbrellas chair|-|hooks mirror|i:boots i:gloves suitcases
 Washstand|tile_white|tile_white|f|sink basin rack:linen|chair|mirror towel towel|mop basketL
 Night pantry|plaster|tile_terra|b|shelf:food fridge counter:tea|table:tea|calendar|i:cup i:box
 Bathroom|tile_green|tile_check|f~|bath basin toilet chest:medicine washtub|chair|mirror towel towel|basketL mop i:shoes
 Nursery|wp_nursery|floor_oak+rug_blue|-|cot horse dollhouse shelf:toys armchair sidetable:lamp chest:toys|table:toys|cluster land|i:toy i:toy i:toy i:book
-Family room|wp_gold/wood_dark|floor_oak+rug_red|-|tv sofa:throw armchair sidetable:dead sideboard:frames|table:tea|cluster land|i:toy magazines i:shoes i:cup
+Family room|wp_gold/wood_dark|floor_oak+rug_red|-|tv sofa:throw armchair sidetable:dead sideboard:frames|table:tea|mirror cluster land|i:toy magazines i:shoes i:cup
 2:Linen room|plaster/wood_paint|floor_worn|b|rack:linen rack:linen shelf:linen ironing|table:linen|calendar|basketL i:linen mop
-Child's room 1|wp_nursery|floor_oak+rug_red|-|bed night:lamp dollhouse shelf:toys chest:toys horse|chess|cluster map|i:toy i:toy i:shoes i:book
+Child's room 1|wp_nursery|floor_oak+rug_red|-|bed night:lamp dollhouse shelf:toys chest:toys horse|chess|mirror cluster map|i:toy i:toy i:shoes i:book
 Sewing room|wp_floral|floor_oak|p|sewing mannequin rack:linen mannequin sewing chest:yarn|table:thread|board clock|basketL i:yarn i:yarn mannequin
 Child's room 2|wp_blue|floor_oak+rug_blue|x|bed:iron night:dead globe shelf:books drums desk:toys|table:toys|map cluster|i:toy i:toy satchel i:shoes
-Governess|wp_cream/wood_dark|floor_dark+rug_green|-|bed:made night:lamp desk:papers wardrobe bookcase chest|chair|small clock face|suitcases i:shoes i:book
+Governess|wp_cream/wood_dark|floor_dark+rug_green|-|bed:made night:lamp desk:papers wardrobe bookcase chest|chair|mirror small clock face|suitcases i:shoes i:book
 Weapon room|wp_green/wood_dark|floor_dark|x|guns guns chest:tools case:tools|table:tools|guns antlers|crates i:tool
 Hunting room|wood_dark|floor_dark+rug_green|x|guns armchair:leather rack:boots case:birds|table:bottles|heads|rugs i:boots
 Fur store|plaster/wood_paint|floor_worn|b~|furs furs trunk|mannequin|hooks|i:hatbox cartons
@@ -90,15 +90,15 @@ Candle store|stone_dark|stone|-|shelf:candles rack:candles altar|table:candles|c
 Old study|wp_green/wood_dark|floor_dark|x|desk:papers+dead bookcase dustchair|dusttable|face|i:books i:paper cartons
 Curio room|wp_red/wood_dark|carpet_red|x|case:curios vitrine:curios chest:specimens|table:curios|masks|crates i:curio
 Ledger room|wp_cream|floor_worn|b|shelf:papers rack:papers desk:papers|chair|board|cartons i:paper i:books
-3:Letter room|wp_floral|floor_oak|-|desk:papers+lamp chest:papers shelf:papers|chair|small calendar|i:paper i:paper i:paper
+3:Letter room|wp_floral|floor_oak|-|desk:papers+lamp chest:papers shelf:papers|chair|mirror small calendar|i:paper i:paper i:paper
 Closet|plaster/wood_paint|floor_worn|b|wardrobe rack:boxes furs shelf:hats trunk|crates|hooks|cartons i:hatbox i:shoes suitcases
 Storage|plaster|floor_worn|x|rack:boxes stackchairs dusttall cartons crates rack:mixed ladderless dustsofa|dusttable crates|board|cartons brokenfan i:box trunk
 Portrait room|wp_red/wood_dark|carpet_red|x|easel chair chest:frames dusttall|table:frames|facebig face facebig cluster facebig|i:frame i:frame crates
 3:Trophy room|wp_green/wood_dark|floor_dark+rug_green|x|case:silver case:birds armchair:leather vitrine:silver|table:silver|heads antlers heads|rugs i:silver
 Pipe room|wp_green/wood_dark|floor_dark|x|armchair:leather chest:jars sideboard:jars|table:tea|pipes|magazines i:cup
-Cigar store|wood_dark|floor_dark|b|shelf:boxes case:boxes chest:boxes|-|calendar pipes|crates i:box
+Cigar store|wood_dark|floor_dark|b|shelf:boxes case:boxes chest:boxes|-|mirror calendar pipes|crates i:box
 Match store|plaster|floor_worn|b~|shelf:boxes rack:candles chest:candles|-|calendar|cartons i:candles
-Brandy room|stone_dark|stone|x|rack:wine case:bottles sideboard:bottles|barrel|land|i:bottle crates
+Brandy room|stone_dark|stone|x|rack:wine case:bottles sideboard:bottles|barrel|mirror land|i:bottle crates
 3:Sewing store|wp_cream|floor_worn|x|sewing shelf:yarn mannequin rack:linen|table:thread|board|basketL i:yarn mannequin
 3:Map room|wp_cream/wood_dark|floor_oak+rug_blue|-|desk:papers+lamp globe rack:papers case:papers|table:papers|map map|i:paper i:paper i:paper
 China store|wp_blue|floor_oak|x|case:china shelf:china sideboard:china|-|plates|crates i:plate
@@ -109,9 +109,9 @@ Gun room|wood_dark|floor_dark+rug_red|x|guns guns safe case:tools armchair:leath
 Clock room|wp_red/wood_dark|floor_dark|-|clock clock clock shelf:clocks case:clocks sidetable:lamp|table:clocks|clocks clocks|i:clock i:clock
 3:Toy room|wp_nursery|floor_oak|x|horse shelf:toys dollhouse|table:toys|cluster|i:toy i:toy i:toy
 Puppet room|wp_red|floor_worn|-|shelf:puppets rack:puppets chest:puppets|chair|shelf:puppets|i:puppet i:puppet trunk
-Costume room|wp_rose|floor_worn|x|gowns furs mannequin|mannequin|masks|i:hatbox i:shoes trunk
-Music box room|wp_floral|carpet_red|-|case:curios chest:clocks sidetable:lamp|table:curios|small|i:box i:toy
-Chess room|wp_green/wood_dark|parquet|p|armchair:leather bookcase sideboard:bottles chair|chess chess|land clock|i:books magazines
+Costume room|wp_rose|floor_worn|x|gowns furs mannequin|mannequin|mirrorbig masks|i:hatbox i:shoes trunk
+Music box room|wp_floral|carpet_red|-|case:curios chest:clocks sidetable:lamp|table:curios|mirror small|i:box i:toy
+Chess room|wp_green/wood_dark|parquet|p|armchair:leather bookcase sideboard:bottles chair|chess chess|mirror land clock|i:books magazines
 Ink store|plaster|floor_worn|x|shelf:bottles rack:bottles shelf:papers desk:papers|crates|board|i:bottle cartons
 Music store|wp_cream|floor_worn|x|shelf:instruments cello rack:papers musicstand|chair|shelf:instruments|cello i:paper i:paper
 Rope store|brick|floor_worn|b|ropes ropes rack:tools|barrel|hooks|sacks i:tool
@@ -139,17 +139,17 @@ Cradle room|wp_nursery|floor_worn|x|cot cot chest:toys|cot|cluster|i:toy i:linen
 Silent room|dustsheet|carpet_grey|x|chaise dustchair|chair|-|i:shoes
 Ink room|plaster|floor_worn|x|shelf:bottles desk:bottles rack:papers|chair|board|i:bottle i:paper
 Coin room|wp_gold/wood_dark|floor_dark|-|vitrine:coins safe desk:coins+lamp|table:coins|small|i:box
-Moth room|wp_cream|floor_worn|x|furs wardrobe case:specimens|table:specimens|board cluster|cartons i:hatbox
+Moth room|wp_cream|floor_worn|x|furs wardrobe case:specimens|table:specimens|mirror board cluster|cartons i:hatbox
 Salt room|stone|stone|x|sacks shelf:jars barrel|barrel|calendar|sacks i:jar
 Chapel|stone/wood_dark|stone|-|altar pew pew clock|pew pew|tapestry facebig|i:candles i:books
-Vestry|plaster/wood_dark|floor_dark|x|wardrobe gowns chest:candles altar:dark|table:silver|hooks small|i:shoes trunk
+Vestry|plaster/wood_dark|floor_dark|x|wardrobe gowns chest:candles altar:dark|table:silver|mirror hooks small|i:shoes trunk
 Observatory|wp_blue|floor_dark|-|telescope desk:papers+lamp globe bookcase|table:papers|map map|i:paper i:books stackchairs
 Archive|plaster|floor_worn|b~|rack:papers rack:boxes shelf:papers desk:papers rack:papers|crates table:papers|board|cartons cartons i:paper
 Vault|stone_dark|stone|x|safe safe rack:boxes vitrine:coins shelf:silver|crates|small|trunk i:box
 Library|wp_green/wood_dark|floor_dark+rug_red|-|bookcase bookcase bookcase bookcase armchair:leather sidetable:lamp desk:books+dead|table:books|face|i:books i:books i:books
 Map vault|stone_dark|stone|x|rack:papers globe chest:papers shelf:papers|table:papers|map map|i:paper i:paper cartons
-4:Study|wp_green/wood_dark|floor_dark+rug_red|-|desk:papers+lamp bookcase armchair:leather|globe|face clock|i:books i:paper
-Office|wp_cream|floor_worn|f~|desk:papers+dead shelf:papers rack:papers|chair|board calendar|cartons i:cup i:paper
+4:Study|wp_green/wood_dark|floor_dark+rug_red|-|desk:papers+lamp bookcase armchair:leather|globe|mirror face clock|i:books i:paper
+Office|wp_cream|floor_worn|f~|desk:papers+dead shelf:papers rack:papers|chair|mirror board calendar|cartons i:cup i:paper
 Records|wp_cream/wood_dark|floor_worn|-|shelf:papers desk:papers+lamp rack:papers safe|table:papers|board board|cartons i:paper i:paper
 Darkroom|plaster|tile_check|r|counter:bottles sink shelf:bottles|table:medicine|printsline board|tub i:paper i:bottle
 Seance room|wp_red/wood_dark|carpet_red|-|sideboard:candles clock case:curios chaise|cardtable|facebig tapestry|i:candle i:candles
@@ -164,27 +164,27 @@ Bell room|plaster|floor_worn|x|shelf:bells vitrine:bells chest:bells|table:bells
 Cage room|brick|floor_worn|x|cage cage shelf:birds|cage|hooks|sacks i:basket
 Tool store|brick|stone|b|rack:tools shelf:tools ropes|barrel|board|tub i:tool i:tool mop
 Scale room|plaster|floor_worn|x|counter:scales shelf:jars case:scales|table:scales|calendar|sacks i:scale
-Maid's room|wp_cream|floor_worn+rug_green|-|bed:iron night:lamp chest|chair|small calendar|i:shoes basketL
+Maid's room|wp_cream|floor_worn+rug_green|-|bed:iron night:lamp chest|chair|mirror small calendar|i:shoes basketL
 Wardrobe hall|plaster/wood_paint|floor_oak|x|wardrobe wardrobe furs|mannequin|mirrorbig|i:hatbox i:shoes
 Jewel room|wp_gold/wood_dark|carpet_red|-|vitrine:coins case:perfume safe|table:perfume|mirror|i:box
 5:Chapel|stone/wood_dark|stone|-|altar pew|pew|small|i:candles
-Heirlooms|wp_red/wood_dark|floor_dark|x|case:relics clock trunk|table:frames|face|i:frame crates
+Heirlooms|wp_red/wood_dark|floor_dark|x|case:relics clock trunk|table:frames|mirrorbig face|i:frame crates
 5:Letter room|wp_floral|floor_oak|-|desk:papers+lamp chest:papers|chair|small|i:paper i:paper
 Bath house|tile_green|tile_mosaic|f|bath basin chest:linen|chair|mirror towel towel|basketL i:shoes
-Fitting room|wp_rose|carpet_blue|-|mannequin mirrorstand screen sidetable:lamp|mannequin|hooks|i:shoes i:hatbox
+Fitting room|wp_rose|carpet_blue|-|mannequin mirrorstand screen sidetable:lamp|mannequin|mirrorbig hooks|i:shoes i:hatbox
 Shoe room|plaster/wood_paint|floor_oak|x|rack:shoes shelf:shoes chair|-|mirror|i:shoes i:shoes i:shoes
 Fan room|wp_floral|floor_worn|x|case:curios chest:hats brokenfan|table:gloves|cluster|brokenfan i:hatbox
-Perfumery|wp_rose|tile_mosaic|-|vanity:lamp shelf:perfume case:perfume|table:perfume|still|i:bottle
+Perfumery|wp_rose|tile_mosaic|-|vanity:lamp shelf:perfume case:perfume|table:perfume|mirrorbig still|i:bottle
 5:Portraits|wp_red/wood_dark|carpet_red|x|easel chest:frames|table:frames|facebig face facebig cluster|i:frame i:frame
-Sewing nook|wp_cream|floor_oak|-|sewing mannequin sidetable:lamp|-|board|basketL i:yarn i:yarn
+Sewing nook|wp_cream|floor_oak|-|sewing mannequin sidetable:lamp|-|mirror board|basketL i:yarn i:yarn
 Valet|wp_green/wood_dark|floor_dark|-|valetstand wardrobe night:lamp|-|mirror hooks|i:shoes i:shoes suitcases
-Lace room|wp_rose|floor_oak|x|loom chest:thread shelf:linen|table:thread|small|basketL i:yarn
+Lace room|wp_rose|floor_oak|x|loom chest:thread shelf:linen|table:thread|mirror small|basketL i:yarn
 Hat room|wp_blue|floor_oak|x|shelf:hats rack:hats chair|table:hats|mirror|i:hatbox i:hatbox i:hat
 Tea nook|wp_floral|floor_oak+rug_red|-|armchair sidetable:lamp sideboard:tea|table:tea|still|i:book i:cup
 Gown store|wp_rose|carpet_blue|x|gowns gowns mannequin|mannequin|mirrorbig|i:hatbox i:shoes
 Vigil room|stone_dark|stone|-|altar chair|-|small|i:candle i:candles
 Night linen|plaster/wood_paint|floor_worn|b|shelf:linen rack:linen ironing|table:linen|calendar|basketL i:linen
-Letter desk|wp_cream|floor_oak|-|desk:papers+lamp chest:papers bookcase|-|small map|i:paper i:paper
+Letter desk|wp_cream|floor_oak|-|desk:papers+lamp chest:papers bookcase|-|mirror small map|i:paper i:paper
 5:Powder room|wp_rose|tile_mosaic|x|vanity:dead basin chaise|-|mirror|i:hatbox
 Linen press|plaster/wood_paint|floor_worn|x|shelf:linen rack:linen ironing|table:linen|calendar|basketL
 Candle closet|stone_dark|stone|-|shelf:candles altar chest:candles|-|small|i:candles
@@ -194,15 +194,15 @@ Master bath|tile_mosaic|tile_mosaic|x|bath basin toilet chest:medicine|chair|mir
 Dressing room|wp_rose|carpet_blue|-|vanity:lamp gowns wardrobe mirrorstand screen mannequin|chaise|small mirrorbig|i:shoes i:shoes i:hatbox
 Lady's chamber|wp_floral|carpet_blue|-|wardrobe vanity:dead chest chaise|-|facebig small cluster|i:shoes i:book basketL i:hatbox
 Private study|wp_green/wood_dark|floor_dark+rug_red|-|desk:papers+lamp bookcase bookcase armchair:leather globe case:curios|table:books|face map clock|i:books i:paper i:paper
-Private sitting room|wp_gold/wood_dark|floor_oak+rug_blue|-|fireplace sofa:throw armchair sidetable:lamp tv:off bookcase|table:tea|facebig cluster|magazines i:cup i:books
+Private sitting room|wp_gold/wood_dark|floor_oak+rug_blue|-|fireplace sofa:throw armchair sidetable:lamp tv:off bookcase|table:tea|mirrorbig facebig cluster|magazines i:cup i:books
 Private dining|wp_red/wood_dark|parquet|c~|sideboard:silver case:china clock chair|dining:candles|land still|i:plate i:cup
 Lady's bath|tile_green|tile_mosaic|x|bath basin toilet screen chest:perfume|chair|mirror towel towel|basketL i:shoes
 Boudoir|wp_rose|carpet_red|-|vanity:lamp chaise screen wardrobe|table:perfume|mirror small|i:shoes i:gloves
 Sun room|plaster/wood_paint|tile_terra|x|chaise plants plants|table:tea|tree|plantbig i:pot
-Shawl room|wp_floral|floor_oak|x|gowns chest:linen shelf:linen|chair|small|i:linen basketL
+Shawl room|wp_floral|floor_oak|x|gowns chest:linen shelf:linen|chair|mirror small|i:linen basketL
 5:Trunk room|plaster|floor_worn|x|trunk trunk rack:boxes suitcases|crates|board|cartons suitcases
 Study annex|wp_green/wood_dark|floor_dark|-|desk:papers+lamp bookcase shelf:papers chair|table:books|map|i:paper i:books cartons
-Glove room|plaster/wood_paint|floor_oak|x|case:gloves chest:gloves|-|small|i:gloves i:gloves
+Glove room|plaster/wood_paint|floor_oak|x|case:gloves chest:gloves|-|mirror small|i:gloves i:gloves
 Snug|wp_green|carpet_green|-|armchair sidetable:lamp bookcase|-|tree|i:books magazines
 5:Silver room|wp_gold/wood_dark|floor_dark|x|case:silver safe sideboard:silver|-|mirror|i:silver
 Broken chamber|plaster|floor_worn|-|||

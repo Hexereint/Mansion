@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { Geo } from '../gfx/geo.js';
 import { MAT } from '../gfx/material.js';
 import { smooth, lerp } from '../core/util.js';
-import { onWheel, sleeve } from '../gfx/hand.js';
+import { onWheel, sleeve } from '../gfx/arms.js';
 import { carPart } from '../gfx/carmodel.js';
 export const SEAT = new THREE.Vector3(-.37, 1.17, .20);
 const HUB = [-.37, .7995, -.27], TILT = -1.955; // the steering wheel: its middle, and how it leans (its own y runs away from the driver)
@@ -41,9 +41,9 @@ export function buildCar() {
   const drv = new THREE.Group(), grips = new THREE.Group(), arms = [], E = new THREE.Vector3(.235, -.26, .47), DOWN = new THREE.Vector3(0, 1, 0), tilt = new THREE.Matrix4().makeRotationX(TILT), W0 = new THREE.Vector3(), W1 = new THREE.Vector3(), QA = new THREE.Quaternion(); wheel.add(grips); drv.position.copy(wheel.position); car.add(drv);
   const dim = (b, f) => { for (let i = 0; i < b.nv; i++) { const g = f(b.p[i * 3], b.p[i * 3 + 1], b.p[i * 3 + 2]); for (let e = 0; e < 3; e++) b.c[i * 3 + e] *= g; } }; // inside a car at dusk: the light comes in over the dash
   const dress = S => {
-    for (const g of [grips, drv]) { g.traverse(o => o.isMesh && o.geometry.dispose()); g.clear(); } arms.length = 0; const k = S.small ? .92 : 1, b = new Geo(0), h = onWheel(b, .185, .0135, 1.0, S.skin, k), v = new THREE.Vector3(); drv.wrist = new THREE.Vector3(...h.at); E.set(...h.dir).applyMatrix4(tilt).multiplyScalar(.5).add(v.copy(drv.wrist).applyMatrix4(tilt)); drv.userData.elbow = E.toArray();
+    for (const g of [grips, drv]) { g.traverse(o => o.isMesh && o.geometry.dispose()); g.clear(); } arms.length = 0; const b = new Geo(0), h = onWheel(b, .185, .0135, 1.0, S.id), v = new THREE.Vector3(); drv.wrist = new THREE.Vector3(...h.at); E.set(...h.dir).applyMatrix4(tilt).multiplyScalar(.5).add(v.copy(drv.wrist).applyMatrix4(tilt)); drv.userData.elbow = E.toArray();
     dim(b, (x, y, z) => lerp(.13, .34, smooth(-.10, .16, v.set(x, y, z).applyMatrix4(tilt).y)));
-    const a = new Geo(0); a.push(0, -.030, 0); a.mat('fabric', S.cuff); a.lathe(0, 0, 0, [[.031 * k, .014], [.0335 * k, .001], [.0365 * k, 0], [.0392 * k, .003], [.041 * k, .03]], 26); a.push(0, .015, 0); sleeve(a, .0415 * k, .50, S.coatT, S.coat, 2); a.pop(); a.pop(); dim(a, (x, y) => lerp(.36, .16, smooth(0, .3, y)));
+    const a = new Geo(0); sleeve(a, S.id, [0, 0, 0], [0, 1, 0], [0, 0, 1]); dim(a, (x, y) => lerp(.36, .16, smooth(0, .3, y)));
     const hm = b.mesh(MAT.dbl, { dynamic: true }), am = a.mesh(MAT.dbl, { dynamic: true }); for (const s of [1, -1]) { const m = s > 0 ? hm : hm.clone(true), g = new THREE.Group(); g.scale.x = s; g.add(m); grips.add(g); const f = new THREE.Group(), n = new THREE.Group(); n.scale.x = s; f.add(s > 0 ? am : am.clone(true)); n.add(f); drv.add(n); arms.push([f, s]); } for (const g of [grips, drv]) g.traverse(o => { if (o.isMesh) o.receiveShadow = true; }); steer(wheel.rotation.y);
   };
   const steer = t => { wheel.rotation.y = t; if (!drv.wrist) return; for (const [f, s] of arms) { W0.copy(drv.wrist).applyAxisAngle(DOWN, t * s).applyMatrix4(tilt); f.position.copy(W0); f.quaternion.setFromUnitVectors(DOWN, W1.copy(E).sub(W0).normalize()); } };

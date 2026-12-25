@@ -18,7 +18,15 @@ All distances and times are in `data/balance.json` under `anomalies`.
 
 **1. Sleeping Beauty** (`sleeper.js`). She lies in the Lady's chamber on floor 6, her face turned from the door. By her bed, on the far side, there is always either one of the two supply keys of floor 5 or two batteries; for a torch that is wound it is always the key. Only what the player does can wake her: a thing dropped, thrown or knocked over, a door slammed at a run, running, winding the torch. Each adds to how light her sleep is; the first loud one makes her stir, a second before she has settled wakes her. Walking, creeping, light, gentle doors and drawers, thunder, voices, the Coward's trip, other anomalies and anything outside her closed door never do.
 
-**15. The Silhouette** (`silhouette.js`). No figure at all: ordinary things that look like somebody from where the player comes in. A coat and hat past a corner, clothes heaped on a chair, things at different depths that line up from one spot, and gaps between lit things that have the outline of a head and shoulders.
+**2. The Red Girl** (`redgirl.js`). She turns to go where the torch would begin to show her features, 15 m off for the Rationalist, 11.5 for the Stranger, 8.5 for the Coward (`shy`, `shyLeast`, `shyMost`), keeps ahead of anybody running, and is taken away only when a corner hides all of her.
+
+**3. The One Behind** (`behind.js`). In mirrors on floors 3 to 6 only (`from`). A smoky shadow in five thin skins; the room shows through her.
+
+**5. The Black Oil** (`oil.js`). The Gallery has one way in; its other door is nailed shut with planks on both sides. With the door open the oil runs out over the sill in a thick slope as high as it stands inside. Black wet patches on the ceiling are where it drips. The hands only make the steps heavy for a moment (`slows`); standing still in their grip still kills.
+
+**17. Rude Door** (`rudedoor.js`). One opened door in twelve (`oneIn`), and it is loud.
+
+**15. The Silhouette** (`silhouette.js`). No figure at all: ordinary things that look like somebody from where the player comes in. A coat and hat past a corner, clothes heaped on a chair, things at different depths that line up from one spot, and gaps between lit things that have the outline of a head and shoulders. They are coloured things: a navy coat with lapels and buttons, a glazed vase, wine red curtains.
 
 **16. Paranoia Peripheral** (`peripheral.js`). A black shadow one can see through, in the weak outer light of the player's own torch, always darker than the wall behind it. Gone as soon as the beam itself touches it.
 

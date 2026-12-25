@@ -99,8 +99,10 @@
     "batteryRooms": ["Attendant", "Lamp room", "Workshop"],
     "matchRooms": ["Match store", "Main lounge", "Scullery", "Cigar store", "Kettle room"],
     "_candles": "Rooms with a stool that may have a candle or a candle holder on it. Each game draws anew which of them do: so many of them in all. The odds for candles and holders in drawers, wardrobes and under beds are drawn anew too.",
-    "candleRooms": ["1:Pantry", "1.5:Pantry", "1.5:Linen room", "2:Linen room", "2:Lounge", "3:Candle store", "4:Wax room", "5:Candle closet"],
-    "candles": 5,
+    "candleRooms": ["1:Pantry", "1.5:Pantry", "1.5:Linen room", "2:Linen room", "2:Lounge", "4:Wax room"],
+    "candles": 3,
+    "_lightRooms": "Rooms that always hold a candle holder and a candle.",
+    "lightRooms": ["3:Candle store", "4:Lamp room", "5:Candle closet"],
     "holderRooms": ["1.5:Dining hall", "3:Brandy room", "4:Chapel", "4:Seance room", "5:Chapel"],
     "holders": 3,
     "_chamber": "How often the Lady's chamber holds a key to a supply room; otherwise it holds two batteries.",
@@ -168,7 +170,9 @@
     "darkSeconds": 14,
     "whisperEvery": [22, 46],
     "tremble": 0.0035,
-    "lightThreshold": 0.18
+    "lightThreshold": 0.18,
+    "_shiver": "how much the Coward shivers, and how loud the breathing is: in good light, and what the dark adds, after darkSeconds of it.",
+    "shiver": [0.05, 0.24], "breath": [0.03, 0.2]
   },
   "ambient": {
     "talkEvery": [50, 95],
@@ -177,7 +181,7 @@
     "footstepsUpstairs": false
   },
   "look": {
-    "fov": 61.4,
+    "_fov": "how high the picture sees, in degrees, as the game is made for. The setting is how wide it sees on a 16:9 screen, which is the same as 93.", "fov": 61.4,
     "indoorFog": 0,
     "nightFog": 0.014,
     "roadFog": 0.021,
@@ -218,8 +222,8 @@
       "loud": 0.52, "unsettled": 0.25, "run": 0.42, "wind": 0.24, "faint": 0.1, "recover": 0.032, "hears": 7, "breath": 4.2, "killTime": 1.25, "reach": 0.56
     },
     "redgirl": {
-      "_about": "far: how long a corridor must be. shy: at what part of the torch's reach she turns to go, at most shyMost metres. times: how often in one game. again: the chance each time after the first.",
-      "far": 12, "shy": 0.55, "shyMost": 10, "_flash": "seconds from the first flicker of the lightning to the flare that shows her, the first time.", "flash": 0.42, "_from": "how near its far end the player has to be for that.", "from": 19.5, "speed": 1.0, "times": 3, "again": 0.35, "wait": 200
+      "_about": "far: how long a corridor must be. shy: she turns to go where the player's torch would light her this much, but never nearer than shyLeast metres or farther than shyMost, so that nobody sees her face plainly. times: how often in one game. again: the chance each time after the first.",
+      "far": 12, "shy": 0.7, "shyLeast": 8, "shyMost": 15, "_flash": "seconds from the first flicker of the lightning to the flare that shows her, the first time.", "flash": 0.42, "_from": "how near its far end the player has to be for that.", "from": 19.5, "speed": 1.35, "times": 3, "again": 0.35, "wait": 200
     },
     "the_maid": {
       "_about": "from, to: how far off she keeps, as parts of the reach of the player's own torch. after: seconds in the kitchen before she can be there. chance: for each visit. again: for the same visit, after pause seconds. fade: seconds the dark needs to have her when somebody runs at her. dark: how little light still counts as seen. time: how long she stays. gloom: how much of her shows at the most, where the torch still gives 'full'.",
@@ -270,12 +274,13 @@
       "first": 60, "near": 16, "apart": 2.5, "look": 0.7, "makeOut": 3.4, "wait": 20
     },
     "behind": {
-      "_about": "far: metres behind the player, one for each time she is seen. reach: how near a mirror has to be. look: seconds she must be in it to count. chance: for each mirror after the first. wait: seconds before the next. follows: how often steps follow afterwards, for follow seconds. faint: how much light her outline gives back. breath: nearer than this she can be heard to breathe.",
+      "_about": "far: metres behind the player, one for each time she is seen. reach: how near a mirror has to be. look: seconds she must be in it to count. chance: for each mirror after the first. wait: seconds before the next. follows: how often steps follow afterwards, for follow seconds. faint: how much light her outline gives back. breath: nearer than this she can be heard to breathe. from: the lowest floor she is met on, counted from 0. cover: how much of what is behind her she hides.",
+      "from": 2, "cover": 0.86,
       "far": [3.6, 2.6, 1.7, 1.05, 0.62], "reach": 3.6, "look": 0.6, "chance": 0.6, "wait": 45, "follows": 0.7, "follow": 25, "faint": 0.035, "breath": 2
     },
     "oil": {
-      "_about": "seep: seconds until the oil in the corridor has spread. deepest: metres it can rise to, in flood seconds with a door open. sinks: seconds until it is gone with the doors closed. handsFrom: how deep it must be for the hands. between: seconds from one grip to the next, first: before the first one. escape: seconds of moving that get one free. still: seconds of standing still in their grip that kill.",
-      "seep": 25, "deepest": 0.36, "flood": 90, "sinks": 60, "handsFrom": 0.05, "first": 4, "between": [6, 13], "escape": 1.7, "still": 5, "killTime": 2.6
+      "_about": "seep: seconds until the oil in the corridor has spread. deepest: metres it can rise to, in flood seconds with a door open. sinks: seconds until it is gone with the doors closed. handsFrom: how deep it must be for the hands. between: seconds from one grip to the next, first: before the first one. escape: seconds of moving that get one free. slows: how fast one walks until then, as a part of the usual. still: seconds of standing still in their grip that kill.",
+      "seep": 25, "deepest": 0.36, "flood": 90, "sinks": 60, "handsFrom": 0.05, "first": 4, "between": [6, 13], "escape": 1.1, "slows": 0.4, "still": 5, "killTime": 2.6
     },
     "potter": {
       "_about": "far: he shows himself between so many metres. shy: from this distance he goes. never: nearer than this he is never seen. speed: metres a second. changes: seconds before he takes up something else. wait: seconds before he can be somewhere else.",
@@ -291,7 +296,7 @@
     "dejavu": { "_about": "What the player did at the car, played back once. most: seconds kept of it. play: seconds shown, the last ones. stands: seconds the figure stands at the car when nothing was recorded. gone: metres into the woods before it is gone. limit: the feet are never held longer than this. patience: seconds to wait for the figure to load.", "most": 30, "play": 23, "stands": 3.4, "gone": 17, "limit": 36, "patience": 5 },
     "rudedoor": {
       "_about": "oneIn: one opened door in so many slams. after: only when the player has been in the room for more than so many seconds. clear: and is at least so many metres away from it. speed: how fast it closes; an ordinary door has 1.9.",
-      "oneIn": 6, "after": 3, "clear": 1.1, "speed": 5
+      "oneIn": 12, "after": 3, "clear": 1.1, "speed": 5
     }
   },
   "stamina": {
@@ -328,7 +333,7 @@
   },
   "power": {
     "_about": "The electricity, once the lever in the electrical room is pulled. room: how many of the rooms have light when their switch is flipped; hall: the same for each lamp in the corridors, which come on by themselves. level: how bright, of what the lamps once gave. Which ones is drawn once per game. never: rooms and corridors where an anomaly has its place, which stay dark; dark: the Silhouette's corners in the other corridors, with nothing lit within keep metres.",
-    "room": 0.3, "hall": 0.4, "level": 0.1, "flicker": 0.8,
+    "room": 0.3, "hall": 0.4, "level": 0.046, "flicker": 0.8,
     "never": ["1.5:Breakfast room", "1.5:Linen room", "1.5:Record room", "1.5:Staff bedroom", "1.5:Study", "1:Breakfast room", "1:Central kitchen", "1:Conservatory", "2:Family room", "2:Guest room 1", "2:Guest room 10", "2:Guest room 11", "2:Guest room 12", "2:Guest room 3", "2:Guest room 4", "2:Guest room 5", "2:Guest room 6", "2:Guest room 7", "2:Guest room 8", "2:Guest room 9", "2:Sewing room", "2:Trunk room", "3:Clock room", "3:Gun room", "3:Hall", "3:Portrait room", "3:Trophy room", "4:Dust room", "4:Gallery", "4:Hall", "4:Office", "4:Records", "4:Tool store", "5:Broken chamber", "5:Lady's bath", "5:Lady's chamber", "5:Music parlour", "5:Private dining", "5:Private study"],
     "dark": [["1.5:Hall", 8.6, 9.9], ["2:Hall", -15.3, 14.6], ["5:Hall", -2.6, 11.1]], "keep": 7
   },
