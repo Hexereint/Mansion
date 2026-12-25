@@ -33,5 +33,6 @@ export class RedGirl extends Anomaly {
   }
   leave() { this.fig.show(false); this.st = 'away'; this.sp = 0; this.wait = this.v.wait; this.A.over(this); }
   // f: which of the two corridors. By itself: the one of the floor the player is on, or else the third floor's
+  sight() { return this.st !== 'away' && this.kit.body(this.pos, 1.1); }
   trigger(f = this.floor === 4 ? 4 : 3) { const H = this.H; H.furnish(H.S(this.hall(f))); let L; for (let i = 0; i < 4000 && !(L = this.spots(f)); i++); if (!L?.length) return false; this.fig ??= this.kit.spawn('girl'); if (!this.fig) return false; const c = [...L].sort((a, b) => b.l - a.l)[Math.random() * Math.min(6, L.length) | 0], M = this.g.gear.M, q = Math.min(c.l - .6, Math.max(this.shy + 1.5, Math.min(M.reach * .75, Math.sqrt(M.power / 1.4)))); this.s.n = 0; this.s.on = {}; this.A.turn(this); this.stand(c); return this.go(c.x + c.d[0] * q, c.z + c.d[1] * q, f, Math.atan2(c.d[0], c.d[1])); }
 }

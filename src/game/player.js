@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { clamp, damp, noise, lerp, smooth } from '../core/util.js';
-import { heightAt, walkable, roadD, pathAt, wayAt, LANE, WAYLANE } from '../world/ground.js';
+import { stones, heightAt, walkable, roadD, pathAt, wayAt, LANE, WAYLANE } from '../world/ground.js';
 const R = .27;
 export class Player {
   constructor(game) { this.g = game; this.p = new THREE.Vector3(); this.vel = new THREE.Vector3(); this.yaw = 0; this.pitch = 0; this.speed = 0; this.bob = 0; this.space = 0; this.ldx = this.ldy = 0; this.eyeY = 0; this.lift = 0; this.wind = 1; this.spent = false; this.trip = 0; this.tripIn = 9; }
@@ -28,6 +28,6 @@ export class Player {
   // the Coward catches a foot now and then: the view lurches, the feet keep going. returns how much it slows her this moment
   stumble(dt) { const T = this.g.C.trip; if (!T) return 0; if (this.running && (this.tripIn -= dt) <= 0) { this.tripIn = lerp(...T.every, Math.random()); this.trip = 1; this.ts = Math.random() < .5 ? -1 : 1; this.g.audio.play('trip', null, .8); this.g.say('trip', { gap: 12, quiet: true }); } this.trip = Math.max(0, this.trip - dt / T.recover); return Math.sin(this.trip * Math.PI); }
   camera(dt) { const C = this.g.C, c = this.g.camera, a = Math.min(1, this.speed / 2.4) * C.bob * (this.g.set.bob ? 1 : 0), t = this.g.time, tr = this.g.tremble || 0; c.position.set(this.p.x + Math.cos(this.yaw) * Math.cos(this.bob) * .016 * a, this.eyeY + C.eye - (C.eye - .72) * smooth(0, 1, this.cr || 0) - this.lift + Math.abs(Math.sin(this.bob)) * .034 * a - .017 * a + Math.sin(t * 1.5) * .004, this.p.z - Math.sin(this.yaw) * Math.cos(this.bob) * .016 * a); const sh = this.g.shakeV, j = 1 - this.trip, lur = this.trip ? Math.exp(-j * 4.2) * Math.sin(Math.min(1, j * 5) * 1.571) : 0; c.position.y -= lur * .15; c.rotation.set(this.pitch - lur * .30 + (this.trip ? Math.sin(j * 24) * .018 * this.trip : 0) + (noise(t * 11, 5) - .5) * tr * this.g.bal.fear.tremble * 3 + (noise(t * 23, 8) - .5) * sh * .06, this.yaw + (noise(t * 9, 6) - .5) * tr * this.g.bal.fear.tremble * 3 + (noise(t * 23, 9) - .5) * sh * .06, Math.cos(this.bob) * .0035 * a + (noise(t * .6, 1) - .5) * .008 + (this.roll || 0) + lur * .10 * (this.ts || 1), 'YXZ'); }
-  surface() { const s = this.g.house?.surfaceAt(this.p, this.space); if (s) return s; const { x, z } = this.p; if (Math.abs(roadD(x, z)) < 4) return 'asphalt'; if (z < 48) return Math.abs(x) < 3.4 ? 'gravel' : 'grass'; return pathAt(x, z).d < 1.6 || wayAt(x, z).d < .8 ? 'dirt' : 'leaves'; }
+  surface() { const s = this.g.house?.surfaceAt(this.p, this.space); if (s) return s; const { x, z } = this.p; if (Math.abs(roadD(x, z)) < 4) return 'asphalt'; if (z < 48) return stones(x, z) > .35 ? 'gravel' : 'grass'; return pathAt(x, z).d < 1.6 || wayAt(x, z).d < .8 ? 'dirt' : 'leaves'; }
   step(run) { this.g.audio.step(this.surface(), (run ? 1.05 : this.crouch ? .4 : .72) * (this.g.C.torch.reach < 6 ? .75 : 1)); }
 }

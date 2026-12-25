@@ -72,6 +72,8 @@ export class Audio {
   hush() { const q = this.saying; this.saying = null; if (q?.s) { q.g.gain.setTargetAtTime(0, this.ctx.currentTime, .02); q.s.stop(this.ctx.currentTime + .12); } }
   // near: 0 far away .. 1 overhead
   thunder(near, inside) { if (!this.on) return; const o = this.filt('lowpass', inside ? 380 + near * 900 : 900 + near * 9000); o.connect(this.send); if (near > .5) this.clip('thunderNear', o, { v: (.55 + near * .75) * (inside ? .85 : 1), r: .92, vary: .1 }); this.clip('thunderFar', o, { v: (.5 + near * .5) * (inside ? .9 : 1), vary: .12, t: near > .5 ? .5 : 0 }); if (Math.random() < .6) this.clip('thunderFar', o, { v: .4 + near * .2, r: .8, vary: .1, t: 1.6 + Math.random() * 1.6 }); }
+  // two dull thumps in the chest, straight to the ears: no room around them. dull: how far up they reach, in Hz
+  heart(v, dull) { if (!this.on || v < .004) return; const o = this.gain(v), f = this.filt('lowpass', dull, .5); this.chain(o, f, this.master); for (const [t, a, p] of [[0, 1, 1], [.17, .62, 1.18]]) { this.tn(o, { t, f: 74 * p, f2: 38 * p, d: .19, v: a, a: .008 }); this.tn(o, { t, f: 148 * p, f2: 70 * p, d: .10, v: a * .45, a: .005 }); this.nz(o, { t, d: .07, v: a * .5, f: 190, q: .6, type: 'lowpass', pink: 1 }); } }
   s_beep(o) { this.tn(o, { f: 1320, d: .06, v: .05 }); }
   s_dial(o) { for (let i = 0; i < 5; i++) this.nz(o, { t: i * .11, f: 1900, q: 5, d: .03, v: .25 }); }
   s_owl(o) { for (const [t, d] of [[0, .3], [.5, .16], [.72, .5]]) this.tn(o, { t, f: 390, f2: 350, d, v: .16, a: .07 }); }

@@ -82,6 +82,7 @@ export class HandOutside extends Anomaly {
     U.e.value = this.v.shine * (.05 + .95 * Math.pow(this.lit, .5)); U.f.value = this.v.sky * Math.min(1, this.g.flash || 0);
   }
   // before the nearest window that somebody can walk up to, on this floor if there is one
+  sight() { return this.print?.visible && this.where1 && [this.where1]; }
   trigger() {
     const H = this.H, p = this.p, f = this.floor, L = this.all.filter(q => q.gaps.length).map(q => [(q.f === f ? 0 : 60 + Math.abs(q.f - f) * 20) + Math.hypot(q.p.x - p.x, q.p.z - p.z), q]).sort((a, b) => a[0] - b[0]);
     for (const [, q] of L) { H.furnish(q.s); q.spot = undefined; const b = this.stand(q); if (!b || b.far < 1.3) continue; const a = q.at(b.u, b.far, 0); this.s.at = this.s.at?.filter(i => i !== q.id); this.go(a.x, a.z, q.f, Math.atan2(q.n.x, q.n.z), -.05); if (!this.A.turn(this)) this.A.busy = this; this.s.n = 0; this.start(q); return true; } return false;

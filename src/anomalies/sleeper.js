@@ -48,5 +48,6 @@ export class Sleeper extends Anomaly {
     if (this.spared && this.t > this.v.killTime + .6) { this.spared = 0; this.reset(); }
   }
   dying(dt, k) { this.lying(false); if (!this.bad) return; this.bad.show().shadow(k < .3); this.t += dt; this.place(); this.rise(dt, k); }
+  sight() { return this.st === 'awake' && [this.head]; }
   trigger() { const H = this.H, r = this.r; H.furnish(H.S(r.id)); this.reset(); const d = this.door(r.id)[0]; this.go(d.x, d.z + .9, 5, 0); this.ajar(d); return true; }
 }

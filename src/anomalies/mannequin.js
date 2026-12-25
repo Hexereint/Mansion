@@ -32,6 +32,7 @@ export class Mannequin extends Anomaly {
   dying(dt, k) { // it is upon whoever looked away
     const f = this.fig, p = this.p, w = this.from, dx = w.x - p.x, dz = w.z - p.z, l = Math.hypot(dx, dz) || 1, q = smooth(0, .4, k), R = l + (this.v.reach - l) * q, tilt = Math.sin(this.g.time * 39) * .03; f.toward('attack', 11, dt); f.put(p.x + dx / l * R, this.r.y, p.z + dz / l * R, Math.atan2(-dx, -dz)); f.swing('head', .1, tilt, .32 * q); f.show().shadow(k < .25);
   }
+  sight() { return this.w && this.fig && this.H.vis.has(this.r.id) && this.kit.body({ x: this.w.x, y: this.r.y, z: this.w.z }, 1.7); }
   trigger() { const H = this.H, r = this.r; H.furnish(H.S(r.id)); this.way = null; if (!this.plan()) return false; this.box ??= this.kit.solid(r.x0, r.z0, r.x1, r.z1, r.y, 1.7); this.fig ??= this.kit.spawn('mannequin'); this.fig?.shadow(true); this.stand(0); const a = this.way[0]; let b = null; for (let x = r.x0 + 1.2; x < r.x1 - .5; x += .3) for (let z = r.z0 + .5; z < r.z1 - .4; z += .3) { const d = Math.hypot(x - a.x, z - a.z); if (d > 2.6 && d < 4.5 && this.kit.free(x, z, r.y, .34) && this.kit.clear(v3(x, r.y + 1.6, z), v3(a.x, r.y + 1.1, a.z), .3)) { const s = Math.abs(d - 3.2) + (x > a.x ? .4 : 0); if (!b || s < b.s) b = { x, z, s }; } } if (!b) return false; return this.go(b.x, b.z, 2, Math.atan2(b.x - a.x, b.z - a.z), -.12); }
 }
 const clampTo = (a, m, w) => { const q = Math.atan2(Math.sin(a - m), Math.cos(a - m)); return m + clamp(q, -w, w); };

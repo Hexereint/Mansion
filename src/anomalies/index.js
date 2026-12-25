@@ -3,6 +3,7 @@
 //   game.anomalies.trigger(id)     take the player to a good spot and start that one from its beginning. true if it could
 //   game.anomalies.kill(id, from)  the player dies and wakes at the last save. Does nothing while game.debug?.safe is set
 import * as THREE from 'three';
+import { Heart } from './heart.js';
 import { Kit } from './kit.js';
 import balance from '../../data/balance.json';
 import { G } from '../gfx/light.js';
@@ -31,23 +32,24 @@ import { HandOutside } from './outside.js';
 const ALL = [Sleeper, RedGirl, Footsteps, Peripheral, Rocking, Faces, Mannequin, Dinner, Bath, Telephone, NextDoor, Frame, Behind, Oil, Potter, Silhouette, RudeDoor, Maid, Utensils, DejaVu, HandOutside];
 const V = new THREE.Vector3();
 export class Anomalies {
-  constructor(g) { this.g = g; this.kit = new Kit(g); this.all = ALL.map(C => new C(this)); this.by = Object.fromEntries(this.all.map(a => [a.id, a])); this.list = this.all.map(({ id, n, name, where }) => ({ id, n, name, where })); this.figures = [...new Set(this.all.flatMap(a => a.figures || []))]; this.last = -999; this.err = {}; }
+  constructor(g) { this.g = g; this.kit = new Kit(g); this.all = ALL.map(C => new C(this)); this.by = Object.fromEntries(this.all.map(a => [a.id, a])); this.list = this.all.map(({ id, n, name, where }) => ({ id, n, name, where })); this.figures = [...new Set(this.all.flatMap(a => a.figures || []))]; this.last = -999; this.err = {}; this.heart = new Heart(this); }
   LV = LV; get v() { return balance.anomalies; }
   // a new game, or waking at the last save: nothing in the house remembers
-  reset() { this.dying = null; this.busy = null; this.kit.hush(); this.last = this.g.time; for (const a of this.all) a.reset(); }
+  reset() { this.dying = null; this.busy = null; this.kit.hush(); this.heart.reset(); this.last = this.g.time; for (const a of this.all) a.reset(); }
   // things that come and go take turns, with a while between them
   turn(a) { if (this.busy && this.busy !== a || this.g.time - this.last < this.v.between) return false; this.busy = a; return true; }
   over(a) { if (this.busy === a) { this.busy = null; this.last = this.g.time; } }
   // what the player has to say about it. The Coward screams at whatever he sees, once for each of them; the Rationalist has an
   // explanation, and gives each of his only once. n: what he says
-  saw(a, n) { const g = this.g, s = a.s; if (n) g.say(n, { once: true }); if (s.told) return; if (g.say('seen:anomaly', { gap: this.v.scream })) s.told = 1; }
+  saw(a, n) { const g = this.g, s = a.s; if (n) g.say(n, { once: true }); this.heart.start(a); if (s.told) return; if (g.say('seen:anomaly', { gap: this.v.scream })) s.told = 1; }
   // something moved by itself
-  moved(n) { if (n) this.g.say(n, { once: true }); this.g.say('seen:poltergeist', { gap: this.v.scream }); }
+  moved(n, a) { this.heart.start(a); if (n) this.g.say(n, { once: true }); this.g.say('seen:poltergeist', { gap: this.v.scream }); }
   update(dt) {
-    const g = this.g, H = g.house, P = g.player; if (g.mode !== 'foot' || !H?.active || g.paused) return; if (this.dying) return this.die(dt);
+    const g = this.g, H = g.house, P = g.player; if (g.mode !== 'foot' || !H?.active || g.paused) return; if (this.dying) { this.heart.update(dt); return this.die(dt); }
     if (P.space && !this.asked) { this.asked = 1; this.kit.sounds(); this.kit.all(this.figures); for (const a of this.all) a.load?.(); }
     if (H.meadow.holds(P.p.x, P.p.z, P.p.y)) return; this.kit.look(); this.still = P.speed < .15 ? (this.still || 0) + dt : 0;
     for (const a of this.all) try { a.update(dt, P); } catch (e) { if (!this.err[a.id]) { this.err[a.id] = 1; console.error(`anomaly ${a.id}: ${e.stack || e.message}`); } }
+    this.heart.update(dt);
   }
   trigger(id) { const a = this.by[id], g = this.g; if (!a || !g.house?.active || g.mode !== 'foot') return false; this.dying = null; if (this.busy && this.busy !== a) { this.busy.reset(); this.busy = null; } this.last = -999; a.s.told = 0; a.reset(true); return !!a.trigger(); }
   go(x, z, f, yaw = 0, pitch = 0) { const g = this.g, P = g.player; P.put(x, z, LV[f], yaw); P.pitch = pitch; P.space = g.house.idAt(x, z, LV[f] + .1); g.house.enter(P, -1); g.house.stale = 1; P.camera(0); return true; }

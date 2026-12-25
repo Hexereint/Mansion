@@ -24,8 +24,9 @@ export class Rocking extends Anomaly {
     if (!this.m && !this.build()) return; const on = this.H.vis.has(this.hall(2)); this.m.visible = on; if (!on) { this.amp = this.v.swing; return; } const v = this.v, d = Math.hypot(P.p.x - this.at.x, P.p.z - this.at.z), want = v.swing * smooth(v.still, v.far, d);
     // it runs down by itself, and only starts again once somebody is far away
     if (want < this.amp) this.amp = damp(this.amp, want, v.settle, dt); else if (d > v.far) this.amp = damp(this.amp, want, .5, dt); if (this.amp < .0035 && want < .004) this.amp = 0; const w = Math.PI * 2 / v.period, o = this.ph; this.ph += dt * w; this.now = Math.sin(this.ph) * this.amp; this.tilt(this.now);
-    if (!this.s.told && this.amp > .05 && this.kit.sees([v3(this.at.x, this.at.y + 1.1, this.at.z)], .3, .06)) { this.s.told = 1; this.A.moved('seen:chair'); }
+    if (!this.s.told && this.amp > .05 && this.kit.sees([v3(this.at.x, this.at.y + 1.1, this.at.z)], .3, .06)) { this.s.told = 1; this.A.moved('seen:chair', this); }
     if (this.amp > .012 && Math.floor(o / Math.PI + .5) !== Math.floor(this.ph / Math.PI + .5)) this.kit.play('rock', this.at, .25 + this.amp / v.swing * .6, { ref: 1.8, vary: .06 });
   }
+  sight() { return this.at && this.amp > .03 && [v3(this.at.x, this.at.y + 1.1, this.at.z)]; }
   trigger() { this.H.furnish(this.H.S(this.hall(2))); if (!this.m && !this.build()) return false; let best = null; for (let x = -7; x <= 7; x += .5) for (let z = 11; z <= 15; z += .5) { const d = Math.hypot(x - this.at.x, z - this.at.z); if (d > 5.7 && d < 7.6 && this.kit.free(x, z, this.at.y, .35) && this.kit.clear({ x, y: this.at.y + 1.6, z, distanceTo: q => Math.hypot(q.x - x, q.z - z, 1.4) }, { x: this.at.x, y: this.at.y + .25, z: this.at.z }, .7) && (!best || d < best[2])) best = [x, z, d]; } const [x, z] = best || [this.at.x, this.at.z + 2]; this.reset(); return this.go(x, z, 2, Math.atan2(x - this.at.x, z - this.at.z), -.12); }
 }

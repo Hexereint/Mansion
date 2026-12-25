@@ -24,5 +24,7 @@ export class Anomaly {
     out.sort((a, b) => a[0] - b[0]); return out[0]?.[1] ?? null;
   }
   built(id) { const s = this.H.S(id); return !!s?.built && !s.job; }
+  // where it is to be seen now: points of it, true when it is certainly looked at, or nothing
+  sight() { return null; }
   reset() { } update() { } trigger() { return false; }
 }

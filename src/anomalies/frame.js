@@ -53,5 +53,6 @@ export class Frame extends Anomaly {
   put(s) { this.used.add(s); if (this.used.size > 30) this.used = new Set([s]); this.look = 0; this.cur = this.hang(s, Math.min(5, (this.s.n || 0) + 1)); }
   // stand in front of the one he is in
   face_(c, d = 1.7) { for (; d > .7; d -= .1) for (const o of [0, .2, -.2, .4, -.4]) { const x = c.mid.x + c.nn.x * d + c.nn.z * o, z = c.mid.z + c.nn.z * d - c.nn.x * o, f = floorOf(c.mid.y - 1); if (this.kit.free(x, z, this.A.LV[f], .3)) return this.go(x, z, f, Math.atan2(x - c.mid.x, z - c.mid.z), Math.atan2(c.mid.y - this.A.LV[f] - 1.6, d)); } return false; }
+  sight() { return [this.cur, this.old].some(c => c?.n === 5 && c.seen && this.makes(c)); }
   trigger() { if (!this.relief) return this.load(), false; this.s.n = 0; this.H.furnish(this.H.S(this.hall(3))); const L = [3, 2, 4, 1].flatMap(f => { this.H.furnish(this.H.S(this.hall(f))); return find(/^(land|tree|facebig|face)$/, this.hall(f)); }).filter(s => s.q); for (const s of L) { this.used.add(s); this.cur = this.hang(s, 1); if (this.face_(this.cur)) return true; this.drop(this.cur); this.cur = null; } return false; }
 }

@@ -35,6 +35,7 @@
     },
     "stranger": {
       "difficulty": "Normal",
+      "heart": { "rate": 92, "calm": 70, "loud": 0.2, "dull": 150, "hold": 1.5, "fade": 9, "after": 0.4 },
       "eye": 1.62,
       "walk": 2.25,
       "run": 3.5,
@@ -59,6 +60,7 @@
     },
     "coward": {
       "difficulty": "Hard",
+      "heart": { "rate": 148, "calm": 88, "loud": 0.75, "dull": 420, "hold": 3, "fade": 14, "after": 0.35 },
       "eye": 1.47,
       "walk": 2.1,
       "run": 3.6,
@@ -232,8 +234,8 @@
       "climbed": 0.8, "chance": 0.3, "time": 4.6, "from": 17, "every": [0.36, 0.17], "silence": 3.4, "hush": 0.12
     },
     "peripheral": {
-      "_about": "after: seconds inside the house before the first. steady: degrees the torch may drift and still count as held one way, for 'hold' seconds. from, to: the ring of the torch's light he keeps to, as parts of its half angle. core: he is gone when the light nearer the middle than this touches him. wall: how much light must lie on what is behind him. black: how much of it he takes away.",
-      "after": 1200, "steady": 9, "hold": 9, "from": 0.6, "to": 0.82, "core": 0.38, "wall": 0.008, "black": 0.8, "speed": 0.55, "nearest": 1.5, "time": 9, "every": [90, 240]
+      "_about": "after: seconds inside the house before the first. steady: degrees the torch may drift and still count as held one way, for 'hold' seconds. from, to: how far out to the side he keeps, as parts of the half angle of the torch's light (1 is its edge). core: he is gone when the light nearer the middle than this touches him. wall: how much light must lie on what is behind him; 0 is none. grey: how light a grey he is. cover: how much of what is behind him he hides.",
+      "after": 1200, "steady": 9, "hold": 9, "from": 0.98, "to": 1.28, "core": 0.72, "wall": 0, "grey": 0.017, "cover": 0.8, "speed": 0.55, "nearest": 1.5, "time": 9, "every": [90, 240]
     },
     "rocking": {
       "_about": "swing: how far it tips, in radians, seen from beyond far metres. still: at this distance it has stopped. settle: how fast it runs down. period: seconds for once back and forth.",

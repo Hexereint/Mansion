@@ -37,6 +37,7 @@ export class DejaVu extends Anomaly {
   act(what) {
     const g = this.g, A = g.audio, o = this.on, p = this.target(what), v = .5; o.reach = { p, until: o.t + (what === 'boot' ? 1.7 : 1.2), low: what === 'boot' }; if (what === 'try') A.play('starter', p, v); else if (what === 'fail') { o.reach = null; A.play('cough', p, v); } else { A.play('carOpen', p, v); g.after(.9, () => this.on === o && A.play('carDoor', p, v)); } if (what === 'boot') o.glow = o.t + 1.0; // a glow stick of its own, no more real than the rest of it
   }
+  sight() { return !!this.on?.shown; }
   update(dt, P) {
     const g = this.g, S = g.S; this.record(dt, P); if (!P.space && P.p.x > 22 && P.p.z > 85 && !S.flags.over || S.flags.over && !this.s.done) this.fetch(); if (S.flags.over && !this.s.done && !this.on && !P.space && !g.climb && Math.abs(roadD(P.p.x, P.p.z)) < 5) this.begin();
     const o = this.on; if (!o) return; if (o.held && g.climb) { if (this.ghost && !o.shown) this.show(o); if (o.shown) this.ghost.update(dt, this.want(o, o.plan.M[0])); return; } o.held = false;
