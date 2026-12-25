@@ -5,7 +5,7 @@ import { Anomaly } from './anomaly.js';
 import { v3 } from './kit.js';
 import { LV } from '../world/plan.js';
 import { rng, lerp, clamp } from '../core/util.js';
-const TAU = Math.PI * 2, /* navy, bottle green, oxblood, dark walnut, aubergine, slate */ D = [0x171e30, 0x1a2a21, 0x361b1c, 0x3a2a1e, 0x281f2c, 0x232a30], EYE = 1.62;
+const TAU = Math.PI * 2, /* navy, bottle green, oxblood, dark walnut, aubergine, slate */ D = [0x0f1420, 0x1a2a21, 0x361b1c, 0x3a2a1e, 0x281f2c, 0x232a30], EYE = 1.62;
 const dark = (b, i = 0) => i === 3 ? b.mat('wood_dark', 0x6a5648) : b.mat('fabric', D[i]);
 const loop = (n, f) => Array.from({ length: n }, (_, i) => f(i / n * TAU));
 // a value read off a list of [height, value], rising
