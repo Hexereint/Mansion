@@ -45,7 +45,7 @@ There are three goals: seek shelter, seek help, find a way out. A goal shows for
 
 The way up, on floors numbered 1 to 6 as in the plan of the route (the code and the anomalies still use the old names 1, 1.5, 2, 3, 4 and 5): grand stairs from 1 to 2, stair C to 3, across floor 3, stair A to 4, the front corridor and the long corridor on the east side to the back, stair B to 5, the long corridor on the west side to the front, stair A to 6. The way down: stair B from 6 to 1, the kitchen's back door, the hedge maze, the glasshouse on the right and out at the front. Everything else that leads up or down is blocked: by furniture, broken steps or folding grilles.
 
-Five keys open the way, always in the same rooms: black iron (Cloak room, 2) for stair C, red tin (Nursery, 3) for stair A to 4, old iron (Key room, 4) for stair B to 5, brass with a cross (Vestry, 5) for stair A to 6, silver with a lyre (Music parlour, 6) for the whole way out. Four small keys with a paper tag open the supply rooms, and lie in a different room each game. Every supply room holds a battery. Keys are never lost: death and old saves both leave the player with every key they need.
+Five keys open the way, always in the same rooms and in the open, each on a side table in sight of the door: black iron (Cloak room, 2) for stair C, red tin (Nursery, 3) for stair A to 4, old iron (Key room, 4) for stair B to 5, brass with a cross (Vestry, 5) for stair A to 6, silver with a lyre (Music parlour, 6) for the whole way out. Four small keys with a paper tag open the supply rooms, and lie in a different room each game. Every supply room holds a battery. Keys are never lost: death and old saves both leave the player with every key they need.
 
 The mansion has no working lights. Batteries (rare), boxes of matches, candles, candle holders and letters lie about in a few rooms, in some drawers and wardrobes, and under some beds. A box of matches and a candle always lie on the small table beside the grand stairs. A holder with a candle beside it always stands in the Candle store, the Lamp room and the Candle closet. Four rooms are locked, and each key lies in another room; nothing behind them is needed to reach the top. The letters have nothing written in them yet.
 
@@ -75,14 +75,14 @@ Debug mode: up, up, down, down, left, right, left, right on the arrow keys, then
 - `data/dialogue.json`: every line, with the number of its recording in `public/s/voice`. `python3 -I tools/bake/voice.py <folder>` turns new recordings into what the game loads.
 - `data/layout.json`: rooms, doors and stairs, taken from the floor plans by `tools/extract-plan.mjs`.
 - `tools/bake/`: works out the stored light and surfaces in `public/g` and `public/t`. The `.bin` files are written by `tools/bake/pack.py` and read by `src/core/pack.js`: lists of numbers, squeezed without losing anything. `python3 tools/bake/torches.py` turns the torch models into what the game loads, and `tools/bake/car.py` and `tools/bake/characters.py` do the same for the car and for the figures in the mirrors. `python3 tools/bake/arms.py` takes the arms of those models apart for the view of whoever is playing; `src/gfx/arms.js` bends the fingers round what is held. After changing a hand or torch, run `npm run build && node tools/bake/hold.mjs`, then build again. `tools/bake/sound.py` downloads, cuts and levels the recordings into `public/s/sounds.bin` and writes `docs/SOUNDS.md`; what to cut and how loud is listed in the script, and how loud each is played is at the top of `src/core/audio.js`.
-- `src/world/blocks.js`: grilles, broken steps and piles of furniture. `src/world/keys.js`: what each key looks like. `src/game/deal.js`: where the supply keys, candles and holders lie in a new game.
+- `src/world/blocks.js`: grilles, broken steps and heaps of furniture. How the pieces of each heap lie is in `data/piles.json`; `tools/bake/piles.mjs` works it out by letting them down one after another until each of them rests. `src/world/keys.js`: what each key looks like. `src/game/deal.js`: where the supply keys, candles and holders lie in a new game.
 - `src/world/recipes.js`: one line per room saying what it is furnished with.
 
 ## Where the plans needed a decision
 
 - Stair B is one straight stairwell through all six floors, behind double doors, where the plan of the route puts it. `tools/route-layout.mjs` makes the changes to the floor plans that the route needs.
 - The stairs at the front open through arches about 2 m wide on the lines the walls already had, a little to the side of where the drawing has them. The furniture beside stair C on floor 3 stands further left for the same reason.
-- Floor 3's front row of small rooms stays, though the drawing of the route leaves it out.
+- Floor 3 has no small rooms at the front: the lounge takes their place, as on the drawing of the route. The TV stands at its front wall, in line with the middle hallway. `tools/lounge-layout.mjs` made the change in `data/layout.json`.
 - The dashed kitchen door is a real double door.
 - The greenhouses follow the floor plan's width, not the side view's.
 - The outside walls have some extra windows with no room behind them, so no side is blank.
@@ -110,6 +110,7 @@ node tests/figures.mjs                 # who stands in the mirrors
 node tests/arms.mjs                    # the arms in view, and the wall of pictures on floor 4
 node tests/paper.mjs                   # the wallpaper runs on without a break
 node tests/round.mjs                   # field of view, the rocking horse, lone chairs, candle rooms, the nailed door
+node tests/again.mjs                   # the lounge of floor 3, the heaps, the Maid's fade, the meadow walk, keys on tables, stones
 node tests/debug.mjs                   # the debug mode, and that a refresh clears it
 node tests/anom-*.mjs                  # one file for each anomaly, their sounds and what is said
 node tests/switches.mjs                # a dead light switch in every room, and a doorbell that does not ring

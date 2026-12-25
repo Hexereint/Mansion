@@ -10,7 +10,7 @@ All distances and times are in `data/balance.json` under `anomalies`.
 
 ## The ones that came later
 
-**18. The Maid** (`the_maid`, `maid.js`). Only in the Central kitchen. She strolls along the lanes between the tables, at the far end of what the player's own torch reaches: never nearer than seven tenths of it, never more than a dark shape. Whoever comes closer finds that she has gone behind a row, or that the dark has her. She starts and leaves only where nobody can see it. She does nothing to anybody. Rare on easy, where the lantern reaches almost through the whole kitchen.
+**18. The Maid** (`the_maid`, `maid.js`). Only in the Central kitchen. She strolls along the lanes between the tables, at the far end of what the player's own torch reaches: never nearer than seven tenths of it, never more than a dark shape. Whoever comes closer finds that she has gone behind a row, or that the dark has her. She starts and leaves only where nobody can see it. She does nothing to anybody. Rare on easy, where the lantern reaches almost through the whole kitchen. When somebody comes near, or the bright middle of the torch (`core`) rests on her for `rest` seconds within `near` of its reach, she walks on and fades away over `fade` seconds; once begun it is never taken back.
 
 **Falling utensils** (`utensils`, in the same file). Now and then something of steel clatters to the kitchen floor, on every difficulty, with or without her: always behind a row or behind the player, at least three metres away. Sometimes a few pieces are left lying there, twelve at the most, and they are kept in the save.
 
@@ -35,18 +35,23 @@ All distances and times are in `data/balance.json` under `anomalies`.
 ## The way out and The Deja Vu (19)
 
 - Both sides of the front courtyard are grown shut. `thicket()` in `src/world/ground.js` says where; `shut()` in `src/world/outdoors.js` plants bushes, brambles, fallen limbs and trees exactly there. The drive, the fountain and the front steps stay clear.
-- The front door of the right glasshouse opens on a narrow path of its own (`WAY`), through a fallen piece of the garden wall and up to the road, 9.9 m behind the middle of the car and 7.5 m behind its bumper. The barrier is whole there. It can be climbed in that one place, from the inside only.
-- `src/anomalies/dejavu.js` writes down what the player does from leaving the car until the trees: five times a second, the last 30 seconds, kept in the save. On the road after the climb their own figure (`src/game/ghost.js`, the model of the mirrors) does the last 23 seconds of it again and walks off down the path. Without a record it stands at the car, looks at it, and goes.
+- The front door of the right glasshouse opens on a narrow path of its own (`WAY`), through a fallen piece of the garden wall and up to the road, 19 m behind the middle of the car and 16.6 m behind its bumper. The barrier is whole there. It can be climbed in that one place, from the inside only.
+- `src/anomalies/dejavu.js` writes down what the player does from leaving the car until the trees: five times a second, the last 30 seconds, kept in the save. On the road after the climb their own figure (`src/game/ghost.js`, the model of the mirrors) does the last 23 seconds of it again and walks off down the path. Without a record it stands at the car, looks at it, and goes round the back of it. The torch does not reach that far, so a soft light of its own (`light`) shows the figure.
 - The feet are held for that long and never longer than `limit` in balance.json. The hold runs out by itself a quarter of a second after nothing renews it.
 - Nothing it touches is real: it reaches for the doors and the boot of the real car, which stay shut, and holds a glow stick of its own.
 - Afterwards the car starts at the first try, and the game ends. Before the escape it still takes six.
 
 ## Hand Outside (20)
 
-- `src/anomalies/outside.js`. Now and then, at a window somebody comes to face, pebbles tick on the outside of the glass; right at the glass a wet hand slaps it, once, and the rain washes the print away in about 8 seconds. Nothing else is ever seen.
+- `src/anomalies/outside.js`. Now and then, at a window somebody comes to face, stones as big as walnuts crack against the outside of the glass (`loud`); right at the glass a wet hand slaps it, once, and the rain washes the print away in about 8 seconds. Nothing else is ever seen.
 - Up to three times a game, never twice at one window, at least 7 minutes apart; likelier on floors 3 to 6. Never in the broken chamber, in the rooms of other anomalies, on the glasshouse sides, or while another anomaly is about.
 - The print is a height map from `tools/bake/handprint.py`; the shader lets it run, thin and break up.
 - `VIEW` in `src/world/house.js` names the rooms whose window is kept clear of furniture, so that every floor has some to walk up to.
+
+## The Meadow (21)
+
+- `src/world/meadow.js` is the place, `src/anomalies/meadow.js` its entry in the roster. It keeps rules of its own and takes no turn with the others.
+- Past the broken wall any key walks straight to the tree, or, for whoever has turned round, straight back into the house (`way()`). Looking about is free.
 
 ## The four notes
 
