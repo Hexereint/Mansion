@@ -91,6 +91,7 @@ node tests/loading.mjs                 # the drive hides the loading: rooms read
 node tests/peek.mjs                    # the lit window is hidden from most of the path and shows in a few places
 node tests/rooms.mjs                  # every room is furnished the same, whatever was furnished before it
 node tests/notes.mjs                  # the four notes: in place in every game, the exact words, and reading stops nothing
+node tests/outside.mjs                # pebbles and the hand at the windows
 node tests/wayout.mjs                 # the shut courtyard, the path to the road, the climb and The Deja Vu
 node tests/carry.mjs                   # controls, inventory, dropping, physics, wardrobes, crouching, the ending by car
 node tests/stairs.mjs                  # stairs A, B and C, every flight that can be used, up and down, and that the rest cannot be passed

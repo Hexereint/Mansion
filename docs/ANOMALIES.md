@@ -33,6 +33,13 @@ All distances and times are in `data/balance.json` under `anomalies`.
 - Nothing it touches is real: it reaches for the doors and the boot of the real car, which stay shut, and holds a glow stick of its own.
 - Afterwards the car starts at the first try, and the game ends. Before the escape it still takes six.
 
+## Hand Outside (20)
+
+- `src/anomalies/outside.js`. Now and then, at a window somebody comes to face, pebbles tick on the outside of the glass; right at the glass a wet hand slaps it, once, and the rain washes the print away in about 8 seconds. Nothing else is ever seen.
+- Up to three times a game, never twice at one window, at least 7 minutes apart; likelier on floors 3 to 6. Never in the broken chamber, in the rooms of other anomalies, on the glasshouse sides, or while another anomaly is about.
+- The print is a height map from `tools/bake/handprint.py`; the shader lets it run, thin and break up.
+- `VIEW` in `src/world/house.js` names the rooms whose window is kept clear of furniture, so that every floor has some to walk up to.
+
 ## The four notes
 
 - `data/notes.json` holds their words, places and torn outlines; `tools/bake/notes.py` writes them by hand (both hands are drawn stroke by stroke, no font). Run it after changing the words. `src/world/notes.js` lays them out and shows them.
@@ -48,6 +55,8 @@ Rooms are furnished by sorting with chance. Newer browsers sort in another way o
 The bodies in `public/a` are made by `tools/bake/anomfig.py` from the base mesh and shape targets of MakeHuman (github.com/makehumancommunity/makehuman), which are released as CC0. `beauty.py` makes the sleeping woman from the same base, with her nightdress, bedding, lashes and hair, and `family.py` paints the people in the picture frames from it. Their clothes, hair, faces, poses and materials are made by that script. The sounds are listed in `ANOMALY_SOUNDS.md`.
 
 ## Tests
+
+`node tests/outside.mjs [pics]` tests Hand Outside at every window.
 
 `node tests/wayout.mjs [character] [pics]` walks the way out and plays The Deja Vu.
 
