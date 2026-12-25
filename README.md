@@ -21,12 +21,14 @@ Desktop browser with keyboard, mouse and WebGL 2.
 | Shift | run |
 | C | crouch, or stand up again: for low drawers and for looking under beds |
 | E | use and pick up: doors, drawers, wardrobes, things that lie about, telephone, car |
-| Tab | inventory. The mouse (or the arrow keys and Enter) takes a thing in hand or puts it away, F drops it |
-| Left click | light what is held, or put it out: torch, match, candle. With the phone: photograph, or the next thing in what it shows |
-| Right click | the torch's second function. Rationalist: beam or lantern. Stranger: hold to wind it. Coward: a smack, which steadies the flicker for a while. With the phone in the right hand: camera, gallery, music |
-| Q | swap hands |
-| F | drop what is held |
+| Scroll wheel, or 1 to 4 | choose the light for the right hand: torch, candle, glow stick, match |
+| Left click | light it, or put it out |
+| Right click | the torch's second function. Rationalist: beam or lantern. Stranger: hold to wind it. Coward: a smack, which steadies the flicker for a while |
 | R | change batteries (Rationalist and Coward) |
+| Q | the left hand. Rationalist: the phone, up to the face or away. The others: the last note they found |
+| Click, drag (phone up) | tap and swipe. A swipe up, or right click, goes back to the home screen. In the camera the mouse looks around, and a click takes the photo |
+| G | drop what is held |
+| Tab | inventory. The mouse (or the arrow keys and Enter) takes a thing in hand or puts it away, G drops it |
 | Esc | pause, settings |
 
 ## What is in this version
@@ -35,7 +37,9 @@ Desktop browser with keyboard, mouse and WebGL 2.
 - Three characters who are also the three difficulties.
 - The Broken chamber on floor 5, and 17 anomalies in the rooms, corridors and mirrors: `docs/ANOMALIES.md` lists them. Their figures are made by `tools/bake/anomfig.py`, their sounds by `tools/bake/anomsound.py`.
 - The mansion is built and sent to the graphics card behind the title, the drive and the walk, a few thousandths of a second per frame. If a slow machine is not ready when the car stops, the stop lasts up to 7 seconds longer.
-- Autosaves. Death puts you back at the latest one. You can walk out, go back to the car and leave at any time.
+- Autosaves. Death puts you back at the latest one. Until the front door slams you can walk out, go back to the car and leave.
+
+There are three goals: seek shelter, seek help, find a way out. A goal shows for a few seconds and is then only on the Esc screen, with the full list of keys. In play the screen is empty but for a small dot on what can be used, the subtitles, and a hint the first time a key is needed. Once somebody has reached the grand stairs, or gone any other way further in, the front door slams and is jammed for the rest of the game.
 
 The way up, on floors numbered 1 to 6 as in the plan of the route (the code and the anomalies still use the old names 1, 1.5, 2, 3, 4 and 5): grand stairs from 1 to 2, stair C to 3, across floor 3, stair A to 4, the front corridor and the long corridor on the east side to the back, stair B to 5, the long corridor on the west side to the front, stair A to 6. The way down: stair B from 6 to 1, the kitchen's back door, the hedge maze, the glasshouse on the right and out at the front. Everything else that leads up or down is blocked: by furniture, broken steps or folding grilles.
 
@@ -45,10 +49,10 @@ The mansion has no working lights. Batteries (rare), boxes of matches, candles, 
 
 What the hands hold:
 
-- One thing in each hand, and no limit on what is carried. The right hand is used first. What is taken from the inventory goes there, and what it held moves to the left hand. A torch that has to make room for a match goes into a pocket and comes back afterwards.
+- The right hand holds a light and nothing else, one at a time. The left hand does everything else: the phone, a match for the candle, the winding of the torch, keys and letters. There is no limit on what is carried. A torch that made room for a candle comes back when the candle is gone.
 - Everything can be dropped. It falls, stays where it lands, is saved, and can be picked up again.
 - Everybody starts with a box of 10 matches. A match burns for 20 seconds.
-- Only a lit match or another burning candle lights a candle. Clicking with an unlit candle strikes a match in the other hand. A candle has 5 minutes of wax. Without a holder the flame reaches the fingers after 4 minutes and the candle is dropped; with a holder it burns to the end.
+- Only a lit match lights a candle. Clicking with an unlit candle strikes one in the left hand, and a match that is already burning lights the candle that is chosen next. A candle has 5 minutes of wax. Without a holder the flame reaches the fingers after 4 minutes and the candle is dropped; with a holder it burns to the end.
 - Putting a match or candle away puts it out and stops its time. It has to be lit again.
 - Winding the torch, or changing its batteries, takes both hands, so whatever is held is put away first.
 - On the easy difficulty two glow sticks lie in the boot of the car. They never run out, and give a weak green light.

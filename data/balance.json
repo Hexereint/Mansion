@@ -173,7 +173,7 @@
   "ambient": {
     "talkEvery": [50, 95],
     "_deep": "deepCreakEvery: seconds between two deep groans of the house itself, inside, for everybody. deepCreak: how loud.", "deepCreakEvery": [35, 120], "deepCreak": 0.9, "timberCreakEvery": [70, 160],
-    "frontDoorBlowsShut": true,
+    "_slam": "slamFrom: how far in, towards the back, the front door slams and jams: the foot of the grand stairs is at 11, the door at 19.", "slamFrom": 12.6,
     "footstepsUpstairs": false
   },
   "look": {
@@ -332,6 +332,7 @@
     "never": ["1.5:Breakfast room", "1.5:Linen room", "1.5:Record room", "1.5:Staff bedroom", "1.5:Study", "1:Breakfast room", "1:Central kitchen", "1:Conservatory", "2:Family room", "2:Guest room 1", "2:Guest room 10", "2:Guest room 11", "2:Guest room 12", "2:Guest room 3", "2:Guest room 4", "2:Guest room 5", "2:Guest room 6", "2:Guest room 7", "2:Guest room 8", "2:Guest room 9", "2:Sewing room", "2:Trunk room", "3:Clock room", "3:Gun room", "3:Hall", "3:Portrait room", "3:Trophy room", "4:Dust room", "4:Gallery", "4:Hall", "4:Office", "4:Records", "4:Tool store", "5:Broken chamber", "5:Lady's bath", "5:Lady's chamber", "5:Music parlour", "5:Private dining", "5:Private study"],
     "dark": [["1.5:Hall", 8.6, 9.9], ["2:Hall", -15.3, 14.6], ["5:Hall", -2.6, 11.1]], "keep": 7
   },
+  "phone": {"_about": "walk: how fast one goes with the phone before the face, as a part of walking. fps: how often its camera shows a new picture, in a second.", "walk": 0.45, "fps": 12},
   "glow": {
     "_about": "Glow sticks lie in the boot of the car for the easy difficulty only, and never run out.",
     "sticks": 2,

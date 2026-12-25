@@ -17,7 +17,7 @@ export class Locks {
   build(step) { for (const G of GATES) { const e = { ...G, key: this.H.keyOf(G.id), k: 0, t: 0 }; this.all.push(e); G.glass ? this.glass(e) : this.grille(e); e.solid.thin = true; } }
   by(id) { return this.all.find(e => e.id === id); }
   use(e) {
-    const g = this.g; if (e.t) return; const p = e.p; if (!g.gear.hasKey(e.key.name)) { g.audio.play('locked', p, 1); g.ui.help('Locked', 2); return g.say('locked', { gap: 4 }); }
+    const g = this.g; if (e.t) return; const p = e.p; if (!g.gear.hasKey(e.key.name)) { g.audio.play('locked', p, 1); return g.say('locked', { gap: 4 }); }
     g.S.flags['open:' + e.id] = 1; e.t = 1; e.wait = .55; g.audio.play('unlock', p, .9); g.after(.5, () => g.audio.play(e.glass ? 'drawerOpen' : 'grille', p, 1));
   }
   entry(e, sp) { this.H.T.push({ sp, p: e.p, r: 2, a: .82, gate: e, on: () => !e.t, label: 'Open', act: () => this.use(e) }); }

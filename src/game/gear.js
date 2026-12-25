@@ -6,7 +6,7 @@ import { G, idx } from '../gfx/light.js';
 import { clamp, damp, lerp, noise, smooth } from '../core/util.js';
 import { torch } from '../gfx/torches.js';
 import { itemGeo, showKey, ITEMS } from './items.js';
-import { NAMES } from '../world/loose.js';
+import { Phone } from './phone.js';
 import { hand, sleeve, digit, grip, carry, pinch } from '../gfx/hand.js';
 // what the hands in view need to match
 export const SPECS = {
@@ -15,14 +15,14 @@ export const SPECS = {
   coward: { skin: 0xd9b9a6, coat: 0x7c4b51, coatT: 'fabric', cuff: 0x3b3a3d }
 };
 const DEPTH = 'if(uAOn>-.5) gl_Position.z=gl_Position.z*.08-gl_Position.w*.92;';
-const V = new THREE.Vector3();
+const V = new THREE.Vector3(), LIGHTS = ['torch', 'candle', 'glow', 'match']; // what the right hand holds, in the order of the keys 1 to 4
 const HAND = { match: -.170, candle: -.205, holder: -.215, glow: -.165, dish: -.215, battery: -.185, letter: -.180, key: -.180, w: { rationalist: .044, stranger: .046, coward: .040 } }; // how high each thing is held, and how thick the sleeve is
 export class Gear {
   constructor(game) {
     this.g = game; this.pos = new THREE.Vector3(); this.cookies(); this.dir = new THREE.Vector3(0, 0, -1); this.vm = new THREE.Group(); game.camera.add(this.vm); game.scene.add(game.camera);
-    this.t = 0;
+    this.t = 0; this.phone = new Phone(this);
     this.src = {}; for (const k of ['L', 'R']) this.src[k] = game.lamps.add({ x: 0, y: -99, z: 0, color: 0xffa24a, power: 0, range: 4, space: 0, on: false, candle: true, prio: 4 }); this.reachD = 4;
-    this.phoneCv = document.createElement('canvas'); this.phoneCv.width = 256; this.phoneCv.height = 480; this.phoneTex = new THREE.CanvasTexture(this.phoneCv); this.phoneTex.colorSpace = THREE.SRGBColorSpace;
+    this.phoneCv = document.createElement('canvas'); this.phoneCv.width = 512; this.phoneCv.height = 960; this.phoneTex = new THREE.CanvasTexture(this.phoneCv); this.phoneTex.colorSpace = THREE.SRGBColorSpace;
   }
   cookies() { const mk = f => { const c = document.createElement('canvas'); c.width = c.height = 256; f(c.getContext('2d')); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
     const H = this.headMap = mk(g => { g.fillStyle = '#000'; g.fillRect(0, 0, 256, 256); g.globalCompositeOperation = 'lighter'; for (const [x, y, rx, ry, a] of [[100, 142, 64, 26, .75], [156, 142, 64, 26, .75], [128, 150, 118, 44, .5], [128, 168, 124, 70, .22]]) { g.save(); g.translate(x, y); g.scale(rx, ry); const q = g.createRadialGradient(0, 0, 0, 0, 0, 1); q.addColorStop(0, `rgba(255,255,255,${a})`); q.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = q; g.beginPath(); g.arc(0, 0, 1, 0, 7); g.fill(); g.restore(); } }); H.colorSpace = THREE.NoColorSpace; H.minFilter = THREE.LinearFilter; H.generateMipmaps = false; G.tHead.value = H; }
@@ -46,7 +46,7 @@ export class Gear {
     // a hand for each thing that can be held; the right one is the left one mirrored
     { const flames = this.flames = { L: {}, R: {} }, put = (mirror, side) => { const o = this['h' + side] = new THREE.Group(); o.visible = false; o.scale.x = mirror; let H0 = null; for (const k of ITEMS) { const e = new THREE.Group(), src = this.items?.[k]; e.position.set(-.155, HAND[k], -.47); e.visible = false; if (src) { e.userData = src.userData; const f = e.userData; for (const c of src.children) if (c !== f.body && !c.userData.fl) e.add(c.clone()); if (f.body) { const b = f.body.clone(); e.add(b); e.userData = { ...f, body: b }; } } else { if (H0) e.add(H0.clone()); else { const q = new Geo(-1); pinch(q, [0, 0, 0], [-.42, -.62, .72], S.skin, () => { cuffs(q, HAND.w[id]); sleeve(q, HAND.w[id], .5, S.coatT, S.coat, 5); }); e.add(H0 = this.vmesh(q, mat, { free: 1 })); } itemGeo(e, k, (q, m = mat) => this.vmesh(q, m, { free: 1 })); } if (e.userData.body) { const f = flames[side][k] = this.flameMesh(); f.userData.fl = 1; e.add(f); } o.add(e); o.userData[k] = e; } this.vm.add(o); return o; };
       this.items = null; const L = put(1, 'L'); this.items = L.userData; put(-1, 'R'); this.items = null; }
-    this.app = 'camera'; this.lh = 0; this.sh = { L: { k: 0, v: null }, R: { k: 0, v: null } }; this.swap = this.free = this.touch = this.steady = this.hit = 0;
+    this.lh = 0; this.sh = { L: { k: 0, v: null }, R: { k: 0, v: null } }; this.swap = this.free = this.touch = this.steady = this.hit = 0;
   }
   vmesh(b, m, o = {}) { return b.mesh(m, { held: true, dynamic: true, cast: false, dbl: true, def: m.glow && !o.free ? { EMIT: 1 } : o.free ? { FREE: 1 } : undefined, lamp: o.lamp }); }
   // points on the frosted tube, for working out what its light reaches on the hand and the torch
@@ -61,18 +61,22 @@ export class Gear {
       if (this.free > 0) this.free -= dt; this.steady = Math.max(0, this.steady - dt); this.hit = Math.max(0, this.hit - dt * 3.2);
       const busy = this.swap || this.free > 0, held = this.side('torch');
       if (!this.g.bag?.open) {
-        if (!busy && inp.pressed('KeyQ')) { const l = S.L; S.L = S.R; S.R = l; if (S.L || S.R) A.play('pick', null, .35); this.fit(); }
-        if (!busy && inp.pressed('KeyF')) this.drop(S.R ? 'R' : 'L');
-        if (!busy && inp.pressed('Mouse0')) this.click();
-        if (S.R?.k === 'phone' && inp.pressed('Mouse2')) this.nextApp();
-        else if (held && inp.pressed('Mouse2') && !busy) { if (C.lantern) { S.lantern = !S.lantern; A.play('click'); this.prof(); } else if (T.kind !== 'crank') this.smack(); }
+        if (this.phoneUp && (this.g.anomalies?.dying || this.g.climb)) this.stow('L', true);
+        if (inp.pressed('KeyQ') && !busy && !this.cranking) this.leftHand();
+        if (this.phoneUp) { slow = this.g.bal.phone.walk; this.phone.update(dt, inp); }
+        else {
+          if (!busy && inp.pressed('KeyG')) this.drop(S.L ? 'L' : 'R');
+          if (!busy && inp.pressed('Mouse0')) this.click();
+          if (held && inp.pressed('Mouse2') && !busy) { if (C.lantern) { S.lantern = !S.lantern; A.play('click'); this.prof(); } else if (T.kind !== 'crank') this.smack(); }
+        }
+        if (!busy && !this.cranking) { LIGHTS.forEach((k, i) => { if (inp.pressed('Digit' + (i + 1), 'Numpad' + (i + 1))) this.choose(k); }); if (inp.wheel && !this.phoneUp) this.turn(Math.sign(inp.wheel)); }
         // winding takes both hands: what the other one holds is put away first
-        if (T.kind === 'crank' && held && S.R?.k !== 'phone' && inp.down('Mouse2') && S.charge < 1) { slow = T.crankSpeed; if (this.clearHand(held)) { this.cranking = true; const o = S.charge; S.charge = Math.min(1, S.charge + dt / T.refill); this.ck = (this.ck || 0) + dt; if (this.ck > .16) { this.ck = 0; A.play('crank', null, .8); } if (S.charge >= 1 && o < 1) A.play('click'); } }
-        if (T.kind === 'battery' && inp.pressed('KeyR') && !busy) { if (!this.count('battery')) this.g.ui.help('No spare batteries', 2); else if (S.charge >= .98) this.g.ui.help('These batteries are still fresh', 2); else if (!held && !S.have.torch) this.g.ui.help('The torch is not here', 2); else { if (!held) this.hold(this.pull({ k: 'torch' })); this.clearHand(this.side('torch')); this.swap = 1.7; A.play('click'); } }
+        if (T.kind === 'crank' && held && !this.phoneUp && inp.down('Mouse2') && S.charge < 1) { slow = T.crankSpeed; if (this.clearHand(held)) { this.cranking = true; const o = S.charge; S.charge = Math.min(1, S.charge + dt / T.refill); this.ck = (this.ck || 0) + dt; if (this.ck > .16) { this.ck = 0; A.play('crank', null, .8); } if (S.charge >= 1 && o < 1) A.play('click'); } }
+        if (T.kind === 'battery' && inp.pressed('KeyR') && !busy) { if (!this.count('battery') || S.charge >= .98 || !held && !S.have.torch) A.play('click', null, .4); else { if (!held) this.hold(this.pull({ k: 'torch' })); this.clearHand(this.side('torch')); this.swap = 1.7; A.play('click'); } }
       }
       if (this.swap) { this.swap -= dt; if (this.swap <= 0) { this.swap = 0; S.spares--; S.charge = 1; S.torchOn = true; A.play('click'); this.g.lowSaid = false; } }
       this.handsFull(dt, inp, P);
-      if (S.torchOn && !this.cranking && !this.swap && this.side('torch') && S.charge > 0) { if (!this.g.debug.torch) S.charge = Math.max(0, S.charge - dt / T.charge); if (S.charge < T.lowAt && !this.g.lowSaid) { this.g.lowSaid = true; this.g.say('battery_low'); } if (!S.charge) { A.play('click', null, .5); this.g.say('battery_out'); } }
+      if (S.torchOn && !this.cranking && !this.swap && this.side('torch') && S.charge > 0) { if (!this.g.debug.torch) S.charge = Math.max(0, S.charge - dt / T.charge); if (S.charge < T.lowAt && !this.g.lowSaid) { this.g.lowSaid = true; this.g.say('battery_low'); if (T.kind === 'crank') this.g.hint('wind', 'Hold right click: wind the torch'); else if (this.count('battery')) this.g.hint('cells', 'R: change the batteries'); } if (!S.charge) { A.play('click', null, .5); this.g.say('battery_out'); } }
     }
     else for (const s of ['L', 'R']) { const q = this.src[s]; q.on = false; q.power = q.level = 0; }
     // beam
@@ -91,7 +95,8 @@ export class Gear {
     G.uTP.value.copy(this.pos); G.uTD.value.copy(this.dir); this.lit = foot ? on1 : G.uTC.value.r > 0; if (this.lit) this.g.pipe.aim(this.pos, this.dir, half, mode, reach); if (foot) this.hands(dt, P); return slow;
   }
   // ---- what the two hands hold: S.L and S.R are { k: 'torch' | 'phone' | 'match' | 'candle' | 'glow' | …, t: seconds left, lit }, or nothing.
-  // The right hand is the one that is used first. What is not in a hand is in a pocket, and only counted there; what has been
+  // The right hand holds a light and nothing else, the left one everything else: the phone, the match for a candle, the winding of a torch.
+  // What is not in a hand is in a pocket, and only counted there; what has been
   // dropped lies in S.out until somebody takes it.
   get L() { return this.g.S.L; } get R() { return this.g.S.R; }
   get match() { const S = this.g.S; return S.L?.lit ? S.L : S.R?.lit ? S.R : null; }
@@ -121,33 +126,40 @@ export class Gear {
     else if (k === 'key') S.keys.push(it.name); else S[{ battery: 'spares', holder: 'holders', glow: 'glow', letter: 'letters' }[k]]++; }
   // putting something away puts it out and stops its time; it has to be lit again
   stow(side, quiet) { const S = this.g.S, it = S[side]; if (!it) return; S[side] = null; if (it.lit && !quiet) this.g.audio.play('puff', null, .7); this.keep(it); this.fit(); }
-  // into the right hand. What was there moves to the left one, and if both were full, the one that goes with the new thing stays
-  hold(it) {
-    const S = this.g.S, fire = it.k === 'match' || it.k === 'candle'; if (S.R && S.L) { const want = it.k === 'match' ? ['candle'] : it.k === 'candle' ? ['match', 'candle'] : ['torch'], good = s => { const q = S[s], i = want.indexOf(q.k); return i < 0 ? (q.k === 'torch' ? .5 : 0) : 3 - i + (q.lit ? 1 : 0); }, out = good('R') >= good('L') ? 'L' : 'R'; if (S[out].k === 'torch' && fire) S.back = 1; this.stow(out); }
-    if (S.R) S.L = S.R; S.R = it; this.touch = 0; this.fit(); return it;
+  // a light into the right hand, anything else into the left. What was there is put away
+  hold(it) { const S = this.g.S, s = LIGHTS.includes(it.k) ? 'R' : 'L'; if (S[s]) { if (S[s].k === 'torch' && (it.k === 'match' || it.k === 'candle')) S.back = 1; this.stow(s); } S[s] = it; this.touch = 0; this.fit(); return it; }
+  // which lights there are to choose from
+  get lights() { const P = this.pockets(), R = this.g.S.R?.k; return LIGHTS.filter(k => k === R || P.some(e => e.k === k)); }
+  // one of them into the hand: a candle or a match that has been used before a new one. A match that is burning goes to the other hand and lights the candle
+  choose(k) {
+    const S = this.g.S, B = this.g.bal.candle, L = this.pockets().filter(e => e.k === k); if (S.R?.k === k || !L.length || this.swap || this.cranking) return false; const e = k === 'match' ? L.at(-1) : k === 'candle' ? L.find(e => e.used && (S.holders > 0 || e.t > B.fingers + 5)) ?? L[0] : L[0];
+    if (k === 'torch') S.back = 0; if (k === 'candle' && S.R?.k === 'match' && S.R.lit && !S.R.done) { this.stow('L'); const m = S.R; S.R = null; S.L = m; } else if (S.L?.k === 'match') this.stow('L'); if (this.phoneUp) this.stow('L'); this.hold(this.pull(e)); this.g.audio.play('pick', null, .5); return true;
+  }
+  turn(d) { const L = this.lights, i = L.indexOf(this.g.S.R?.k); if (L.length) this.choose(L[i < 0 ? 0 : (i + d + L.length) % L.length]); }
+  // Q: the phone up to the face, or away again. Whoever has none holds up the last note they found
+  get phoneUp() { return this.g.S.L?.k === 'phone'; }
+  leftHand() { const S = this.g.S, A = this.g.audio; if (this.phoneUp) { this.stow('L'); A.play('pick', null, .3); return; } if (!this.C.phone) return void this.g.house?.notes?.again(); if (!S.have.phone) return; this.hold(this.pull({ k: 'phone' })); this.phone.open(); A.play('pick', null, .4); }
+  // hands from before there was a rule for them, or out of an old save
+  sort() {
+    const S = this.g.S, ok = k => LIGHTS.includes(k), a = S.R, b = S.L; if (!(a && !ok(a.k)) && !b) return; S.R = S.L = null; const L = [a, b].filter(Boolean), torch = L.find(q => q.k === 'torch'), r = torch && (S.torchOn || !ok(a?.k)) ? torch : L.find(q => ok(q.k)), l = L.find(q => !ok(q.k) && q.k !== 'phone'); for (const q of L) if (q !== r && q !== l) { q.lit = 0; this.keep(q); } S.R = r ?? null; S.L = l ?? null; this.fit();
   }
   // a torch that was pocketed to make room for a flame comes back when the hand is free again
-  again() { const S = this.g.S; if (!S.back || !S.have.torch) return; const s = !S.R ? 'R' : !S.L ? 'L' : null; if (s) { S[s] = this.pull({ k: 'torch' }); S.back = 0; } }
+  again() { const S = this.g.S; if (!S.back || !S.have.torch || S.R) return; S.R = this.pull({ k: 'torch' }); S.back = 0; }
   // chosen in the inventory
-  pick(e) {
-    const g = this.g; if (this.swap || this.cranking) return; if (e.k === 'torch') g.S.back = 0; this.hold(this.pull(e)); g.audio.play('pick', null, .5);
-    const T = this.C.torch; g.ui.help({ torch: 'Left click: on, off' + (this.C.lantern ? ' · Right click: beam or lantern' : T.kind === 'crank' ? ' · Hold right click: wind it' : ' · Right click: give it a smack'), match: 'Left click: strike it, or put it out', candle: 'Left click: light it with a match, or put it out', phone: 'Left click: photograph · Right click: gallery, music', holder: 'It holds a candle, and saves your fingers', battery: 'R: put them in the torch' }[e.k] ?? 'F: drop it', 4);
-  }
-  // left click: the right hand first, and the left one if the right has nothing to do
-  click() { const S = this.g.S; for (const s of ['R', 'L']) if (S[s] && this.useHeld(S[s], s)) return; }
+  pick(e) { const g = this.g; if (this.swap || this.cranking) return; if (e.k === 'phone') { g.bag.show(false); if (!this.phoneUp) this.leftHand(); return; } if (e.k === 'torch') g.S.back = 0; this.hold(this.pull(e)); g.audio.play('pick', null, .5); }
+  // left click: the light in the right hand
+  click() { const S = this.g.S; if (S.R) this.useHeld(S.R, 'R'); }
   useHeld(it, s) {
     const g = this.g, S = g.S, A = g.audio, o = s === 'R' ? 'L' : 'R';
     if (it.k === 'torch') { S.torchOn = !S.torchOn; A.play('click'); if (S.torchOn && S.charge <= 0) g.say('battery_out', { gap: 20 }); return true; }
-    if (it.k === 'phone') { if (this.app === 'camera') { if (this.sh[s].k > .9) { this.snap = true; A.play('shutter'); } } else if (this.app === 'gallery') { const n = S.photos?.length || 1; this.gi = ((this.gi ?? n) - 1 + n) % n; } else { this.track = this.track == null ? 0 : this.track + 1 > 2 ? null : this.track + 1; A.music(this.track); } return true; }
     if (it.k === 'match') { if (it.done) return true; it.lit = it.lit ? 0 : 1; it.born = 0; this.touch = 0; A.play(it.lit ? 'match' : 'puff', null, it.lit ? 1 : .7); return true; }
     if (it.k === 'candle') {
       if (it.lit) { it.lit = 0; A.play('puff', null, .7); return true; } if (S[o]?.lit) return true; if (S[o]?.k === 'match') return this.useHeld(S[o], o);
-      if (!it.holder && it.t <= g.bal.candle.fingers) { g.ui.help('What is left of the candle is too short to hold without a candle holder', 3); return true; }
+      if (!it.holder && it.t <= g.bal.candle.fingers) { g.hint('short', 'What is left of this candle is too short to hold without a candle holder'); return true; }
       // only a match, or another candle, lights it: the other hand strikes one if there is one
-      const m = this.pockets().filter(q => q.k === 'match').at(-1); if (!m) { if (!g.say('match_none', { gap: 6 })) g.ui.help('It takes a match, or another candle, to light it', 3); return true; } if (S[o]?.k === 'torch') S.back = 1; this.stow(o); S[o] = this.pull(m); return this.useHeld(S[o], o); }
+      const m = this.pockets().filter(q => q.k === 'match').at(-1); if (!m) { if (!g.say('match_none', { gap: 6 })) g.hint('noMatch', 'It takes a match to light a candle'); return true; } this.stow(o); S[o] = this.pull(m); return this.useHeld(S[o], o); }
     return false;
   }
-  nextApp() { this.app = { camera: 'gallery', gallery: 'music', music: 'camera' }[this.app]; if (this.app === 'gallery') this.gi = (this.g.S.photos?.length || 1) - 1; this.g.audio.play('beep'); this.g.ui.help({ camera: 'Left click: photograph', gallery: 'Left click: the one before', music: 'Left click: next song' }[this.app] + ' · Right click: next', 4); }
   // a bad contact: a blow with the flat of the hand, and it burns steadily for a while
   smack() { const g = this.g; if (this.hit > .3) return; this.hit = 1; this.steady = lerp(...this.C.torch.smack, Math.random()); g.audio.play('smack', null, .5); g.audio.play('click', null, .5); g.shake(.12); }
   // both hands are needed: the other one puts away what it has, and it is a moment before it is there
@@ -162,36 +174,27 @@ export class Gear {
   // something that lay about: the torch goes to a hand, everything else to a pocket
   pickUp(it) {
     const S = this.g.S, k = it.k, q = { k }; for (const a of ['t', 'n', 'name']) if (it[a] !== undefined) q[a] = it[a]; if (k === 'match' || k === 'candle') q.lit = 0; if (it.holder && k === 'candle') S.holders++; this.g.audio.play(k === 'key' ? 'keys' : 'pick', null, .8);
-    if (k === 'torch' && (!S.R || !S.L)) S[S.R ? 'L' : 'R'] = q; else this.keep(q); this.fit(); this.g.ui.help((k === 'key' ? it.name : NAMES[k][0].toUpperCase() + NAMES[k].slice(1)) + (k === 'torch' ? '' : ' · Tab: take it out'), 3);
+    if (k === 'torch' && !S.R) S.R = q; else this.keep(q); this.fit(); this.g.hint(LIGHTS.includes(k) || k === 'matches' ? 'lights' : 'bag', LIGHTS.includes(k) || k === 'matches' ? 'Scroll, or 1 to 4: choose a light' : 'Tab: what you carry');
   }
   handsFull(dt, inp, P) {
     const g = this.g, S = g.S, A = g.audio, B = g.bal; if (!this.swap && !this.cranking && !(this.free > 0)) this.again();
     // a lit match, or a candle that is burning, lights a candle in the other hand
     const pair = [['L', 'R'], ['R', 'L']].find(([a, b]) => S[a]?.lit && S[b]?.k === 'candle' && !S[b].lit && (S[a].k === 'match' || S[b].born === undefined)); if (pair && S[pair[0]].born > .35) { this.touch += dt; if (this.touch > .55) { const c = S[pair[1]], by = S[pair[0]]; c.lit = 1; c.born = 0; this.touch = 0; if (by.k === 'match') by.done = .35; } } else this.touch = 0;
     const out = !P.space; for (const s of ['L', 'R']) {
-      const it = S[s], src = this.src[s]; if (!it || it.k !== 'glow' && !it.lit) { src.on = false; src.power = src.level = 0; continue; } const M = it.k === 'glow' ? B.glow : { ...B[it.k], ...(it.k === 'match' && this.C.match) }; it.born = (it.born ?? 0) + dt; let e = 1;
+      const it = S[s], src = this.src[s]; if (s === 'L' && it?.k === 'match' && !it.lit) this.stow('L'); /* the left hand only strikes it, for a candle */ if (!it || it.k !== 'glow' && !it.lit) { src.on = false; src.power = src.level = 0; continue; } const M = it.k === 'glow' ? B.glow : { ...B[it.k], ...(it.k === 'match' && this.C.match) }; it.born = (it.born ?? 0) + dt; let e = 1;
       if (it.k !== 'glow') {
         it.t -= dt; const risk = (out ? M.windOutPerSecond * (.4 + g.gust) : M.draughtOutPerSecond) + (P.speed > 2.4 ? M.runOutPerSecond : 0); src.on = false;
         if (it.done && (it.done -= dt) <= 0) { it.done = 0; this.stow(s); continue; }
         // burnt down: the next match is already between the fingers, but it has to be struck
         if (it.t <= 0) { S[s] = null; this.fit(); A.play('puff', null, .5); const m = it.k === 'match' && this.pockets().filter(q => q.k === 'match').at(-1); if (m) S[s] = this.pull(m); continue; }
-        if (it.k === 'candle' && !it.holder && it.t <= B.candle.fingers) { this.drop(s); g.ui.help('The flame reached your fingers, and you dropped the candle', 4); continue; }
-        if (it.born > .8 && Math.random() < risk * dt) { A.play('puff', null, .7); it.lit = 0; if (!g.say('match_blown', { gap: 25 })) g.ui.help(it.k === 'match' ? 'The match went out' : 'The candle went out', 2); continue; } e = this.bright(it); }
+        if (it.k === 'candle' && !it.holder && it.t <= B.candle.fingers) { this.drop(s); continue; }
+        if (it.born > .8 && Math.random() < risk * dt) { A.play('puff', null, .7); it.lit = 0; g.say('match_blown', { gap: 25 }); continue; } e = this.bright(it); }
       const p = V.set(s === 'L' ? -.12 : .12, it.k === 'match' ? -.09 : -.06, -.5).applyQuaternion(g.camera.quaternion).add(g.camera.position); Object.assign(src, { x: p.x, y: p.y, z: p.z, ...this.where(p, P), power: M.power * e, color: it.k === 'glow' ? 0x3cff5a : 0xffa24a, candle: it.k !== 'glow', range: M.reach * 1.9, on: true }); }
   }
   // the hand reaches ahead of the feet: in a doorway the flame is already in the next room, and lights that one, and this one back through the door
   where(p, P) { const H = this.g.house, id = P.space || 0, here = H?.portalsOf(id) || [], c = this.g.camera.position; for (const q of here) { if (q.open() < .2) continue; const x = q.max[0] - q.min[0] < q.max[2] - q.min[2], a = x ? 'x' : 'z', b = x ? 'z' : 'x', i = x ? 0 : 2, m = (q.min[i] + q.max[i]) / 2, t = (m - c[a]) / (p[a] - c[a]); if (!(t >= 0 && t <= 1)) continue; const v = c[b] + (p[b] - c[b]) * t; if (v > q.min[2 - i] && v < q.max[2 - i] && c.y - P.p.y < 3 && P.p.y > q.min[1] - 1 && P.p.y < q.max[1]) return { space: q.space ?? 0, portals: H.portalsOf(q.space ?? 0) }; } return { space: id, portals: here }; }
   // every flame in the hands goes out
   out() { const S = this.g.S; for (const s of ['L', 'R']) { const q = this.src[s]; q.on = false; q.power = q.level = 0; if (S[s]?.lit) { S[s].lit = 0; S[s].done = 0; } } }
-  // called after the frame is drawn, so the viewfinder shows the real picture
-  phoneDraw(dt, canvas) {
-    if (this.id !== 'rationalist' || !this.left.visible) return; if ((this.pt = (this.pt || 0) - dt) > 0 && !this.snap) return; this.pt = .09; const g = this.phoneCv.getContext('2d'), S = this.g.S, W = 256, H = 480; g.fillStyle = '#07090a'; g.fillRect(0, 0, W, H); g.fillStyle = '#9aa4a0'; g.font = '13px sans-serif'; g.textAlign = 'left'; g.fillText('No service', 12, 20); g.textAlign = 'right'; g.fillText(this.g.clock(), W - 12, 20); g.textAlign = 'center';
-    const shot = (c, x, y, w, h) => { const a = w / h, ch = c.height * .72, cw = Math.min(c.width, ch * a); g.drawImage(c, (c.width - cw) / 2, (c.height - ch) / 2, cw, ch, x, y, w, h); };
-    if (this.app === 'camera') { shot(canvas, 0, 32, W, 360); if (this.snap) { this.snap = false; const p = document.createElement('canvas'); p.width = 256; p.height = 360; p.getContext('2d').drawImage(this.phoneCv, 0, 32, 256, 360, 0, 0, 256, 360); (S.photos ??= []).push(p); if (S.photos.length > 12) S.photos.shift(); g.fillStyle = 'rgba(255,255,255,.85)'; g.fillRect(0, 32, W, 360); } g.strokeStyle = '#dfe6e2'; g.lineWidth = 3; g.beginPath(); g.arc(W / 2, 434, 24, 0, 7); g.stroke(); g.fillStyle = '#dfe6e2'; g.beginPath(); g.arc(W / 2, 434, 18, 0, 7); g.fill(); const l = S.photos?.at(-1); if (l) g.drawImage(l, 16, 412, 34, 46); }
-    else if (this.app === 'gallery') { const p = S.photos?.[this.gi]; if (p) { g.drawImage(p, 0, 40, W, 360); g.fillStyle = '#9aa4a0'; g.fillText(`${this.gi + 1} / ${S.photos.length}`, W / 2, 440); } else { g.fillStyle = '#6a7470'; g.fillText('No photographs', W / 2, 240); } }
-    else { g.fillStyle = '#22312c'; g.fillRect(48, 90, 160, 160); g.strokeStyle = '#7fae98'; g.lineWidth = 2; for (let i = 0; i < 20; i++) { const h = this.track == null ? 3 : 10 + noise(this.t * 4 + i, i) * 90; g.beginPath(); g.moveTo(58 + i * 7.4, 170 - h / 2); g.lineTo(58 + i * 7.4, 170 + h / 2); g.stroke(); } g.fillStyle = '#dfe6e2'; g.font = '17px sans-serif'; g.fillText(this.track == null ? 'Paused' : TRACKS[this.track], W / 2, 300); g.font = '12px sans-serif'; g.fillStyle = '#7a8480'; g.fillText('Downloaded · 3 tracks', W / 2, 324); }
-    this.phoneTex.needsUpdate = true;
-  }
   hands(dt, P) {
     const g = this.g, S = g.S, w = P.speed, b = P.bob, a = Math.min(1, w / 2.6), tr = g.tremble || 0; const R = this.right, sway = this.sw ??= { x: 0, y: 0 }; sway.x = damp(sway.x, clamp(-P.ldx * .0016, -.03, .03), 9, dt); sway.y = damp(sway.y, clamp(P.ldy * .0016, -.03, .03), 9, dt); const tx = (noise(this.t * 13, 11) - .5) * .008 * tr, ty = (noise(this.t * 13, 12) - .5) * .008 * tr; const br = Math.sin(this.t * 1.5) * .0022, ph = this.id === 'rationalist';
     // each hand goes down with what it held before it comes up with something else
@@ -199,11 +202,13 @@ export class Gear {
     for (const s of ['L', 'R']) { const it = S[s], h = this.sh[s], oh = this.sh[s === 'L' ? 'R' : 'L'], o = this['h' + s], want = it ? it.k === 'candle' && it.holder ? 'holder' : it.k === 'holder' ? 'dish' : it.k : null, m = s === 'L' ? 1 : -1; if (h.v !== want && h.k < .06) h.v = (want === 'torch' || want === 'phone') && oh.v === want ? null : want; /* there is one of each: it leaves one hand before it is in the other */ h.k = damp(h.k, want && h.v === want ? 1 : 0, h.v === want ? 8 : 12, dt); if (h.k < .06 && !want) h.v = null;
       if (h.v === 'torch' && h.k > .03) { // modelled for the right hand; the left one has it the other way round
         const d = -m, lower = this.cranking ? .02 : this.swap ? .16 : 0; this.low = damp(this.low || 0, lower, 8, dt); const l = this.low + (1 - h.k) * .42, x = ph ? -.008 : 0; R.visible = true; R.scale.x = d; R.position.set(d * x + Math.cos(b) * .008 * a + sway.x + tx, -Math.abs(Math.sin(b)) * .010 * a + sway.y + br + ty - l + (ph ? .030 : .020) - this.hit * .035 * Math.sin(this.hit * 9), ph ? -.075 : -.02); R.rotation.set(-l * 1.2 + this.hit * .16 * Math.sin(this.hit * 12), sway.x * .8, 0); }
-      if (h.v === 'phone' && this.left && ph && h.k > .02) { const l = this.left; l.visible = true; l.scale.x = m; this.screen.scale.x = m; l.position.set(m * .055 + Math.cos(b + 1) * .006 * a - sway.x * .4 + tx, .06 - Math.abs(Math.sin(b + 1)) * .006 * a - br + ty - (1 - h.k) * .34, .07); }
+      if (h.v === 'phone' && this.left && ph && h.k > .02) { // up before the face, so that it can be used; a little to the side while it is a camera, because the eyes need to see past it
+        const l = this.left, side = this.pc = damp(this.pc ?? 0, this.phone.app === 'camera' ? 1 : 0, 9, dt), e = smooth(0, 1, h.k), z = lerp(.140, .178, side), as = g.camera.aspect, half = Math.tan(g.camera.fov * Math.PI / 360) * z; l.visible = true; l.scale.x = 1; this.screen.scale.x = 1; l.position.set(.105 - side * Math.min(.512 * half + .056, as * half - .040) + tx * .4, .1375 - .10 * (1 - e) - (1 - h.k) * .30 - Math.abs(Math.sin(b + 1)) * .002 * a + br * .4 + ty * .4, .3695 - z); }
       o.visible = h.k > .02 && !!o.userData[h.v]; if (!o.visible) continue; for (const k in o.userData) o.userData[k].visible = k === h.v; if (it?.k === 'key') showKey(o.userData.key, it.name);
       const near = this.touch > 0 ? smooth(0, .35, this.touch) : 0; o.position.set(Math.cos(b + 1) * .006 * a - sway.x * .4 + tx + m * near * .085, -Math.abs(Math.sin(b + 1)) * .006 * a - br + ty - (1 - h.k) * .34 + (it?.k === 'match' && near ? .055 * near : 0), 0); o.rotation.z = m * near * -.12;
       const f = this.flames[s][h.v], U = o.userData[h.v].userData; if (f) { const l = it ? this.long(it) : .5; U.body.scale.y = l; f.position.copy(U.top); f.position.y = U.base + (U.top.y - U.base) * l - .004; f.visible = !!it?.lit; if (it?.lit) { const e = this.bright(it); f.material.uniforms.k.value = e; f.scale.set(1.1, (.5 + .5 * e) * (h.v === 'match' ? 1 : 1.15), 1); } } }
     if (this.crank) { const L = this.left, d = R.scale.x; this.lh = damp(this.lh, this.cranking ? 1 : 0, 9, dt); const need = this.cranking || S.charge < this.C.torch.lowAt; this.lev = damp(this.lev, need ? 1 : 0, 14, dt); this.lever.rotation.x = this.lev * 2.574; const c = this.crank.rotation; if (this.cranking) c.z -= dt * 13; else c.z = damp(c.z, Math.round(c.z / 6.28319) * 6.28319, 7, dt); this.knob.rotation.z = -c.z; L.visible = this.lh > .02 && R.visible; if (L.visible) { R.updateMatrix(); this.vm.updateWorldMatrix(true, false); this.knob.updateWorldMatrix(true, false); this.vm.worldToLocal(this.knob.localToWorld(V.set(0, 0, .011))); L.scale.x = d; L.position.set(V.x, V.y - (1 - this.lh) * .3, V.z); } }
   }
+  // called after the frame is drawn, so the viewfinder shows the real picture
+  phoneDraw(dt, canvas) { if (this.id === 'rationalist' && this.left?.visible) this.phone.draw(dt, canvas); }
 }
-export const TRACKS = ['Slow Trains', 'Small Hours', 'Low Tide'];

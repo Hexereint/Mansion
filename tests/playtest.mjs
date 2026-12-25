@@ -13,7 +13,7 @@ try {
   await leg('the drive plays by itself and gets them out', () => { let s = 0; while (__game.mode !== 'foot' && s < 90) { T.wait(1); s++; } if (__game.mode !== 'foot') throw Error('still ' + __game.mode); return s; });
   await J(() => T.wait(2)); check('drizzle, no storm yet', await J(() => __game.wet > .2 && __game.wet < .6 && !__game.S.flags.storm)); if (process.env.SHOTS) await t.shot(`play-${id}-car`);
   await leg('walks the path to the house', () => T.walk(__game.trail.concat([[-3.6, 32], [-2, 25]])));
-  await leg('front door to foyer', () => T.go(0, 15, 0)); await J(() => T.wait(6)); check('the storm has started', await J(() => __game.S.flags.storm === 1 && __game.wet > .8)); check('door blows shut', await J(() => { const d = __game.house.doors.find(d => d.double && d.outside); return !d.t && d.k === 0; }));
+  await leg('front door to foyer', () => T.go(0, 15, 0)); await J(() => T.wait(6)); check('the storm has started', await J(() => __game.S.flags.storm === 1 && __game.wet > .8));
   await leg('tries the telephone', () => { T.use('Telephone'); T.wait(2); return __game.S.obj; });
   const take = async (n, k) => leg(n, k => { T.use('Take the ' + k, 90); if (!__game.S.keys.some(q => q.toLowerCase() === k)) throw Error('no key'); return __game.S.keys.length; }, k);
   const shut = async (n, id) => check(n, await J(id => { const e = __game.house.locks.by(id), k = e ? !e.t : __game.house.doors.filter(d => d.lock === id).every(d => d.locked); return k; }, id));

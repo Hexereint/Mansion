@@ -10,11 +10,11 @@ import { ph } from '../gfx/polyhaven.js';
 import { chance } from '../game/deal.js';
 // what can be picked up: who can use it, what it adds
 export const LOOT = {
-  battery: { label: 'Take the batteries', use: g => g.C.torch.kind === 'battery', take: g => { g.S.spares++; g.ui.help('Spare batteries: ' + g.S.spares, 3); } },
-  matches: { label: 'Take the box of matches', use: () => true, take: g => { g.S.matches += g.bal.match.perBox; g.ui.help(`A box of ${g.bal.match.perBox} matches · Tab: take one in hand`, 3); } },
-  candle: { label: 'Take the candle', use: () => true, take: g => { g.S.candles = (g.S.candles || 0) + 1; g.ui.help('A candle · Tab: take it in hand', 3); } },
-  holder: { label: 'Take the candle holder', use: () => true, take: g => { g.S.holders++; g.gear.fit(); g.ui.help('A candle holder · a candle in it burns to the very end', 4); } },
-  letter: { label: 'Take the letter', use: () => true, take: g => { g.S.letters++; g.ui.help(`Letters: ${g.S.letters}`, 3); } },
+  battery: { label: 'Take the batteries', use: g => g.C.torch.kind === 'battery', take: g => { g.S.spares++; g.hint('cells', 'R: change the batteries'); } },
+  matches: { label: 'Take the box of matches', use: () => true, take: g => { g.S.matches += g.bal.match.perBox; g.hint('lights', 'Scroll, or 1 to 4: choose a light'); } },
+  candle: { label: 'Take the candle', use: () => true, take: g => { g.S.candles = (g.S.candles || 0) + 1; g.hint('lights', 'Scroll, or 1 to 4: choose a light'); } },
+  holder: { label: 'Take the candle holder', use: () => true, take: g => { g.S.holders++; g.gear.fit(); } },
+  letter: { label: 'Take the letter', use: () => true, take: g => { g.S.letters++; g.hint('bag', 'Tab: what you carry'); } },
 };
 // the thing itself, lying or standing with the middle of its base at the origin
 export function lootGeo(q, k) {

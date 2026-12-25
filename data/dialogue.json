@@ -103,17 +103,9 @@
     }
   },
   "objectives": {
-    "drive": "",
-    "stop": "",
-    "path": "Follow the path. Someone may live down there.",
-    "light": "Find the light behind the trees.",
-    "house": "Ask for help inside.",
-    "phone": "Find a telephone.",
-    "up": "Someone left a light on upstairs.",
-    "f3": "Find the next way up.",
-    "f4": "Find the next way up.",
-    "f5": "See if anyone is here.", "car": "Get back to the car.",
-    "after": ""
+    "shelter": "Seek shelter",
+    "help": "Seek help",
+    "out": "Find a way out"
   },
   "endings": {
     "leave": [
