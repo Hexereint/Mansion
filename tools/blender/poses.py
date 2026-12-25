@@ -64,21 +64,25 @@ def arm(id, wrist, Rh, swivel, shoulder):
     u, f = SL[id]['up'], SL[id]['fore']; d = wrist - shoulder; L = np.linalg.norm(d); n = d / L; L = min(L, (u + f) * .995); a = (u * u + L * L - f * f) / (2 * L); h = np.sqrt(max(0, u * u - a * a)); dn = np.array([0, -1., 0]); dn = unit(dn - n * (dn @ n)); si = np.cross(n, dn); si = si * np.sign(si[0] or 1); e = shoulder + n * a + (dn * np.cos(swivel) + si * np.sin(swivel)) * h; yf = unit(wrist - e); yu = unit(e - shoulder)
     zf = -yu - yf * (-yu @ yf); zf = unit(zf); Rf = np.array([np.cross(yf, zf), yf, zf]).T    # thumb side toward the shoulder: how a forearm lies untwisted
     B = Rf.T @ Rh; y = B[:, 1]; ax = np.cross([0, 1, 0], y); s = np.linalg.norm(ax); Sw = np.eye(3) if s < 1e-6 else rot(ax, np.arctan2(s, y[1])); Tw = Sw.T @ B; tw = np.arctan2(Tw[0, 2], Tw[0, 0]); w = Tw @ Sw.T @ y if 0 else Tw.T @ y; return dict(elbow=e, L=np.linalg.norm(d), twist=tw, flex=np.arctan2(-w[0], w[1]), dev=np.arctan2(w[2], w[1]), bend=np.arccos(np.clip(yu @ yf, -1, 1)))
+# A relaxed arm hangs from the shoulder and only the forearm reaches out. That is lower than the eyes see when they look ahead, so the view
+# from the eyes draws the very same arm moved by VIEW, all of a piece. The figure in the mirrors stands without it
+VIEW = {'rationalist': CAM(0, .235, -.125), 'stranger': CAM(0, .235, -.125), 'coward': CAM(0, .215, -.120)}
 def stand(id, g, item_at, fwd, up, rolls, sw=(0, 50), shoulder=None):
     """how the thing is held: its y along fwd, its z as near `up` as the turn allows. Finds the easiest arm"""
-    sh = SHOULDER[id] if shoulder is None else shoulder; y = unit(fwd); z = unit(np.array(up, float) - y * (np.array(up) @ y)); best = None
+    sh = SHOULDER[id] if shoulder is None else shoulder; item_at = np.array(item_at) - VIEW[id] * np.array([1, 1, 1]); y = unit(fwd); z = unit(np.array(up, float) - y * (np.array(up) @ y)); best = None
     for r in rolls:
         Z = rot(y, r * D) @ z; I = np.array([np.cross(y, Z), y, Z]).T; Rh = I @ g['M'].T; w = np.array(item_at) - Rh @ g['o']
         for s in np.arange(sw[0], sw[1] + 1, 10):
-            a = arm(id, w, Rh, s * D, sh); c = (a['flex'] / (42 * D)) ** 2 + (a['dev'] / (24 * D)) ** 2 + (a['twist'] / (62 * D)) ** 4 * .8 + ((s - 18) / 60) ** 2 + (max(0, a['L'] / (SL[id]['up'] + SL[id]['fore']) - .90) * 30) ** 2 + (r / 90) ** 2 * .3
+            a = arm(id, w, Rh, s * D, sh); c = (a['flex'] / (42 * D)) ** 2 + (a['dev'] / (24 * D)) ** 2 + (a['twist'] / (62 * D)) ** 4 * .8 + ((s - 12) / 40) ** 2 + (max(0, a['L'] / (SL[id]['up'] + SL[id]['fore']) - .90) * 30) ** 2 + (r / 90) ** 2 * .3
             if best is None or c < best[0]: best = (c, r, s, a, Rh, w, I)
-    c, r, s, a, Rh, w, I = best; print(f"  arm: cost {c:.2f} roll {r} swivel {s} reach {a['L'] / (SL[id]['up'] + SL[id]['fore']):.2f} elbow bent {a['bend'] / D:.0f} wrist flex {a['flex'] / D:.0f} side {a['dev'] / D:.0f} twist {a['twist'] / D:.0f}"); return dict(wrist=w, R=Rh, swivel=s * D, item=I, at=np.array(item_at, float), elbow=a['elbow'])
+    c, r, s, a, Rh, w, I = best; print(f"  arm: cost {c:.2f} roll {r} swivel {s} reach {a['L'] / (SL[id]['up'] + SL[id]['fore']):.2f} elbow bent {a['bend'] / D:.0f} wrist flex {a['flex'] / D:.0f} side {a['dev'] / D:.0f} twist {a['twist'] / D:.0f}"); return dict(wrist=w, R=Rh, swivel=s * D, item=I, at=np.array(item_at, float), elbow=a['elbow'], view=VIEW[id])
 SEAT, HUB, TILT = CAM(-.37, 1.17, .20), CAM(-.37, .7995, -.27), -1.955      # the car, as world/car.js has it: hands at ten to two
 def wheel(id, g, a=1.0, R=.185):
     c, s = np.cos(TILT), np.sin(TILT); X = np.array([[1, 0, 0], [0, c, -s], [0, s, c]]); out, up, near = X @ [np.sin(a), 0, np.cos(a)], X @ [-np.cos(a), 0, np.sin(a)], X @ [0, -1, 0]
     at = HUB - SEAT + out * R; sh = SHOULDER[id]; best = None
     # the thing's y runs up along the rim to the thumb, its x points out from the middle, its z to the driver
-    I = np.array([out, up, near]).T; Rh = I @ g['M'].T; w = at - Rh @ g['o']; sh = sh + [0, -.02, -.12]      # sitting, the shoulders come forward to the wheel
+    I = np.array([out, up, near]).T; Rh = I @ g['M'].T; w = at - Rh @ g['o']; sh = sh + [0, -.02, -.12]
+    while np.linalg.norm(w - sh) > .80 * (SL[id]['up'] + SL[id]['fore']): sh = sh + [0, 0, -.005]      # sitting, the shoulders come forward to the wheel
     for s in range(0, 71, 5):
         q = arm(id, w, Rh, s * D, sh); c = abs(q['flex']) + 2 * abs(q['dev']) + abs(q['twist']) * .5 + abs(s - 25) * .004 + 9 * max(0, q['L'] / (SL[id]['up'] + SL[id]['fore']) - .95)
         if best is None or c < best[0]: best = (c, s, q, Rh, w, I)
@@ -101,7 +105,7 @@ def main(id, d):
     if id == 'stranger':
         g = h.grip(lambda p: rod(p, .0064, .0064, -.008, .008), [.35, .25, .90], [0, 1, 0], [-.0605, .1000, .024], pinch=True, fingers={k: dict(v) for k, v in four.items()}, thumb=dict(y=.0, hold=(0, 0, 1), start=[0, 5, 5, 5, 0]))
         # to wind, the torch comes in front of the chest. The left hand winds: worked out as a right hand in a world the other way round
-        put('wind', tg, stand(id, tg, CAM(.055, -.165, -.36), CAM(-.45, .10, -1), [0, -1, 0], range(-70, 71, 5))); T = np.array(out['wind']['item']); k = np.array(out['wind']['at']) + T @ [0, .0132, -.0286]; m = np.array([-1, 1, 1]); put('crank', g, stand(id, g, k * m, -T[:, 2] * m, [0, 1, 0], range(-180, 180, 10)))
+        put('wind', tg, stand(id, tg, CAM(.055, -.165, -.38), CAM(.30, .10, -1), [0, -1, 0], range(-45, -24, 5))); T = np.array(out['wind']['item']); k = np.array(out['wind']['at']) + VIEW[id] + T @ [0, .0132, -.0286]; m = np.array([-1, 1, 1]); put('crank', g, stand(id, g, k * m, -T[:, 2] * m, [0, 1, 0], range(-180, 180, 10)))
     # nothing in the hand: the arm hangs, a little bent, the fingers half open
     q = {}
     for i, n in enumerate(('thumb',) + H.FINGERS):
