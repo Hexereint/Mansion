@@ -21,7 +21,7 @@ export class Debug {
   start(id) { this.next = { id, t: this.g.time }; }
   haunt() {
     const g = this.g, n = this.next, A = g.anomalies; if (!n || !A) return; if (g.mode !== 'foot' && g.mode !== 'black' || g.time - n.t > 30) { this.next = null; if (g.mode === 'foot') g.ui.help('It could not be started', 3); return; } if (g.paused || g.mode !== 'foot') return;
-    if (!A.asked) { A.asked = 1; A.kit.sounds(); A.kit.all(A.figures); for (const a of A.all) a.load?.(); } if (!n.told) { n.told = 1; g.ui.help(A.by[n.id].name, 4); } if (A.trigger(n.id)) this.next = null;
+    if (!A.asked) { A.asked = 1; A.kit.sounds(); A.kit.all(A.figures); for (const a of A.all) a.load?.(); } if (!n.told) { n.told = 1; g.ui.help(A.by[n.id].name, 4); } if (A.trigger(n.id, true)) this.next = null;
   }
   menu(back, word = 'Back') {
     const g = this.g, m = g.ui.menu, play = g.mode !== 'title'; m.classList.add('on'); const L = this.items();

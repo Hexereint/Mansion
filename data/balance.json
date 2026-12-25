@@ -172,7 +172,7 @@
   },
   "ambient": {
     "talkEvery": [50, 95],
-    "timberCreakEvery": [70, 160],
+    "_deep": "deepCreakEvery: seconds between two deep groans of the house itself, inside, for everybody. deepCreak: how loud.", "deepCreakEvery": [35, 120], "deepCreak": 0.9, "timberCreakEvery": [70, 160],
     "frontDoorBlowsShut": true,
     "footstepsUpstairs": false
   },
@@ -219,7 +219,7 @@
     },
     "redgirl": {
       "_about": "far: how long a corridor must be. shy: at what part of the torch's reach she turns to go, at most shyMost metres. times: how often in one game. again: the chance each time after the first.",
-      "far": 12, "shy": 0.55, "shyMost": 10, "speed": 1.0, "times": 3, "again": 0.35, "wait": 200
+      "far": 12, "shy": 0.55, "shyMost": 10, "_flash": "seconds from the first flicker of the lightning to the flare that shows her, the first time.", "flash": 0.42, "_from": "how near its far end the player has to be for that.", "from": 19.5, "speed": 1.0, "times": 3, "again": 0.35, "wait": 200
     },
     "the_maid": {
       "_about": "from, to: how far off she keeps, as parts of the reach of the player's own torch. after: seconds in the kitchen before she can be there. chance: for each visit. again: for the same visit, after pause seconds. fade: seconds the dark needs to have her when somebody runs at her. dark: how little light still counts as seen. time: how long she stays. gloom: how much of her shows at the most, where the torch still gives 'full'.",

@@ -74,6 +74,12 @@ export class Audio {
   thunder(near, inside) { if (!this.on) return; const o = this.filt('lowpass', inside ? 380 + near * 900 : 900 + near * 9000); o.connect(this.send); if (near > .5) this.clip('thunderNear', o, { v: (.55 + near * .75) * (inside ? .85 : 1), r: .92, vary: .1 }); this.clip('thunderFar', o, { v: (.5 + near * .5) * (inside ? .9 : 1), vary: .12, t: near > .5 ? .5 : 0 }); if (Math.random() < .6) this.clip('thunderFar', o, { v: .4 + near * .2, r: .8, vary: .1, t: 1.6 + Math.random() * 1.6 }); }
   // two dull thumps in the chest, straight to the ears: no room around them. dull: how far up they reach, in Hz
   heart(v, dull) { if (!this.on || v < .004) return; const o = this.gain(v), f = this.filt('lowpass', dull, .5); this.chain(o, f, this.master); for (const [t, a, p] of [[0, 1, 1], [.17, .62, 1.18]]) { this.tn(o, { t, f: 74 * p, f2: 38 * p, d: .19, v: a, a: .008 }); this.tn(o, { t, f: 148 * p, f2: 70 * p, d: .10, v: a * .45, a: .005 }); this.nz(o, { t, d: .07, v: a * .5, f: 190, q: .6, type: 'lowpass', pink: 1 }); } }
+  // the frame of the old house giving under its own weight: a slow, low groan of heavy timber that sticks and slips, and now and then lets go
+  s_settle(o) {
+    const R = Math.random, lp = this.filt('lowpass', 560 + R() * 380, .6), body = this.filt('peaking', 78 + R() * 40, 1.1); body.gain.value = 9; this.chain(body, lp, o); this.clip('timber', body, { v: 1.5, r: .44, vary: .16 }); this.clip('timber', body, { v: .9, r: .33, vary: .12, t: .25 + R() * .5 });
+    const n = 12 + R() * 16 | 0, up = R() < .5, f = 92 + R() * 60; let t = .05 + R() * .25; for (let i = 0; i < n; i++) { const k = i / n, a = Math.sin(Math.PI * (k * .9 + .05)) * (.6 + R() * .4), g = up ? 1 - k * .55 : .45 + k * .55; this.nz(body, { t, d: .05 + .03 * g, a: .003, v: .75 * a, f: f * (1.9 + k * .5), q: 3.5, pink: 1 }); this.tn(body, { t, d: .10, v: .16 * a, f: f * (up ? 1 + k * .22 : 1.2 - k * .2), f2: f * .72, a: .006 }); t += (.045 + .075 * g) * (.75 + R() * .5); }
+    if (R() < .35) this.tn(o, { t: t + .05 + R() * .3, d: .42, v: .38, f: 58, f2: 34, a: .010 });
+  }
   s_beep(o) { this.tn(o, { f: 1320, d: .06, v: .05 }); }
   s_dial(o) { for (let i = 0; i < 5; i++) this.nz(o, { t: i * .11, f: 1900, q: 5, d: .03, v: .25 }); }
   s_owl(o) { for (const [t, d] of [[0, .3], [.5, .16], [.72, .5]]) this.tn(o, { t, f: 390, f2: 350, d, v: .16, a: .07 }); }

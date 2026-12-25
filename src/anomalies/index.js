@@ -51,7 +51,8 @@ export class Anomalies {
     for (const a of this.all) try { a.update(dt, P); } catch (e) { if (!this.err[a.id]) { this.err[a.id] = 1; console.error(`anomaly ${a.id}: ${e.stack || e.message}`); } }
     this.heart.update(dt);
   }
-  trigger(id) { const a = this.by[id], g = this.g; if (!a || !g.house?.active || g.mode !== 'foot') return false; this.dying = null; if (this.busy && this.busy !== a) { this.busy.reset(); this.busy = null; } this.last = -999; a.s.told = 0; a.reset(true); return !!a.trigger(); }
+  // again: from the debug menu, where a first meeting plays as such
+  trigger(id, again) { const a = this.by[id], g = this.g; if (!a || !g.house?.active || g.mode !== 'foot') return false; this.dying = null; if (this.busy && this.busy !== a) { this.busy.reset(); this.busy = null; } this.last = -999; a.s.told = 0; a.reset(true); return !!(again && a.again ? a.again() : a.trigger()); }
   go(x, z, f, yaw = 0, pitch = 0) { const g = this.g, P = g.player; P.put(x, z, LV[f], yaw); P.pitch = pitch; P.space = g.house.idAt(x, z, LV[f] + .1); g.house.enter(P, -1); g.house.stale = 1; P.camera(0); return true; }
   // from: {p: () => Vector3 the eyes are pulled to, time, down: how far they sink, end: sound, look: how fast they turn}
   kill(id, from = {}) { const g = this.g; if (g.debug?.safe || this.dying || g.mode !== 'foot') return false; this.dying = { id, t: 0, time: 1.2, look: 9, down: 0, ...from, at: g.player.p.clone(), y: 0 }; this.deaths = (this.deaths || 0) + 1; g.bag.show(false); return true; }
