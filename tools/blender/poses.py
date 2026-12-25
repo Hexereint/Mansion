@@ -86,8 +86,8 @@ def wheel(id, g, a=1.0, R=.185):
 def main(id, d):
     h = Hand(id, d); out = {}
     def put(n, g, st, item=None): out[n] = dict(q={k: [round(float(x), 5) for x in v] for k, v in g['q'].items()}, M=g['M'].tolist(), o=g['o'].tolist(), **({k: np.asarray(v).tolist() for k, v in st.items()} if st else {})); print(id, n, h.log)
-    TA = {'rationalist': CAM(.245, -.125, -.41), 'stranger': CAM(.185, -.180, -.395), 'coward': CAM(.175, -.170, -.375)}[id]; F = CAM(-.06, .02, -1)
-    if id == 'rationalist': g = h.grip(lantern, [0, np.sin(50 * D), np.cos(50 * D)], [-1, 0, 0], [-.032, .074, -.002], thumb=dict(y=.030, side=[.5, 0, -1], start=[0, 5, 0, 0, 0])); put('torch', g, stand(id, g, TA, F, [-1, -1, 0], range(-15, 16, 5), (0, 70)))
+    TA = {'rationalist': CAM(.245, -.152, -.395), 'stranger': CAM(.185, -.180, -.395), 'coward': CAM(.175, -.170, -.375)}[id]; F = CAM(-.06, .02, -1)
+    if id == 'rationalist': g = h.grip(lantern, [0, np.sin(62 * D), np.cos(62 * D)], [-1, 0, 0], [-.032, .074, -.002], thumb=dict(y=.030, side=[.5, 0, -1], start=[0, 5, 0, 0, 0])); put('torch', g, stand(id, g, TA, CAM(-.06, .13, -1), [-.8, -1, 0], range(-15, 16, 5), (0, 70)))
     if id == 'stranger': tg = g = h.grip(dynamo, [0, np.sin(66 * D), np.cos(66 * D)], [1, 0, 0], [-.040, .078, .002], thumb=dict(y=.030, start=[0, -10, 0, 0, 0])); put('torch', g, stand(id, g, TA, F, [0, -1, 0], range(-70, 71, 5)))
     if id == 'coward': g = h.grip(cheap, [0, np.sin(60 * D), np.cos(60 * D)], [1, 0, 0], [-.036, .078, .002], thumb=dict(y=.022, start=[0, -5, 0, 0, 0])); put('torch', g, stand(id, g, TA, F, [0, -1, 0], range(-180, 180, 5)))
     # something small and upright between the fingertips
@@ -102,5 +102,10 @@ def main(id, d):
         g = h.grip(lambda p: rod(p, .0064, .0064, -.008, .008), [.35, .25, .90], [0, 1, 0], [-.0605, .1000, .024], pinch=True, fingers={k: dict(v) for k, v in four.items()}, thumb=dict(y=.0, hold=(0, 0, 1), start=[0, 5, 5, 5, 0]))
         # to wind, the torch comes in front of the chest. The left hand winds: worked out as a right hand in a world the other way round
         put('wind', tg, stand(id, tg, CAM(.055, -.165, -.36), CAM(-.45, .10, -1), [0, -1, 0], range(-70, 71, 5))); T = np.array(out['wind']['item']); k = np.array(out['wind']['at']) + T @ [0, .0132, -.0286]; m = np.array([-1, 1, 1]); put('crank', g, stand(id, g, k * m, -T[:, 2] * m, [0, 1, 0], range(-180, 180, 10)))
+    # nothing in the hand: the arm hangs, a little bent, the fingers half open
+    q = {}
+    for i, n in enumerate(('thumb',) + H.FINGERS):
+        R = h.rots(n, np.array([0, 4, 8, 8, 0] if i == 0 else [-H.SPREAD[i - 1] / D * .6, 14 + 3 * i, 20 + 3 * i, 12]) * D); b = h.chain[n][0]; q[BONES[b[0]]] = quat(R[0]); q[BONES[b[1]]] = quat(R[0].T @ R[1]); q[BONES[b[2]]] = quat(R[1].T @ R[2])
+    sh = SHOULDER[id]; L = SL[id]['up'] + SL[id]['fore']; w = sh + unit([.17, -1, -.16]) * L * .972; y = unit([.02, -1, -.12]); z = unit(CAM(-.35, 0, -1) - y * (CAM(-.35, 0, -1) @ y)); Rh = np.array([np.cross(y, z), y, z]).T; a = arm(id, w, Rh, 150 * D, sh); print(f"  hanging: elbow bent {a['bend'] / D:.0f} flex {a['flex'] / D:.0f} side {a['dev'] / D:.0f} twist {a['twist'] / D:.0f}"); put('rest', dict(q=q, M=np.eye(3), o=np.zeros(3)), dict(wrist=w, R=Rh, swivel=150 * D, item=Rh, at=w, elbow=a['elbow']))
     json.dump(out, open(f'{d}/poses_{id}.json', 'w'))
 if __name__ == '__main__': main(*sys.argv[1:3])
