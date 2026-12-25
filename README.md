@@ -38,6 +38,7 @@ Desktop browser with keyboard, mouse and WebGL 2.
 - The Broken chamber on floor 5, and 17 anomalies in the rooms, corridors and mirrors: `docs/ANOMALIES.md` lists them. Their figures are made by `tools/bake/anomfig.py`, their sounds by `tools/bake/anomsound.py`.
 - The mansion is built and sent to the graphics card behind the title, the drive and the walk, a few thousandths of a second per frame. If a slow machine is not ready when the car stops, the stop lasts up to 7 seconds longer.
 - A heartbeat when an anomaly is in sight (Stranger and Coward), a child's laugh from the nurseries, an electrical room, an overgrown front yard, and deep creaks of the house itself every 35 to 120 seconds. The Red Girl's first appearance, on floor 4 of the plan, comes with a flash of lightning.
+- The field of view can be set from 60 to 120 degrees in the Settings (measured across a wide screen).
 - Autosaves. Death puts you back at the latest one. Until the front door slams you can walk out, go back to the car and leave.
 
 There are three goals: seek shelter, seek help, find a way out. A goal shows for a few seconds and is then only on the Esc screen, with the full list of keys. In play the screen is empty but for a small dot on what can be used, the subtitles, and a hint the first time a key is needed. Once somebody has reached the grand stairs, or gone any other way further in, the front door slams and is jammed for the rest of the game.
@@ -46,7 +47,7 @@ The way up, on floors numbered 1 to 6 as in the plan of the route (the code and 
 
 Five keys open the way, always in the same rooms: black iron (Cloak room, 2) for stair C, red tin (Nursery, 3) for stair A to 4, old iron (Key room, 4) for stair B to 5, brass with a cross (Vestry, 5) for stair A to 6, silver with a lyre (Music parlour, 6) for the whole way out. Four small keys with a paper tag open the supply rooms, and lie in a different room each game. Every supply room holds a battery. Keys are never lost: death and old saves both leave the player with every key they need.
 
-The mansion has no working lights. Batteries (rare), boxes of matches, candles, candle holders and letters lie about in a few rooms, in some drawers and wardrobes, and under some beds. A box of matches and a candle always lie on the small table beside the grand stairs. Four rooms are locked, and each key lies in another room; nothing behind them is needed to reach the top. The letters have nothing written in them yet.
+The mansion has no working lights. Batteries (rare), boxes of matches, candles, candle holders and letters lie about in a few rooms, in some drawers and wardrobes, and under some beds. A box of matches and a candle always lie on the small table beside the grand stairs. A holder with a candle beside it always stands in the Candle store, the Lamp room and the Candle closet. Four rooms are locked, and each key lies in another room; nothing behind them is needed to reach the top. The letters have nothing written in them yet.
 
 What the hands hold:
 
@@ -108,6 +109,7 @@ node tests/keys.mjs                    # taking and using every key, death, save
 node tests/figures.mjs                 # who stands in the mirrors
 node tests/arms.mjs                    # the arms in view, and the wall of pictures on floor 4
 node tests/paper.mjs                   # the wallpaper runs on without a break
+node tests/round.mjs                   # field of view, the rocking horse, lone chairs, candle rooms, the nailed door
 node tests/debug.mjs                   # the debug mode, and that a refresh clears it
 node tests/anom-*.mjs                  # one file for each anomaly, their sounds and what is said
 node tests/switches.mjs                # a dead light switch in every room, and a doorbell that does not ring
