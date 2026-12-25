@@ -32,9 +32,9 @@ export function stairY(F, x0, z0) { // height of the tread at a point, or null
   const s = F.s, [x, z] = turn(s, x0, z0); if (!within(x, s.xs, s.end) || !within(z, s.z1[0] - .05, s.z2[1] + .05)) return null; const t = Math.min(1, Math.abs(x - s.xs) / s.run), h = F.H / 2, b = LV[F.f];
   if (F.part === 'broken') return z < s.z1[1] && t < LEFT / STEPS ? b + h * t : null; if (t >= 1) return b + h; if (z > s.z1[1] && z < s.z2[0]) return null; return z < s.z2[0] ? b + h * t : b + F.H - h * t;
 }
-// openings in the floor slab of f. Of the broken stair that came up to the fifth floor only a piece is open, stopped up with furniture
+// openings in the floor slab of f. The broken stair that came up to the fifth floor has none: it was closed with boards (OLDHOLE) long ago
 export const OLDHOLE = { x0: -16.66, x1: -14.92, z0: 17.12, z1: 19.0 };
-export const holes = f => { const H = FLIGHTS.filter(F => F.f + 1 === f).map(F => { if (F.k === 'A' && f === 4) return { ...OLDHOLE }; const s = F.s, [a, b] = back(s, s.xs, s.z1[0]), [c, d] = back(s, s.end, s.z2[1]); return { x0: Math.min(a, c), x1: Math.max(a, c), z0: Math.min(b, d), z1: Math.max(b, d) }; }); if (f === 1) H.push({ ...GRAND }); return H; };
+export const holes = f => { const H = FLIGHTS.filter(F => F.f + 1 === f && !(F.k === 'A' && f === 4)).map(F => { const s = F.s, [a, b] = back(s, s.xs, s.z1[0]), [c, d] = back(s, s.end, s.z2[1]); return { x0: Math.min(a, c), x1: Math.max(a, c), z0: Math.min(b, d), z1: Math.max(b, d) }; }); if (f === 1) H.push({ ...GRAND }); return H; };
 const HL = [0, 1, 2, 3, 4, 5, 6].map(holes); export const inHole = (x, z, f) => HL[f].some(h => x > h.x0 && x < h.x1 && z > h.z0 && z < h.z1);
 export const grandY = (x, z) => { const g = GRAND; if (x < g.x0 || x > g.x1 || z < g.z0 || z > g.z1) return null; return LV[1] * (g.z1 - z) / (g.z1 - g.z0); };
 

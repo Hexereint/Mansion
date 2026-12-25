@@ -80,7 +80,6 @@
         "meadow_seen": [{ "t": "It's... it's morning?", "src": "script", "v": "sigh", "a": "19", "d": 3.6 }],
         "meadow_walk": [{ "t": "I can smell the grass.", "src": "script", "v": "sigh", "a": "20", "d": 3.14 }],
         "wake": [{ "t": "What the fuck is happening to me?", "src": "spec", "v": "gasp", "a": "21", "d": 3.74 }],
-        "locked": [{ "t": "", "src": "script", "v": "groan", "a": "22", "d": 1.21 }],
         "battery_low": [{ "t": "No, no, stay on. Please stay on.", "src": "script", "a": "23", "d": 3.24 }],
         "battery_out": [{ "t": "That's the last one. That's the last one.", "src": "script", "v": "gasp", "a": "24", "d": 3.94 }],
         "match_blown": [{ "t": "", "src": "script", "v": "gasp", "now": 1, "a": "25", "d": 1.67 }],
