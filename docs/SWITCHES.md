@@ -67,7 +67,6 @@ Every room but the meadow room has one. None of them does anything until the lev
 
 - `2:Attendant`
 - `2:Bath 2`
-- `2:Bath 3`
 - `2:Bathroom`
 - `2:Child's room 1`
 - `2:Child's room 2`
@@ -76,17 +75,12 @@ Every room but the meadow room has one. None of them does anything until the lev
 - `2:Dressing`
 - `2:Family room`
 - `2:Governess`
-- `2:Guest room 10`
-- `2:Guest room 11`
-- `2:Guest room 12`
 - `2:Guest room 1`
 - `2:Guest room 3`
 - `2:Guest room 4`
 - `2:Guest room 5`
 - `2:Guest room 6`
 - `2:Guest room 7`
-- `2:Guest room 8`
-- `2:Guest room 9`
 - `2:Hall`
 - `2:Ironing room`
 - `2:Landing`
