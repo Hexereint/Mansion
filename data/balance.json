@@ -320,6 +320,10 @@
     "speed": 2.2,
     "fill": 0.16
   },
+  "nursery": {
+    "_about": "A child laughs behind the closed door of the nursery. hears: metres from the door. first: seconds until it begins, every: from one laugh to the next, hush: how long it is quiet once the door was opened or somebody was inside. muffled: what gets through the door, in Hz.",
+    "room": "2:Nursery", "hears": 7, "first": 2.5, "every": [5, 13], "hush": 18, "muffled": 560, "loud": 1.6
+  },
   "power": {
     "_about": "The electricity, once the lever in the electrical room is pulled. room: how many of the rooms have light when their switch is flipped; hall: the same for each lamp in the corridors, which come on by themselves. level: how bright, of what the lamps once gave. Which ones is drawn once per game. never: rooms and corridors where an anomaly has its place, which stay dark; dark: the Silhouette's corners in the other corridors, with nothing lit within keep metres.",
     "room": 0.3, "hall": 0.4, "level": 0.1, "flicker": 0.8,

@@ -62,6 +62,12 @@ Only clips whose own source is marked CC0 are used.
 | winter wind 01a.aiff | klangfabrik | https://freesound.org/people/klangfabrik/sounds/117504/ |
 | wooden panel footstep 3 | Yoyodaman234 | https://freesound.org/people/Yoyodaman234/sounds/223162/ |
 
+The laughter behind the nursery door (`tools/bake/nurserysound.py`), from the same collection:
+
+| Recording | By | Link |
+| --- | --- | --- |
+| Young girl laughing uncontrollably.mp3 | caculo | https://freesound.org/people/caculo/sounds/164243/ |
+
 ## Kenney (kenney.nl)
 
 - Impact Sounds

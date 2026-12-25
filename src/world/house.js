@@ -22,6 +22,7 @@ import { Locks, broken, jams, PILES } from './blocks.js';
 import { Supply, lower } from './supply.js';
 import { Power, ROOM } from './power.js';
 import { electric } from './electric.js';
+import { Nursery } from './nursery.js';
 import { keyFlat, keyId } from './keys.js';
 import { Notes } from './notes.js';
 import { deal } from '../game/deal.js';
@@ -39,7 +40,7 @@ const SCANNED = new Set([0, 1, 2, 3, 4, 5]);
 // and of floors; carpets, white bathroom tiles and the kitchen keep the game's own
 const FLOORS = { floor_worn: 'ph_boards', floor_dark: 'ph_floor', floor_oak: 'ph_oak', parquet: 'ph_parquet', tile_check: 'ph_check', tile_terra: 'ph_terra', tile_mosaic: 'ph_mosaic', stone: 'ph_stone' };
 export class House {
-  constructor(g) { this.g = g; this.scene = g.scene; this.root = new THREE.Group(); this.root.name = 'house'; g.scene.add(this.root); this.sp = new Map(); this.doors = []; this.hash = new Map(); this.T = []; this.emit = []; this.vis = new Set(); this.active = false; this.ease = 0; this.f = 0; this.mirrors = new Mirrors(g); this.drawers = new Drawers(this); this.loose = new Loose(this); this.switches = new Switches(this); this.locks = new Locks(this); this.piles = PILES; this.supply = new Supply(this); this.power = new Power(this); this.notes = new Notes(this); this.mats = []; }
+  constructor(g) { this.g = g; this.scene = g.scene; this.root = new THREE.Group(); this.root.name = 'house'; g.scene.add(this.root); this.sp = new Map(); this.doors = []; this.hash = new Map(); this.T = []; this.emit = []; this.vis = new Set(); this.active = false; this.ease = 0; this.f = 0; this.mirrors = new Mirrors(g); this.drawers = new Drawers(this); this.loose = new Loose(this); this.switches = new Switches(this); this.locks = new Locks(this); this.piles = PILES; this.supply = new Supply(this); this.power = new Power(this); this.nursery = new Nursery(this); this.notes = new Notes(this); this.mats = []; }
   S(id) { return this.sp.get(id); }
   // the key that opens a lock: a room by floor:name, a door of Stair B, the back door, a grille
   keyOf(id) { const P = this.g.bal.pickups; return [...P.keys, ...P.supply, ...P.extra].find(q => [].concat(q.opens).includes(id)); }
@@ -287,7 +288,7 @@ export class House {
   skyAt(x, z, y) { let e = 0; const f = floorOf(y); for (const id of this.vis) { const s = this.S(id); if (s?.f !== f) continue; for (const w of s.wins || []) { const d = Math.hypot((w.ax === 'x' ? (w.a + w.b) / 2 : w.at) - x, (w.ax === 'x' ? w.at : (w.a + w.b) / 2) - z); if (d < 26 && 1.15 - d / 26 > e) e = Math.max(e, this.sight(x, z, w, y) * Math.min(1, 1.15 - d / 26)); } } return e; }
   sees(q) { return this.vis.has(q.space) || (q.space === 0 && this.outVisible); }
   things() { const P = this.g.player; return this.T.filter(t => t.sp.some(q => q === P.space) || (t.sp.some(q => this.vis.has(q)) && !t.door)).map(t => { if (t.lift) t.p.copy(t.lift()); return t; }).concat(this.loose.things()); }
-  reset(S) { for (const d of this.doors) { if (d.arch) continue; d.t = d.k = 0; if (d.key) d.locked = !S.flags['open:' + d.lock]; this.swing(d); } for (const s of this.sp.values()) for (const l of s.lamps) l.on = l.on0; this.meadow.reset(); this.drawers.reset(); this.switches.reset(); this.power.reset(); this.locks.reset(S); this.supply.reset(S); this.notes.close(true); this.loose.reset(S); this.slam = null; this.active = true; this.g.lamps.dirty(); this.ease = 0; this.calm = false; }
+  reset(S) { for (const d of this.doors) { if (d.arch) continue; d.t = d.k = 0; if (d.key) d.locked = !S.flags['open:' + d.lock]; this.swing(d); } for (const s of this.sp.values()) for (const l of s.lamps) l.on = l.on0; this.meadow.reset(); this.drawers.reset(); this.switches.reset(); this.power.reset(); this.nursery.reset(); this.locks.reset(S); this.supply.reset(S); this.notes.close(true); this.loose.reset(S); this.slam = null; this.active = true; this.g.lamps.dirty(); this.ease = 0; this.calm = false; }
   leave() { this.active = false; this.show(new Set()); this.outVisible = true; this.g.out.g.visible = true; }
   useDoor(d) { const g = this.g, p = v3(d.x, d.y + 1, d.z); if (d.locked) { if (d.key && g.gear.hasKey(d.key.name)) { g.S.flags['open:' + d.lock] = 1; for (const q of this.doors) if (q.lock === d.lock) q.locked = false; return g.audio.play('unlock', p, .9); } g.audio.play('locked', p, 1); if (d.key) g.ui.help('Locked', 2); return g.say('locked', { gap: 4 }); } d.t = d.t ? 0 : 1; d.known = 1; if (d.t) { for (const q of d.spaces) { const s = this.S(q); if (s) this.furnish(s); } g.audio.play('door', p, .9); } else { d.shutting = 1; if (g.player.running && !d.outside) { d.fast = 4.5; d.hand = 1; } } } // shut on the run it slams
   usePhone() { const g = this.g; g.audio.play('dial', null, .8); g.after(1.4, () => { g.say('phone_dead', { gap: 6 }); if (g.S.obj === 'phone') g.setObj('up'); }); }
@@ -325,7 +326,7 @@ export class House {
     const g = this.g, S = g.S; for (const d of this.doors) if (d.k !== d.t) { const o = d.k, nk0 = d.past, nk = d.t > d.k ? Math.min(d.t, d.k + dt * (d.fast ? 5 : d.outside ? .42 : 1.5)) : Math.max(d.t, d.k - dt * (d.fast || (d.outside ? .55 : 1.9))); if ((d.k = nk0 ? nk : this.move(d, nk, P)) === o) { if ((d.held = (d.held || 0) + dt) > .5) d.past = 1; continue; } d.held = 0; this.swing(d); g.lamps.dirty(); if (!d.k && o) { g.audio.play(d.fast ? 'slam' : 'doorShut', v3(d.x, d.y + 1, d.z), d.fast ? 1.4 : .8); if (d.fast && d.hand) { g.shake(.15); g.anomalies?.by.sleeper.slammed(d); } d.fast = d.hand = 0; } this.stale = 1; }
     // a door and somebody who hold each other up: after half a second they get past one another
     for (const d of this.doors) if (d.past && d.k === d.t && (d.k < .02 || Math.abs(d.y - P.p.y) > 1.7 || this.leafGap(d, d.k, P.p.x, P.p.z) > .30)) d.past = 0;
-    this.drawers.update(dt); this.switches.update(dt); this.power.update(dt); this.locks.update(dt); this.loose.update(dt, P); this.ready(dt); if ((this.vt = (this.vt || 0) - dt) < 0 || this.stale) { this.vt = .12; this.stale = 0; this.show(this.flood()); g.out.g.visible = this.grounds.g.visible = this.outVisible && !this.meadow.on; }
+    this.drawers.update(dt); this.switches.update(dt); this.power.update(dt); this.nursery.update(dt, P); this.locks.update(dt); this.loose.update(dt, P); this.ready(dt); if ((this.vt = (this.vt || 0) - dt) < 0 || this.stale) { this.vt = .12; this.stale = 0; this.show(this.flood()); g.out.g.visible = this.grounds.g.visible = this.outVisible && !this.meadow.on; }
     // the wind takes the front door
     if (this.slam === 1 && P.space === sid(0, HALL) && P.p.z < 15.6) { const d = this.front ??= this.doors.find(q => q.double && q.outside); if (d.t) { this.slam = 2; d.t = 0; d.fast = 5; g.shake(.35); g.after(.9, () => g.say('door_slam')); } }
     this.quiet = P.speed < .15 ? (this.quiet || 0) + dt : 0; // how long nobody has moved: only then is a creak worth a word
