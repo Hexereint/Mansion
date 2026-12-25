@@ -85,7 +85,7 @@ Frame store|plaster|floor_worn|x|easel rack:frames shelf:frames|crates|facebig l
 Clock store|plaster/wood_paint|floor_worn|b|clock clock shelf:clocks|table:clocks|clocks|i:clock i:clock crates
 Rug room|plaster/wood_paint|floor_worn|x|rugs rugs rack:linen|chair|tapestry|rugs i:basket
 Glass room|plaster|tile_white|x|case:bottles shelf:jars vitrine:perfume|table:bottles|mirror|crates i:jar
-Key room|wp_green/wood_dark|floor_dark|-|desk:keys+lamp chest:keys safe|chair|keys keys|i:box i:paper
+Key room|wp_green/wood_dark|floor_dark|-|desk:keys+lamp chest:keys safe||keys keys|i:box i:paper
 Weaving room|plaster|floor_worn|x|loom shelf:yarn chair|table:yarn|tapestry|basketL i:yarn i:yarn
 Candle store|stone_dark|stone|-|shelf:candles rack:candles altar|table:candles|calendar|i:candles crates
 Old study|wp_green/wood_dark|floor_dark|x|desk:papers+dead bookcase dustchair|dusttable|face|i:books i:paper cartons

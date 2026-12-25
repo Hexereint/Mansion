@@ -33,6 +33,16 @@ All distances and times are in `data/balance.json` under `anomalies`.
 - Nothing it touches is real: it reaches for the doors and the boot of the real car, which stay shut, and holds a glow stick of its own.
 - Afterwards the car starts at the first try, and the game ends. Before the escape it still takes six.
 
+## The four notes
+
+- `data/notes.json` holds their words, places and torn outlines; `tools/bake/notes.py` writes them by hand (both hands are drawn stroke by stroke, no font). Run it after changing the words. `src/world/notes.js` lays them out and shows them.
+- They lie in the same places in every game and are never used up. Reading stops nothing. E, Escape, a click, two steps, or anything happening to the player puts the paper down.
+- The other letters in the house have no words: they are only counted in the inventory.
+
+## The same rooms every time
+
+Rooms are furnished by sorting with chance. Newer browsers sort in another way once the code has run for a while, so a room could come out differently from one visit to the next. `src/core/sort.js` always asks in the same order. Use `sorted()` wherever a comparison is random.
+
 ## Where the figures come from
 
 The bodies in `public/a` are made by `tools/bake/anomfig.py` from the base mesh and shape targets of MakeHuman (github.com/makehumancommunity/makehuman), which are released as CC0. `beauty.py` makes the sleeping woman from the same base, with her nightdress, bedding, lashes and hair, and `family.py` paints the people in the picture frames from it. Their clothes, hair, faces, poses and materials are made by that script. The sounds are listed in `ANOMALY_SOUNDS.md`.

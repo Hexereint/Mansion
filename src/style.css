@@ -23,6 +23,8 @@
 .menu label{display:grid;grid-template-columns:150px 1fr;align-items:center;gap:14px;min-height:44px}.menu input[type=range]{width:100%;accent-color:#d9d6cc}.menu input[type=checkbox]{width:20px;height:20px;accent-color:#d9d6cc;justify-self:start}.menu select{background:#141413;color:var(--ink);border:1px solid #55534b;font:inherit;padding:6px;min-height:36px}
 .menu dl{display:grid;grid-template-columns:max-content 1fr;gap:3px 18px;margin:14px 0;font-size:15px;color:#b9b6aa}.menu dt{color:#efece0}.menu dd{margin:0}
 .load{position:absolute;inset:0;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;transition:opacity 1s}.load.off{opacity:0;pointer-events:none}.load b{font-weight:400;color:#a7a498}.load i{width:min(240px,60vw);height:2px;background:#22211e}.load s{display:block;height:100%;width:0;background:#a7a498;transition:width .25s}
+/* a note, held up. The game goes on around it */
+.paper{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px}.paper.on{display:flex}.paper img{max-width:min(620px,74vw);max-height:62vh;filter:brightness(.80) drop-shadow(0 8px 18px #000);transform:rotate(-1.2deg)}.paper small{font-size:14px;color:#cfccc0;text-shadow:0 0 4px #000,0 0 8px #000}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 #rate{position:absolute;right:10px;top:8px;font-size:13px;color:#b9b6aa;text-shadow:0 0 4px #000;pointer-events:none}.menu .note{margin:0 0 6px;font-size:14px;color:#a7a498}
 .menu .dbg{width:min(520px,calc(100vw - 40px))}.menu .dbg label{grid-template-columns:230px 1fr}

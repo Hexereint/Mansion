@@ -125,8 +125,8 @@ export class Game {
   endNow() { if (!this.ending) return; this.ending = null; this.audio.mute([], .3); this.ui.big([]); this.ui.help('', 0); this.ui.clear(); store.del(KEY); this.title(); }
   // ---------------------------------------------------------------- frame
   frame(dt) {
-    this.time += dt; U.uTime.value = this.time; const I = this.input, P = this.player, m = this.mode; if (I.pressed('Escape') && ['foot', 'drive'].includes(m) && !this.paused) this.pause(); this.debug.update();
-    if (m !== 'foot') this.bag.show(false); if (m !== 'foot' && this.ui.ml != null) { this.ui.marker(null); this.ui.ml = null; } if (this.ending && I.pressed('Space', 'Enter', 'KeyE', 'Escape', 'Mouse0')) this.endNow();
+    this.time += dt; U.uTime.value = this.time; const I = this.input, P = this.player, m = this.mode; if (I.pressed('Escape') && this.house?.notes?.open) { this.house.notes.close(); I.hit.delete('Escape'); } if (I.pressed('Escape') && ['foot', 'drive'].includes(m) && !this.paused) this.pause(); this.debug.update();
+    if (m !== 'foot') { this.bag.show(false); this.house?.notes?.close(true); } if (m !== 'foot' && this.ui.ml != null) { this.ui.marker(null); this.ui.ml = null; } if (this.ending && I.pressed('Space', 'Enter', 'KeyE', 'Escape', 'Mouse0')) this.endNow();
     if (!this.paused) {
       if (this.timers?.length) { const due = []; this.timers = this.timers.filter(t => (t.t -= dt) > 0 || (due.push(t), false)); for (const t of due) t.f(); }
       this.gust = noise(this.time * .23, 4) * .8 + noise(this.time * 1.1, 8) * .3; U.uWind.value = .35 + this.gust * .9;
@@ -144,10 +144,10 @@ export class Game {
     if (D.x < 340 && !D.dead) this.say('drive_mid', { once: true }); if (D.x < 145 && !D.dead) this.say('drive_straight', { once: true }); if (D.still > this.bal.drive.stay && (H.floorDone >= 1 || D.still > this.bal.drive.stay + 7) && !this.leaving || I.pressed('Space', 'Enter', 'KeyE') && !this.leaving) { this.leaving = 1; if (!D.stopped) { this.ui.clear(); this.hazard.on = true; } this.getOut(); }
   }
   footFrame(dt) { U.uLod.value = .72;
-    const I = this.input, P = this.player, S = this.S; S.t += dt; this.bag.update(I, dt); const slow = this.gear.update(dt, I, P); if (this.climb) { this.climbFrame(dt); this.house?.update?.(dt, P); return this.body.update(dt, P); } if (this.lie > 0) { this.lie = Math.max(0, this.lie - dt * .55); const k = smooth(0, 1, this.lie); P.lift = k * (this.C.eye - .32); P.roll = k * .5; } else { P.lift = 0; P.roll = 0; } P.update(dt, I, slow * (1 - .7 * this.lie)); this.house?.update?.(dt, P); this.body.update(dt, P); this.use(I); this.fear(dt); this.story(dt);
+    const I = this.input, P = this.player, S = this.S; S.t += dt; this.house?.notes?.update(I); this.bag.update(I, dt); const slow = this.gear.update(dt, I, P); if (this.climb) { this.climbFrame(dt); this.house?.update?.(dt, P); return this.body.update(dt, P); } if (this.lie > 0) { this.lie = Math.max(0, this.lie - dt * .55); const k = smooth(0, 1, this.lie); P.lift = k * (this.C.eye - .32); P.roll = k * .5; } else { P.lift = 0; P.roll = 0; } P.update(dt, I, slow * (1 - .7 * this.lie)); this.house?.update?.(dt, P); this.body.update(dt, P); this.use(I); this.fear(dt); this.story(dt);
   }
   use(I) {
-    if (this.bag.open) return this.ui.marker(null);
+    if (this.bag.open || this.house?.notes?.open) return this.ui.marker(null);
     const c = this.camera, P = this.player; c.getWorldDirection(V); const dir = V.clone(); let best = null, bs = 0; const list = this.house?.active ? this.house.things() : this.things; const all = this.carThing ? list : list; const it = [...all]; if (!P.space) it.push(this.carDoor(), this.trunk(), this.rail());
     for (const t of it) { if (t.on && !t.on() || !P.crouch && t.low?.()) continue; V.copy(t.p).sub(c.position); const d = V.length(); if (d > (t.r ?? 2)) continue; const a = V.dot(dir) / d; if (a < (t.a ?? .8)) continue; const s = a * 14 - d * .25; if (s > bs || !best) { bs = s; best = t; } }
     if (best) { V.copy(best.p).project(c); this.ui.marker({ x: (V.x * .5 + .5) * this.vw, y: (-V.y * .5 + .5) * this.vh }, typeof best.label === 'function' ? best.label() : best.label); if (I.pressed('KeyE')) best.act(); } else this.ui.marker(null);

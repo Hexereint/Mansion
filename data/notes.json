@@ -1,0 +1,13 @@
+{
+  "_about": "What others have left behind. in: the room, as floor index and name (hall: the open floor). at: where its middle lies, y above the floor. size: metres. rows: the same words as text, broken into the lines they are written in. out: the torn outline, from the top left corner. tools/bake/notes.py writes the pictures from this file: run it after any change to rows or size.",
+  "notes": [
+    { "id": "kev1", "in": "2:hall", "at": [-3.36, 0.747, 12.62], "ry": 0.35, "size": [0.17, 0.125], "hand": "kev", "paper": "ruled", "label": "Read the note", "text": "Kev I waited 2 hours. gone up to find a phone. I've got your jacket", "rows": ["Kev I waited 2 hours.", "gone up to find a", "phone. I've got", "your jacket"],
+      "out": [[0.01, 0.03], [0.5, 0.0], [0.99, 0.02], [0.985, 0.4], [1, 0.97], [0.9, 0.95], [0.8, 0.985], [0.68, 0.955], [0.55, 0.99], [0.42, 0.96], [0.3, 0.985], [0.17, 0.95], [0.02, 0.98], [0.0, 0.5]] },
+    { "id": "kev2", "in": "3:Key room", "at": [-16.38, 0.785, 11.62], "ry": 3.02, "size": [0.16, 0.115], "hand": "kev", "paper": "brown", "label": "Read the note", "text": "theres a kid up here. she wont stop when I call", "rows": ["theres a kid up", "here. she wont stop", "when I call"],
+      "out": [[0.0, 0.05], [0.12, 0.02], [0.25, 0.05], [0.42, 0.01], [0.6, 0.04], [0.8, 0.0], [0.98, 0.03], [0.96, 0.25], [1, 0.5], [0.965, 0.72], [0.99, 0.96], [0.6, 1], [0.03, 0.97], [0.01, 0.5]] },
+    { "id": "kev3", "in": "4:Vestry", "at": [-8.74, 0.765, -7.25], "ry": 0.3, "size": [0.17, 0.105], "hand": "kev", "paper": "plain", "label": "Read the note", "text": "Kev found a way out. its through the field", "rows": ["Kev found a way", "out. its through", "the field"],
+      "out": [[0.02, 0.0], [0.4, 0.02], [0.72, 0.0], [1, 0.03], [0.975, 0.3], [0.99, 0.55], [0.96, 0.8], [0.985, 1], [0.8, 0.965], [0.62, 1], [0.4, 0.97], [0.2, 1], [0.0, 0.96], [0.02, 0.5]] },
+    { "id": "diary", "in": "5:Lady's chamber", "at": [13.65, 0.925, -7.09], "ry": -1.45, "size": [0.115, 0.165], "hand": "old", "paper": "diary", "label": "Read the page", "text": "Dreamt about the car again. They had a torch this time. Got as far as the stairs.", "rows": ["Dreamt about", "the car again.", "They had a torch", "this time.", "Got as far as", "the stairs."],
+      "out": [[0.05, 0.0], [0.5, 0.01], [1, 0.0], [0.995, 0.5], [1, 0.985], [0.5, 1], [0.06, 0.99], [0.03, 0.93], [0.06, 0.85], [0.015, 0.76], [0.05, 0.66], [0.02, 0.55], [0.055, 0.46], [0.01, 0.35], [0.045, 0.25], [0.02, 0.14], [0.06, 0.07]] }
+  ]
+}
