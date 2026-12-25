@@ -422,7 +422,7 @@ PROP.lightspot = [.48, .42, .5, (b, R, c) => { stool(b); c.lights(b); }, { low: 
 // Where one of the five keys is: a side table with nothing else on it, where it is seen from the door, and the key propped up on a cloth
 PROP.keytable = [.9, .46, .98, (b, R, c, k) => {
   b.mat('wood_dark', 0xe0d0c0); for (const x of [-.39, .39]) for (const z of [.06, .40]) b.lathe(x, 0, z, [[.014, 0], [.022, .03], [.015, .06], [.021, .24], [.027, .48], [.017, .55], [.030, .60], [.030, .70]], 10); for (const z of [.055, .405]) b.box(0, .62, z, .76, .09, .02, { b: .003 }); for (const x of [-.39, .39]) b.box(x, .62, .23, .02, .09, .33, { b: .003 }); b.box(0, .71, .23, .9, .028, .46, { b: .008 });
-  b.mat(k ? 'fabric' : 'linen', k ? 0x4a1c20 : 0xe8e0d0); b.box(0, .738, .245, .46, .004, .33, { b: .001 }); b.push(0, .742, 0, Math.PI / 2); b.prism([[-.33, 0], [-.13, 0], [-.13, .15], [-.22, .15]], -.13, .13); b.pop();
+  b.mat(k ? 'fabric' : 'linen', k ? 0x8a2a30 : 0xe8e0d0); b.box(0, .738, .245, .46, .004, .33, { b: .001 }); b.push(0, .742, 0, Math.PI / 2); b.prism([[-.33, 0], [-.13, 0], [-.13, .15], [-.22, .15]], -.13, .13); b.pop();
   c.pick(b, [0, .742 + .078, .281, 0, -.63, .3]);
 }, { seen: 1 }];
 PROP.pickspot = [.4, .4, .5, (b, R, c) => { b.mat('wood_grey'); b.box(0, .43, .2, .36, .035, .32, { b: .006 }); for (const x of [-.14, .14]) for (const z of [.07, .33]) b.box(x, 0, z, .035, .43, .035, { b: .004 }); b.box(0, .2, .2, .28, .025, .02); c.pick(b); }, { low: 1 }];

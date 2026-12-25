@@ -188,7 +188,7 @@ Letter desk|wp_cream|floor_oak|-|desk:papers+lamp chest:papers bookcase|-|mirror
 5:Powder room|wp_rose|tile_mosaic|x|vanity:dead basin chaise|-|mirror|i:hatbox
 Linen press|plaster/wood_paint|floor_worn|x|shelf:linen rack:linen ironing|table:linen|calendar|basketL
 Candle closet|stone_dark|stone|-|shelf:candles altar chest:candles|-|small|i:candles
-Music parlour|wp_gold/wood_dark|parquet+rug_red|-|piano sofa:throw cello armchair sidetable:lamp gramophone bookcase musicstand|table:tea musicstand chair|facebig land cluster|i:paper i:paper cello
+Music parlour|wp_gold/wood_dark|parquet+rug_red|-|piano sofa:throw cello armchair sidetable:lamp gramophone bookcase musicstand|-|facebig land cluster|i:paper i:paper cello
 Master bedchamber|wp_red/wood_dark|floor_dark+rug_red|-||||i:shoes i:book basketL i:hatbox
 Master bath|tile_mosaic|tile_mosaic|x|bath basin toilet chest:medicine|chair|mirror towel towel|basketL i:shoes
 Dressing room|wp_rose|carpet_blue|-|vanity:lamp gowns wardrobe mirrorstand screen mannequin|chaise|small mirrorbig|i:shoes i:shoes i:hatbox
