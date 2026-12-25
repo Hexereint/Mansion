@@ -1,4 +1,4 @@
-# Horroric Dream Mansion
+# Dream Mansion
 
 A first-person horror game built entirely in three.js. You drive a mountain road at dusk, the car dies beside a broken barrier, and a forest path leads to a very large house. Nearly all models and textures are made in code; the three torches are models in `art/torches`. The car is "Executive Sedan" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0, see `docs/CAR.md`. Much of the furniture, the floors and the panelling are CC0 models and surfaces from Poly Haven, listed in `docs/POLYHAVEN.md`. The sounds are cut from public-domain (CC0) recordings, credited in `docs/SOUNDS.md`.
 
