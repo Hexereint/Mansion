@@ -1,5 +1,6 @@
 // A light switch in every room, on the wall beside a door: an old round one, a brass dome with a little lever. It can be flipped,
-// it clicks, and nothing happens, because the house has no power. data/switches.json says which ones work: none, for now.
+// it clicks, and nothing happens, because the house has no power. Once there is some, three rooms in ten have light (power.js).
+// data/switches.json can name some that always work.
 import * as THREE from 'three';
 import { Geo } from '../gfx/geo.js';
 import { MAT } from '../gfx/material.js';
@@ -16,11 +17,11 @@ export class Switches {
     b.push(x, y, z, ry); b.push(0, 0, 0, 0, Math.PI / 2); b.mat('wood_dark', 0xb0a498); b.lathe(0, 0, 0, [[.046, 0], [.046, .010], [.042, .014], [0, .014]], 28); b.mat('brass', 0xd8cdb0); b.lathe(0, .014, 0, [[.033, 0], [.033, .004], [.029, .012], [.020, .017], [.011, .019], [.0105, .024], [.0075, .025], [.007, .018]], 28); b.pop(); b.pop();
     const q = new Geo(s.id); q.mat('brass', 0xe4dac0); q.push(0, 0, 0, 0, Math.PI / 2, 0, 1.35); q.lathe(0, 0, 0, [[.0032, 0], [.0036, .012], [.0058, .019], [.0066, .024], [.0054, .029], [0, .031]], 14); q.pop(); const m = q.mesh(MAT.std, { dynamic: true, cast: false }); m.rotation.order = 'YXZ'; m.position.set(x + Math.sin(ry) * .030, y, z + Math.cos(ry) * .030); m.rotation.set(OFF, ry, 0); m.updateMatrixWorld(true); s.g.add(m);
     const e = { id, s, m, on: false, k: 0, p: new THREE.Vector3(x + Math.sin(ry) * .03, y, z + Math.cos(ry) * .03), ry, far: at.far }; this.all.set(id, e); s.sw = e;
-    H.T.push({ sp: [s.id], p: e.p, r: 1.7, a: .93, sw: e, on: () => this.g.player.space === s.id, label: 'Light switch', act: () => this.flip(e) });
+    if (this.g.S?.lights?.[id]) { e.on = true; this.moving.add(e); } H.T.push({ sp: [s.id], p: e.p, r: 1.7, a: .93, sw: e, on: () => this.g.player.space === s.id, label: 'Light switch', act: () => this.flip(e) });
   }
-  flip(e, v = !e.on) { e.on = v; this.moving.add(e); this.g.audio.play('click', e.p, .7); if (this.works.has(e.id)) this.H.power(e.s, v); }
+  flip(e, v = !e.on) { e.on = v; this.moving.add(e); this.g.audio.play('click', e.p, .7); const L = this.g.S.lights ??= {}; if (v) L[e.id] = 1; else delete L[e.id]; for (const l of e.s.lamps) l.manual = v && this.works.has(e.id); this.H.power.apply(e.s); }
   update(dt) { for (const e of this.moving) { const t = e.on ? 1 : 0; e.k = damp(e.k, t, 38, dt); if (Math.abs(e.k - t) < .01) { e.k = t; this.moving.delete(e); } e.m.rotation.x = OFF * (1 - 2 * e.k); e.m.updateMatrixWorld(true); } }
-  reset() { for (const e of this.all.values()) if (e.on) { e.on = false; this.moving.add(e); } }
+  reset() { for (const e of this.all.values()) { const v = !!this.g.S.lights?.[e.id]; if (e.on !== v) { e.on = v; this.moving.add(e); } } }
   // beside a door, on the side of the handle if it can be, as near as the furniture and the pictures allow
   *find(s) {
     const H = this.H, C = []; for (const d of s.doors) { const w = d.wall, sg = w.p === s.id ? 1 : -1, other = H.S(sg > 0 ? w.n : w.p); for (const e of ['a', 'b']) { const hinge = !d.double && d.hinge === e, dir = e === 'a' ? -1 : 1; let cost = (hinge ? .5 : 0) + (hinge && d.into === sg ? .4 : 0) + (d.key ? .3 : 0); if (s.hall) cost += other?.stair ? -1 : d.outside ? (s.f ? 2 : -2) : 0; for (const o of [.21, .26, .32, .4, .5, .62, .75, .9, 1.1]) C.push([cost + o, w, sg, d[e] + dir * o]); } }

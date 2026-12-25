@@ -1,4 +1,4 @@
 {
-  "_about": "Every room has a light switch, and none of them does anything. To make one work, put its id in this list. An id is the floor and the name of the room, such as \"2:Sewing room\" or \"3:Hall\"; docs/SWITCHES.md has all of them. A working switch turns the lamps of its own room on and off.",
+  "_about": "Every room has a light switch, and none of them does anything until there is power (balance.json, power). To make one work always, put its id in this list. An id is the floor and the name of the room, such as \"2:Sewing room\" or \"3:Hall\"; docs/SWITCHES.md has all of them. A working switch turns the lamps of its own room on and off.",
   "working": []
 }

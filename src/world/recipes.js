@@ -36,8 +36,7 @@ Linen room|plaster/wood_paint|floor_worn|b|shelf:linen rack:linen shelf:linen ir
 Study|wp_green/wood_dark|floor_dark+rug_red|-|desk:papers+lamp bookcase armchair:leather bookcase case:curios|globe|face clock|i:books i:paper
 Sewing store|wp_cream|floor_worn|b|shelf:yarn sewing mannequin rack:linen|table:thread|board|basketL i:yarn mannequin
 1.5:Portraits|wp_red/wood_dark|carpet_red|x|easel chair chest:frames|table:frames|facebig face facebig face cluster|i:frame i:frame i:frame crates
-China room|wp_blue|floor_oak|x|case:china case:china sideboard:china vitrine:china|table:china|plates plates|i:plate crates
-Coat room|plaster/wood_paint|floor_worn|b~|furs coatrack rack:boots wardrobe|chair|hooks|i:hat i:gloves umbrellas i:boots
+Electrical room|brick|stone|b|-|-|-|-
 Record room|wp_cream/wood_dark|floor_worn|x|shelf:reels shelf:papers gramophone rack:papers desk:papers|table:reels chair|board clock|i:reel i:reel cartons i:paper
 Drinks room|wp_red/wood_dark|floor_dark|-|sideboard:bottles case:bottles rack:wine sofa:leather sidetable:lamp|table:bottles barrel|land mirror|i:bottle i:bottle crates
 Dining hall|wp_gold/wood_dark|parquet|c~|fireplace sideboard:silver sideboard:plates clock case:china plantbig|dining:candles dining:china|facebig land facebig|i:plate

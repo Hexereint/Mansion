@@ -118,6 +118,10 @@
       { "opens": "4:Locked study", "name": "Key to the locked study", "way": "Locked study, 5", "from": ["3", "4"] },
       { "opens": "4:Vault", "name": "Key to the vault", "way": "Vault, 5", "from": ["3", "4"] }
     ],
+    "_extra": "The key to the electrical room: each game puts it on another work table in the Central kitchen.",
+    "extra": [
+      { "opens": "1.5:Electrical room", "name": "Key to the electrical room", "way": "Electrical room, 2", "look": "bakelite" }
+    ],
     "beds": { "battery": 0.03, "matches": 0.12, "candle": 0.14, "holder": 0.02, "letter": 0.05 },
     "_kitchen": "Table tops in the Central kitchen, one place on each table.",
     "kitchen": { "battery": 0.02, "matches": 0.17, "candle": 0.05, "holder": 0.01, "letter": 0 },
@@ -315,6 +319,12 @@
     "_about": "Only for the debug mode. speed: how many times faster the faster character is. fill: how much light lies in every room while the house lights are on, apart from the lamps themselves.",
     "speed": 2.2,
     "fill": 0.16
+  },
+  "power": {
+    "_about": "The electricity, once the lever in the electrical room is pulled. room: how many of the rooms have light when their switch is flipped; hall: the same for each lamp in the corridors, which come on by themselves. level: how bright, of what the lamps once gave. Which ones is drawn once per game. never: rooms and corridors where an anomaly has its place, which stay dark; dark: the Silhouette's corners in the other corridors, with nothing lit within keep metres.",
+    "room": 0.3, "hall": 0.4, "level": 0.1, "flicker": 0.8,
+    "never": ["1.5:Breakfast room", "1.5:Linen room", "1.5:Record room", "1.5:Staff bedroom", "1.5:Study", "1:Breakfast room", "1:Central kitchen", "1:Conservatory", "2:Family room", "2:Guest room 1", "2:Guest room 10", "2:Guest room 11", "2:Guest room 12", "2:Guest room 3", "2:Guest room 4", "2:Guest room 5", "2:Guest room 6", "2:Guest room 7", "2:Guest room 8", "2:Guest room 9", "2:Sewing room", "2:Trunk room", "3:Clock room", "3:Gun room", "3:Hall", "3:Portrait room", "3:Trophy room", "4:Dust room", "4:Gallery", "4:Hall", "4:Office", "4:Records", "4:Tool store", "5:Broken chamber", "5:Lady's bath", "5:Lady's chamber", "5:Music parlour", "5:Private dining", "5:Private study"],
+    "dark": [["1.5:Hall", 8.6, 9.9], ["2:Hall", -15.3, 14.6], ["5:Hall", -2.6, 11.1]], "keep": 7
   },
   "glow": {
     "_about": "Glow sticks lie in the boot of the car for the easy difficulty only, and never run out.",

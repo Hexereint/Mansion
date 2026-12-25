@@ -12,7 +12,7 @@ export class Debug {
   get speed() { return this.fast ? this.g.bal.debug.speed : 1; }
   // everything that can be picked up: [name, what it is]
   items() {
-    const g = this.g, B = g.bal, S = g.S, o = [['Batteries', { k: 'battery' }], [`Box of ${B.match.perBox} matches`, { k: 'matches', n: B.match.perBox }], ['Candle', { k: 'candle', t: B.candle.burn }], ['Candle holder', { k: 'holder' }], ['Glow stick', { k: 'glow' }], ['Letter', { k: 'letter' }], ...[...B.pickups.keys, ...B.pickups.supply].map(q => [`${q.name} (${q.way})`, { k: 'key', name: q.name }])];
+    const g = this.g, B = g.bal, S = g.S, o = [['Batteries', { k: 'battery' }], [`Box of ${B.match.perBox} matches`, { k: 'matches', n: B.match.perBox }], ['Candle', { k: 'candle', t: B.candle.burn }], ['Candle holder', { k: 'holder' }], ['Glow stick', { k: 'glow' }], ['Letter', { k: 'letter' }], ...[...B.pickups.keys, ...B.pickups.supply, ...B.pickups.extra].map(q => [`${q.name} (${q.way})`, { k: 'key', name: q.name }])];
     for (const [k, n] of [['torch', 'Torch'], ['phone', 'Phone']]) if ((k === 'torch' || g.C.phone) && !g.gear.count(k)) o.push([n, { k }]); return o;
   }
   give(i) { const g = this.g, q = this.items()[i]; if (!q) return ''; const [n, it] = q; if (it.k === 'key' && g.gear.hasKey(it.name)) return `You already have the ${it.name.toLowerCase()}.`; g.gear.keep({ ...it }); g.gear.fit(); g.audio.play('pick', null, .5); return `${n}: in your pockets now.`; }

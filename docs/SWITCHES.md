@@ -1,6 +1,6 @@
 # Light switches
 
-Every room but the meadow room has one. None of them works. To make one work, copy its id into the list `working` in `data/switches.json`.
+Every room but the meadow room has one. None of them does anything until the lever in the electrical room (`1.5:Electrical room`) is pulled; then three rooms in ten have light, others each game (`power` in `data/balance.json`). To make one work always, copy its id into the list `working` in `data/switches.json`.
 
 ## Floor 1
 
@@ -31,13 +31,12 @@ Every room but the meadow room has one. None of them works. To make one work, co
 - `1.5:Billiard room`
 - `1.5:Breakfast room`
 - `1.5:Card room`
-- `1.5:China room`
 - `1.5:Cloak room`
-- `1.5:Coat room`
 - `1.5:Conservatory`
 - `1.5:Dining hall`
 - `1.5:Drawing room`
 - `1.5:Drinks room`
+- `1.5:Electrical room`
 - `1.5:Gallery`
 - `1.5:Garden store`
 - `1.5:Hall`

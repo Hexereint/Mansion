@@ -50,6 +50,13 @@ function table(b, R, c, L, full) {
     else { b.mat('crate', 0x988a74); b.box(0, 0, 0, .3, R.range(.2, .36), .26, { b: .004 }); }
     b.pop(); x += w; }
 }
+// where something small can lie on the work tables: near the edge, with nothing in its way, beside a lane that is walked, not crawled to
+function tops(s, M) {
+  const B = [], O = [], on = new Set(M.cells.filter(a => !a.pocket).map(a => a.id)); for (const g of s.geo.values()) { const p = g.p, I = g.i; for (let i = 0; i < I.length; i += 3) { const a = I[i] * 3, b = I[i + 1] * 3, c = I[i + 2] * 3, l = Math.min(p[a + 1], p[b + 1], p[c + 1]), h = Math.max(p[a + 1], p[b + 1], p[c + 1]); if (h > TOP + .003 && l < TOP + .30) B.push([Math.min(p[a], p[b], p[c]), Math.min(p[a + 2], p[b + 2], p[c + 2]), Math.max(p[a], p[b], p[c]), Math.max(p[a + 2], p[b + 2], p[c + 2])]); } }
+  for (const e of M.edges.values()) { if (e.open || e.kind === 'block') continue; const X = !e.k, q = M.pieces.find(q => q.kind === e.kind && q.ax === (X ? 'z' : 'x') && Math.abs(q.p - (X ? e.x : e.z)) < .01 && (X ? e.z : e.x) > q.lo && (X ? e.z : e.x) < q.hi); if (!q?.lies) continue;
+    for (const [d, a] of [[-1, e.a], [1, e.b]]) { if (!on.has(a)) continue; for (const u of [0, .2, -.2, .4, -.4]) { const m = (X ? e.z : e.x) + u, v = q.p + d * .25, x = X ? v : m, z = X ? m : v, r = .09; if (m < q.lo + .12 || m > q.hi - .12 || Math.hypot(x - q.lies[0], z - q.lies[1]) < .17 || B.some(b => b[0] < x + r && b[2] > x - r && b[1] < z + r && b[3] > z - r)) continue; O.push([x, TOP, z, (X ? 0 : Math.PI / 2) + .5, a]); break; } } }
+  return O;
+}
 export function* build(H, s, R, c, items) {
   const doors = s.doors.map(d => d.wall.ax === 'x' ? [d.a - .1, d.wall.at - 1.05, d.b + .1, d.wall.at + 1.05] : [d.wall.at - 1.05, d.a - .1, d.wall.at + 1.05, d.b + .1]), M = s.maze = plan(items, doors); let n = 0;
   for (const [x, z] of PILLARS) { const b = H.geo(s, x, z); b.mat('tile_white'); b.box(x, 0, z, .42, CH(0), .42, { b: .01 }); H.solidBox(x - .21, z - .21, x + .21, z + .21, 0, 3); }
@@ -59,7 +66,8 @@ export function* build(H, s, R, c, items) {
     const full = q.kind !== 'open'; table(b, R, c, L, full); if (full) H.solidBox(...q.r, 0, TOP); else { H.solidBox(...q.r, TOP - .08, TOP).under = 1; const e = .06, g = q.ax === 'x' ? [[q.lo, q.p - D], [q.lo, q.p + D - e], [q.hi - e, q.p - D], [q.hi - e, q.p + D - e]] : [[q.p - D, q.lo], [q.p + D - e, q.lo], [q.p - D, q.hi - e], [q.p + D - e, q.hi - e]]; for (const [u, v] of g) H.solidBox(u, v, u + e, v + e, 0, TOP); }
     // what lies on it. now and then matches
     const lay = [-1, 1].slice(0, L > 1.5 ? 2 : 1); for (const e of lay) if (R.chance(.55)) { b.push(L > 1.5 ? e * L / 4 : 0, TOP, 0, R.range(-.1, .1)); fill(b, R, R.pick(['kitchen', 'food', 'china', 'kitchen', 'tea']), L * .4, .4, .4, c); b.pop(); }
-    c.spot(b, R.range(-.2, .2) * L, TOP, R.pick([-.24, .24]), { from: 'kitchen' }); b.pop(); }
+    { const u = R.range(-.2, .2) * L, v = R.pick([-.24, .24]), w = c.W(b, u, TOP, v); q.lies = [w[0], w[2]]; c.spot(b, u, TOP, v, { from: 'kitchen' }); } b.pop(); }
+  s.tops = tops(s, M); yield;
   // in the places one has to crawl to there is always something
   let k = 0; for (const a of M.cells.filter(a => a.pocket)) { const b = H.geo(s, a.x, a.z); b.push(a.x, 0, a.z, 0); c.spot(b, 0, .004, 0, { loot: k++ % 3 === 1 ? 'candle' : 'matches', id: 'pocket:' + k }); b.pop(); }
   for (const [x, pz] of [[-11.5, 1.4], [11.5, 1.4], [0, 1.9], [-11.5, -1.6], [11.5, -1.6]]) { yield; const b = H.geo(s, x, pz); b.push(x, 2.05, pz); b.mat('metal', 0x3a3a38); for (const z of [-.3, .3]) b.tube([-1.7, 0, z], [1.7, 0, z], .015, .015, 6); for (const [a, z] of [[-1.6, -.3], [1.6, -.3], [-1.6, .3], [1.6, .3]]) b.tube([a, 0, z], [a, 1.05, z], .006, .006, 4); for (let i = 0; i < 11; i++) { const a = -1.5 + i * .3, r = R.range(.08, .13), z = i % 2 ? .3 : -.3; b.mat('metal', R.pick([0xb06838, 0x4a4a48, 0x8a8a84])); b.tube([a, 0, z], [a, -.2, z], .006, .008, 4); b.push(a, -.2 - r, z, R() * 3, Math.PI / 2); b.lathe(0, -.03, 0, [[0, 0], [r * .9, 0], [r, .06], [r * .95, .06], [r * .85, .01]], 12); b.pop(); } b.pop(); }

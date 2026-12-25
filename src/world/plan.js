@@ -44,11 +44,12 @@ export function walls(f) {
   for (const r of [...FL[f].rooms, B, ...(FL[f].solid || []).map(([x0, z0, x1, z1]) => ({ x0, z0, x1, z1 }))]) { add('x', r.z0, r.x0, r.x1); add('x', r.z1, r.x0, r.x1); add('z', r.x0, r.z0, r.z1); add('z', r.x1, r.z0, r.z1); }
   if (f === 0) for (let i = 0; i < KPOLY.length; i++) { const [a, b] = KPOLY[i], [c, d] = KPOLY[(i + 1) % KPOLY.length]; if (Math.abs(b - d) < .01) add('x', b, a, c); else add('z', a, b, d); }
   const out = []; for (const [k, iv] of L) {
-    const ax = k[0], at = +k.slice(1); const cuts = [...new Set(iv.flat().map(v => +v.toFixed(3)))].sort((a, b) => a - b); let cur = null;
-    for (let i = 0; i < cuts.length - 1; i++) { const a = cuts[i], b = cuts[i + 1], m = (a + b) / 2; if (b - a < .02) { if (cur) cur.b = b; continue; } const on = iv.some(q => q[0] <= m && q[1] >= m); const S = s => ax === 'x' ? spaceAt(m, at + s * .2, f) : spaceAt(at + s * .2, m, f); const n = on ? S(-1) : 0, p = on ? S(1) : 0; if (!on || n === p) { cur = null; continue; } if (cur && cur.n === n && cur.p === p && Math.abs(cur.b - a) < .03) cur.b = b; else out.push(cur = { ax, at, a, b, n, p, f, doors: [], wins: [] }); }
+    const ax = k[0], at = +k.slice(1); const cuts = [...new Set([...iv.flat(), ...(FL[f].walled ?? []).filter(q => q.axis === ax && Math.abs(q.at - at) < .01).map(q => q.seam)].map(v => +v.toFixed(3)))].sort((a, b) => a - b); let cur = null;
+    for (let i = 0; i < cuts.length - 1; i++) { const a = cuts[i], b = cuts[i + 1], m = (a + b) / 2; if (b - a < .02) { if (cur) cur.b = b; continue; } const on = iv.some(q => q[0] <= m && q[1] >= m); const S = s => ax === 'x' ? spaceAt(m, at + s * .2, f) : spaceAt(at + s * .2, m, f); const n = on ? S(-1) : 0, p = on ? S(1) : 0; if (!on || n === p) { cur = null; continue; } if (cur && cur.n === n && cur.p === p && Math.abs(cur.b - a) < .03 && !FL[f].walled?.some(q => q.axis === ax && Math.abs(q.at - at) < .01 && Math.abs(q.seam - a) < .01)) cur.b = b; else out.push(cur = { ax, at, a, b, n, p, f, doors: [], wins: [] }); }
   }
   const put = (o, key) => { const m = (o.a + o.b) / 2; const w = out.find(w => w.ax === o.axis && Math.abs(w.at - o.at) < .12 && m > w.a - .02 && m < w.b + .02); if (w) { o.wall = w; w[key].push(o); } else console.warn('opening without a wall', FL[f].id, JSON.stringify(o)); return o; };
   const doors = FL[f].doors.map(d => put({ ...d, f, a: Math.min(d.a, d.b), b: Math.max(d.a, d.b) }, 'doors')).filter(d => d.wall); FL[f].windows.forEach(w => put({ ...w }, 'wins')); for (const w of out) { w.doors.sort((a, b) => a.a - b.a); w.wins = w.wins.filter(q => !w.doors.some(d => q.a < d.b + .1 && q.b > d.a - .1)); }
+  for (const q of FL[f].walled ?? []) out.find(w => w.ax === q.axis && Math.abs(w.at - q.at) < .01 && q.a > w.a && q.b < w.b).walled = [q]; // a door there was once: the furniture along the wall still leaves room for it
   return { walls: out, doors };
 }
 export { layout };
