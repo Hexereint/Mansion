@@ -24,7 +24,7 @@ export class Lamps {
     for (const q of this.slots) if (q.src && !want.includes(q.src)) { q.w = Math.max(0, q.w - dt * 6); if (!q.w) q.src = null; }
     for (const s of want) { if (this.slots.some(q => q.src === s)) continue; const q = this.slots.find(q => !q.src); if (q) { q.src = s; q.w = 0; } }
     this.slots.forEach((q, i) => {
-      const s = q.src, c = G.uLC.value[i]; if (!s) { c.set(0, 0, 0, 1); q.i = 0; return; } q.w = Math.min(1, q.w + dt * 5); C.set(s.color); q.i = s.power * s.level * q.w; q.c = [C.r, C.g, C.b]; c.set(C.r * q.i, C.g * q.i, C.b * q.i, s.weak && s.shade ? -s.range : s.range); // under a shade that lets little out at the top G.uLQ.value[i].set(s.x, s.y, s.z, idx(s.space ?? 0));
+      const s = q.src, c = G.uLC.value[i]; if (!s) { c.set(0, 0, 0, 1); q.i = 0; return; } q.w = Math.min(1, q.w + dt * 5); C.set(s.color); q.i = s.power * s.level * q.w; q.c = [C.r, C.g, C.b]; c.set(C.r * q.i, C.g * q.i, C.b * q.i, s.weak && s.shade ? -s.range : s.range); /* under a shade that lets little out at the top */ G.uLQ.value[i].set(s.x, s.y, s.z, idx(s.space ?? 0));
       const P = (s.portals || []).filter(p => p.open() > .02).sort((a, b) => Math.hypot((a.min[0] + a.max[0]) / 2 - s.x, (a.min[2] + a.max[2]) / 2 - s.z) - Math.hypot((b.min[0] + b.max[0]) / 2 - s.x, (b.min[2] + b.max[2]) / 2 - s.z));
       for (let k = 0; k < 2; k++) { const p = P[k], A = G.uQA.value[i * 2 + k], B = G.uQB.value[i * 2 + k]; if (p) { A.set(...p.min, p.open()); B.set(...p.max, idx(p.space ?? 0)); } else A.w = 0; }
     });
