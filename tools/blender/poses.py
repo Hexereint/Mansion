@@ -67,15 +67,17 @@ def arm(id, wrist, Rh, swivel, shoulder):
 # A relaxed arm hangs from the shoulder and only the forearm reaches out. That is lower than the eyes see when they look ahead, so the view
 # from the eyes draws the very same arm moved by VIEW, all of a piece. The figure in the mirrors stands without it
 VIEW = {'rationalist': CAM(0, .235, -.125), 'stranger': CAM(0, .235, -.125), 'coward': CAM(0, .215, -.120)}
-def stand(id, g, item_at, fwd, up, rolls, sw=(0, 50), shoulder=None):
+# the lantern hangs from its handle, so the Rationalist carries it at the belt, and other small things a little lower than the others do
+LOW, BELT = CAM(0, .335, -.125), CAM(0, .440, -.125)
+def stand(id, g, item_at, fwd, up, rolls, sw=(0, 50), shoulder=None, view=None):
     """how the thing is held: its y along fwd, its z as near `up` as the turn allows. Finds the easiest arm"""
-    sh = SHOULDER[id] if shoulder is None else shoulder; item_at = np.array(item_at) - VIEW[id] * np.array([1, 1, 1]); y = unit(fwd); z = unit(np.array(up, float) - y * (np.array(up) @ y)); best = None
+    sh = SHOULDER[id] if shoulder is None else shoulder; view = VIEW[id] if view is None else view; item_at = np.array(item_at) - view; y = unit(fwd); z = unit(np.array(up, float) - y * (np.array(up) @ y)); best = None
     for r in rolls:
         Z = rot(y, r * D) @ z; I = np.array([np.cross(y, Z), y, Z]).T; Rh = I @ g['M'].T; w = np.array(item_at) - Rh @ g['o']
         for s in np.arange(sw[0], sw[1] + 1, 10):
             a = arm(id, w, Rh, s * D, sh); c = (a['flex'] / (42 * D)) ** 2 + (a['dev'] / (24 * D)) ** 2 + (a['twist'] / (62 * D)) ** 4 * .8 + ((s - 12) / 40) ** 2 + (max(0, a['L'] / (SL[id]['up'] + SL[id]['fore']) - .90) * 30) ** 2 + (r / 90) ** 2 * .3
             if best is None or c < best[0]: best = (c, r, s, a, Rh, w, I)
-    c, r, s, a, Rh, w, I = best; print(f"  arm: cost {c:.2f} roll {r} swivel {s} reach {a['L'] / (SL[id]['up'] + SL[id]['fore']):.2f} elbow bent {a['bend'] / D:.0f} wrist flex {a['flex'] / D:.0f} side {a['dev'] / D:.0f} twist {a['twist'] / D:.0f}"); return dict(wrist=w, R=Rh, swivel=s * D, item=I, at=np.array(item_at, float), elbow=a['elbow'], view=VIEW[id])
+    c, r, s, a, Rh, w, I = best; print(f"  arm: cost {c:.2f} roll {r} swivel {s} reach {a['L'] / (SL[id]['up'] + SL[id]['fore']):.2f} elbow bent {a['bend'] / D:.0f} wrist flex {a['flex'] / D:.0f} side {a['dev'] / D:.0f} twist {a['twist'] / D:.0f}"); return dict(wrist=w, R=Rh, swivel=s * D, item=I, at=np.array(item_at, float), elbow=a['elbow'], view=view)
 SEAT, HUB, TILT = CAM(-.37, 1.17, .20), CAM(-.37, .7995, -.27), -1.955      # the car, as world/car.js has it: hands at ten to two
 def wheel(id, g, a=1.0, R=.185):
     c, s = np.cos(TILT), np.sin(TILT); X = np.array([[1, 0, 0], [0, c, -s], [0, s, c]]); out, up, near = X @ [np.sin(a), 0, np.cos(a)], X @ [-np.cos(a), 0, np.sin(a)], X @ [0, -1, 0]
@@ -91,14 +93,15 @@ def main(id, d):
     h = Hand(id, d); out = {}
     def put(n, g, st, item=None): out[n] = dict(q={k: [round(float(x), 5) for x in v] for k, v in g['q'].items()}, M=g['M'].tolist(), o=g['o'].tolist(), **({k: np.asarray(v).tolist() for k, v in st.items()} if st else {})); print(id, n, h.log)
     TA = {'rationalist': CAM(.245, -.152, -.395), 'stranger': CAM(.185, -.180, -.395), 'coward': CAM(.175, -.170, -.375)}[id]; F = CAM(-.06, .02, -1)
-    if id == 'rationalist': g = h.grip(lantern, [0, np.sin(62 * D), np.cos(62 * D)], [-1, 0, 0], [-.032, .074, -.002], thumb=dict(y=.030, side=[.5, 0, -1], start=[0, 5, 0, 0, 0])); put('torch', g, stand(id, g, TA, CAM(-.06, .13, -1), [-.8, -1, 0], range(-15, 16, 5), (0, 70)))
+    if id == 'rationalist': g = h.grip(lantern, [0, np.sin(62 * D), np.cos(62 * D)], [-1, 0, 0], [-.032, .074, -.002], thumb=dict(y=.030, side=[.5, 0, -1], start=[0, 5, 0, 0, 0])); put('torch', g, stand(id, g, TA, CAM(-.06, .13, -1), [-.45, -1, 0], range(-10, 11, 5), (0, 70), view=BELT))
     if id == 'stranger': tg = g = h.grip(dynamo, [0, np.sin(66 * D), np.cos(66 * D)], [1, 0, 0], [-.040, .078, .002], thumb=dict(y=.030, start=[0, -10, 0, 0, 0])); put('torch', g, stand(id, g, TA, F, [0, -1, 0], range(-70, 71, 5)))
     if id == 'coward': g = h.grip(cheap, [0, np.sin(60 * D), np.cos(60 * D)], [1, 0, 0], [-.036, .078, .002], thumb=dict(y=.022, start=[0, -5, 0, 0, 0])); put('torch', g, stand(id, g, TA, F, [0, -1, 0], range(-180, 180, 5)))
+    small = LOW if id == 'rationalist' else VIEW[id]
     # something small and upright between the fingertips
     HA = CAM(.165, -.165, -.42) if id != 'coward' else CAM(.155, -.165, -.39); four = {n: dict(want=(0, 0, 1), start=[-H.SPREAD[i] / D * .9, [2, 0, 6, 12][i], [22, 26, 32, 36][i], [10, 10, 14, 16][i]], pull=.002) for i, n in enumerate(H.FINGERS)}
     for n, r in (('candle', .0088), ('match', .0019)):
-        g = h.grip(lambda p, r=r: rod(p, r, r, -.05, .15), [.10, .10, .97], [0, 1, 0], [-.0605, .0985, .018], pinch=True, fingers={k: dict(v) for k, v in four.items()}, thumb=dict(y=.004, hold=(0, 0, 1), start=[0, 5, 5, 5, 0])); put(n, g, stand(id, g, HA, [0, 1, 0], [0, 0, 1], range(-180, 180, 10)))
-    g = h.grip(lambda p: rod(p, .0085, .0085, -.2, .2), [0, .16, .98], [0, 1, 0], [-.030, .073, -.012], thumb=dict(y=.016, start=[0, 10, 10, 10, 0])); put('glow', g, stand(id, g, HA, [0, 1, 0], [0, 0, 1], range(-180, 180, 10)))
+        g = h.grip(lambda p, r=r: rod(p, r, r, -.05, .15), [.10, .10, .97], [0, 1, 0], [-.0605, .0985, .018], pinch=True, fingers={k: dict(v) for k, v in four.items()}, thumb=dict(y=.004, hold=(0, 0, 1), start=[0, 5, 5, 5, 0])); put(n, g, stand(id, g, HA, [0, 1, 0], [0, 0, 1], range(-180, 180, 10), view=small))
+    g = h.grip(lambda p: rod(p, .0085, .0085, -.2, .2), [0, .16, .98], [0, 1, 0], [-.030, .073, -.012], thumb=dict(y=.016, start=[0, 10, 10, 10, 0])); put('glow', g, stand(id, g, HA, [0, 1, 0], [0, 0, 1], range(-180, 180, 10), view=small))
     # the wheel: along the rim, thumb up along it; its middle lies below, on the palm's far side
     g = h.grip(lambda p: rim(p[..., [1, 0, 2]] * [1, 1, 1]), [0, .22, .97], [.35, -.94, 0], [-.034, .073, -.002], thumb=dict(y=.040, start=[0, -5, 0, 0, 0])); put('wheel', g, wheel(id, g))
     if id == 'rationalist': g = h.grip(slab, [0, .95, .31], [-1, 0, 0], [-.030, .092, .006], press=-.002, fingers={n: dict(want=(0, .2, 1), start=[0, -8, 8, 8]) for n in H.FINGERS}, thumb=dict(y=.02, start=[0, -20, 0, 0, 0])); put('phone', g, stand(id, g, CAM(.0, -.03, -.30), [0, 1, .0], [0, 0, 1], [0]))
