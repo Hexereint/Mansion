@@ -19,7 +19,7 @@ export class Telephone extends Anomaly {
   // put back, or the line has gone
   hang() { this.lay(); this.voice?.stop(.02); this.voice = null; }
   // the closed door nearest to the player, not the one in front of the eyes if there is a choice
-  handle() { const p = this.p; return this.H.doors.filter(d => d.k < .02 && Math.abs(d.y - p.y) < 1 && Math.hypot(d.x - p.x, d.z - p.z) < 9 && !this.H.meadow?.holds?.(d.x, d.z, d.y)).map(d => [Math.hypot(d.x - p.x, d.z - p.z) - (d.spaces.includes(this.r.id) ? 4 : 0), d]).sort((a, b) => a[0] - b[0])[0]?.[1]; }
+  handle() { const p = this.p; return this.H.doors.filter(d => !d.lift && d.k < .02 && Math.abs(d.y - p.y) < 1 && Math.hypot(d.x - p.x, d.z - p.z) < 9 && !this.H.meadow?.holds?.(d.x, d.z, d.y)).map(d => [Math.hypot(d.x - p.x, d.z - p.z) - (d.spaces.includes(this.r.id) ? 4 : 0), d]).sort((a, b) => a[0] - b[0])[0]?.[1]; }
   update(dt, P) {
     if (!this.m && !this.build()) return; const v = this.v, H = this.H; this.m.visible = this.hand.visible = H.vis.has(this.r.id); this.t += dt; const d = P.p.distanceTo(this.at), fl = Math.abs(P.p.y - this.r.y) < 1;
     if (this.st === 'quiet') { this.wait -= dt; this.near_ = fl && d < v.hears ? this.near_ + dt : 0; if (!this.s.done && this.near_ > v.after && this.wait <= 0 && this.A.turn(this)) this.ring(); return; }

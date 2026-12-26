@@ -11,7 +11,7 @@ const v3 = (x, y, z) => new THREE.Vector3(x, y, z);
 // ---------------------------------------------------------------- grilles and glass doors
 // grille: in front of the lane up (1) or down (2) of a shaft on floor f. glass: at the end s of a glasshouse
 const BARS = 11, FOLD = .85;
-const GATES = [{ id: 'grille:C2', f: 1, sh: 'C', lane: 1 }, { id: 'grille:A3', f: 2, sh: 'A', lane: 1 }, { id: 'grille:A5', f: 4, sh: 'A2', lane: 1 }, { id: 'gate:B4', f: 3, sh: 'B', lane: 2 }, { id: 'gate:B5', f: 4, sh: 'B', lane: 1 }, ...GH.flatMap((g, i) => [-1, 1].map(e => ({ id: `glass:${'LR'[i]}${e < 0 ? 'back' : 'front'}`, glass: g, e })))];
+const GATES = [{ id: 'grille:C2', f: 1, sh: 'C', lane: 1 }, { id: 'grille:A3', f: 2, sh: 'A', lane: 1 }, { id: 'grille:A5', f: 4, sh: 'A2', lane: 1 }, ...GH.flatMap((g, i) => [-1, 1].map(e => ({ id: `glass:${'LR'[i]}${e < 0 ? 'back' : 'front'}`, glass: g, e })))];
 export const GLASS = { a: 20.35, b: 21.45, h: 2.12 }; // the doorways in the ends of the glasshouses, by |x|
 export class Locks {
   constructor(H) { this.H = H; this.g = H.g; this.all = []; }

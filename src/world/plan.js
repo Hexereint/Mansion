@@ -8,7 +8,9 @@ for (const f of layout.floors) f.windows = f.windows.filter(w => !(w.axis === 'z
 export const FL = layout.floors; export const HALL = 60, KIT = 61, sid = (f, i) => 1 + f * 64 + i;
 const inPoly = (P, x, z) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [a, b] = P[i], [d, e] = P[j]; if (b > z !== e > z && x < (d - a) * (z - b) / (e - b) + a) c = !c; } return c; };
 export const KPOLY = FL[0].kitchen;
-export function spaceAt(x, z, f) { if (x < B.x0 || x > B.x1 || z < B.z0 || z > B.z1) return 0; const R = FL[f].rooms; for (let i = 0; i < R.length; i++) { const r = R[i]; if (x > r.x0 && x < r.x1 && z > r.z0 && z < r.z1) return sid(f, i); } if (f === 0 && inPoly(KPOLY, x, z)) return sid(0, KIT); for (const q of FL[f].solid || []) if (x > q[0] && x < q[2] && z > q[1] && z < q[3]) return 0; /* walled up, beside and behind Stair B */ return sid(f, HALL); }
+export function spaceAt(x, z, f) { if (x < B.x0 || x > B.x1 || z < B.z0 || z > B.z1) return 0; const R = FL[f].rooms; for (let i = 0; i < R.length; i++) { const r = R[i]; if (x > r.x0 && x < r.x1 && z > r.z0 && z < r.z1) return sid(f, i); } if (f === 0 && inPoly(KPOLY, x, z)) return sid(0, KIT); for (const q of FL[f].solid || []) if (x > q[0] && x < q[2] && z > q[1] && z < q[3]) return 0; /* walled up, beside and behind the lift */ return sid(f, HALL); }
+// the shaft of the lift: the same on every floor, its door in the middle of z1's wall
+export const SHAFT = (({ x0, z0, x1, z1 }) => ({ x0, z0, x1, z1, x: -2.77 }))(FL[0].rooms.find(r => r.lift));
 export const floorOf = y => { let f = 0; while (f < 5 && y > LV[f + 1] - .6) f++; return f; };
 
 // Stairs: flights round an open well, filling their room from wall to wall. Only the part inside the door is floor.
@@ -18,15 +20,14 @@ const RUN = 2.7; export const SH = {
   A: { xs: -14.5, end: -19.0, dir: -1, z1: [14.7, 16.58], z2: [17.12, 19.0] },
   C: { xs: 14.5, end: 19.0, dir: 1, z1: [14.7, 16.58], z2: [17.12, 19.0] },
   A2: { xs: -16.8, end: -12.32, dir: 1, z1: [14.7, 16.58], z2: [17.12, 19.0] }, // Stair A from the fifth floor to the sixth: it begins at the end of the long corridor
-  B: { xs: 9.75, end: 12.75, dir: 1, z1: [-4.55, -2.85], z2: [-2.73, -1.03], run: 2.0, rot: true },
 };
 for (const k in SH) { const s = SH[k]; s.k = k; s.run ??= RUN; s.x2 = s.xs + s.dir * s.run; }
 export const turn = (s, x, z) => s.rot ? [-z, x] : [x, z], back = (s, u, v) => s.rot ? [v, -u] : [u, v]; // house to stair, stair to house
 export const shaftOf = (f, name) => name === 'A' && f > 3 ? SH.A2 : SH[name]; // the shaft in the room of Stair `name`
 // flights: [shaft, lower floor, part]  part: 'full' | 'broken' (a few steps, a gap, and what is left of it above)
 export const LEFT = 4, STEPS = 9; // so many steps are left of a broken flight, out of so many
-export const FLIGHTS = [['A', 0, 'broken'], ['A', 1, 'full'], ['A', 2, 'full'], ['A', 3, 'broken'], ['A2', 4, 'full'], ['C', 0, 'full'], ['C', 1, 'full'], ['C', 2, 'full'], ['C', 3, 'broken'], ['B', 0, 'full'], ['B', 1, 'full'], ['B', 2, 'full'], ['B', 3, 'full'], ['B', 4, 'full']].map(([k, f, part]) => ({ k, f, part, s: SH[k], H: LV[f + 1] - LV[f] }));
-export const shaftsOf = f => f < 4 ? ['A', 'C', 'B'] : f === 4 ? ['A2', 'C', 'B'] : ['A2', 'B'];
+export const FLIGHTS = [['A', 0, 'broken'], ['A', 1, 'full'], ['A', 2, 'full'], ['A', 3, 'broken'], ['A2', 4, 'full'], ['C', 0, 'full'], ['C', 1, 'full'], ['C', 2, 'full'], ['C', 3, 'broken']].map(([k, f, part]) => ({ k, f, part, s: SH[k], H: LV[f + 1] - LV[f] }));
+export const shaftsOf = f => f < 4 ? ['A', 'C'] : f === 4 ? ['A2', 'C'] : ['A2'];
 const within = (v, a, b) => v >= Math.min(a, b) && v <= Math.max(a, b);
 export function stairY(F, x0, z0) { // height of the tread at a point, or null
   const s = F.s, [x, z] = turn(s, x0, z0); if (!within(x, s.xs, s.end) || !within(z, s.z1[0] - .05, s.z2[1] + .05)) return null; const t = Math.min(1, Math.abs(x - s.xs) / s.run), h = F.H / 2, b = LV[F.f];

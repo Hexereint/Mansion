@@ -37,6 +37,7 @@ export class Audio {
     const B = (k, build, dest = this.world) => { const g = this.gain(0); g.connect(dest); build(g); this.loops[k] = { g, v: 0 }; };
     B('fridge', g => { for (const [f, a] of [[50, .10], [100, .07], [150, .03], [200, .012]]) { const o = this.ctx.createOscillator(); o.type = 'triangle'; o.frequency.value = f * 1.01; this.chain(o, this.gain(a), g); o.start(); } this.chain(this.noise(1), this.filt('lowpass', 300), this.gain(.08), g); });
     B('tv', g => { this.chain(this.noise(), this.filt('bandpass', 2400, .4), this.gain(.12), g); const o = this.ctx.createOscillator(); o.frequency.value = 9200; this.chain(o, this.gain(.004), g); o.start(); });
+    B('lift', g => { const lp = this.filt('lowpass', 420); for (const [f, a, t] of [[37, .30, 'sawtooth'], [74.6, .13, 'triangle'], [149, .05, 'square']]) { const o = this.ctx.createOscillator(); o.type = t; o.frequency.value = f; this.chain(o, this.gain(a), lp); o.start(); } this.chain(this.noise(1), this.filt('bandpass', 260, .8), this.gain(.35), lp); lp.connect(g); }); /* a motor somewhere above, and the ropes */
     B('room', g => { this.chain(this.noise(1), this.filt('lowpass', 150), this.gain(.075), g); });
     for (const k of [...Object.keys(BEDS), 'meadow']) B(k, () => { });
   }

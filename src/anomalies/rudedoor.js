@@ -9,7 +9,7 @@ export class RudeDoor extends Anomaly {
   // not the door of the gallery, where a closed door stops the oil; not the sleeper's room; not the meadow, not the way out
   spare(d) { if (d.arch || d.outside || d.double) return true; const G = this.gal ??= this.room('Gallery', 4), M = this.lady ??= this.room('Lady\'s chamber', 5); return d.spaces.some(q => q === G.id || q === M.id || /Broken chamber/.test(this.H.S(q)?.name)); }
   update(dt, P) {
-    const v = this.v, H = this.H; for (const d of H.doors) if (d.rude !== undefined ? !d.t : d.t) d.rude = d.t ? this.roll(d) : undefined; // once for every time a door is opened
+    const v = this.v, H = this.H; for (const d of H.doors) if (d.lift) continue; else if (d.rude !== undefined ? !d.t : d.t) d.rude = d.t ? this.roll(d) : undefined; // once for every time a door is opened
     if (P.space !== this.at) { const from = this.at, s = H.S(P.space); this.at = P.space; this.on = null; if (s && !s.hall && !s.stair && from != null) { const d = H.doors.find(q => q.rude && q.t && q.spaces.includes(P.space) && q.spaces.includes(from)); if (d) this.on = { d, t: 0 }; } }
     const o = this.on; if (!o) return; if (!o.d.t) { this.on = null; return; } o.t += dt; if (o.t <= v.after || Math.hypot(P.p.x - o.d.x, P.p.z - o.d.z) < v.clear) return; // never into somebody's face
     this.on = null; o.d.rude = false; o.d.t = 0; o.d.fast = v.speed; o.d.hand = 0; o.d.known = 1; H.stale = 1; this.slams++; this.g.shake(.3); this.g.after(.8, () => this.A.moved());

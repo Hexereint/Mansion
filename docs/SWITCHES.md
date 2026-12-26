@@ -1,6 +1,6 @@
 # Light switches
 
-Every room but the meadow room has one. None of them does anything until the lever in the electrical room (`1.5:Electrical room`) is pulled; then three rooms in ten have light, others each game (`power` in `data/balance.json`). To make one work always, copy its id into the list `working` in `data/switches.json`.
+Every room but the meadow room has one, and the lift has none. None of them does anything until the lever in the electrical room (`1.5:Electrical room`) is pulled; then three rooms in ten have light, others each game (`power` in `data/balance.json`). To make one work always, copy its id into the list `working` in `data/switches.json`.
 
 ## Floor 1
 
@@ -20,7 +20,6 @@ Every room but the meadow room has one. None of them does anything until the lev
 - `1:Scullery`
 - `1:Staff bedroom`
 - `1:Stair A`
-- `1:Stair B`
 - `1:Stair C`
 - `1:Store`
 - `1:Washroom`
@@ -54,7 +53,6 @@ Every room but the meadow room has one. None of them does anything until the lev
 - `1.5:Sitting room`
 - `1.5:Staff bedroom`
 - `1.5:Stair A`
-- `1.5:Stair B`
 - `1.5:Stair C`
 - `1.5:Store`
 - `1.5:Study`
@@ -95,7 +93,6 @@ Every room but the meadow room has one. None of them does anything until the lev
 - `2:Reading nook`
 - `2:Sewing room`
 - `2:Stair A`
-- `2:Stair B`
 - `2:Stair C`
 - `2:Store`
 - `2:Toy room`
@@ -148,7 +145,6 @@ Every room but the meadow room has one. None of them does anything until the lev
 - `3:Silver room`
 - `3:Spice store`
 - `3:Stair A`
-- `3:Stair B`
 - `3:Stair C`
 - `3:Stamp room`
 - `3:Storage`
@@ -205,7 +201,6 @@ Every room but the meadow room has one. None of them does anything until the lev
 - `4:Slide room`
 - `4:Specimens`
 - `4:Stair A`
-- `4:Stair B`
 - `4:Stair C`
 - `4:Study`
 - `4:Taxidermy`
@@ -253,7 +248,6 @@ Every room but the meadow room has one. None of them does anything until the lev
 - `5:Silver room`
 - `5:Snug`
 - `5:Stair A`
-- `5:Stair B`
 - `5:Study annex`
 - `5:Sun room`
 - `5:Tea nook`

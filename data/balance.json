@@ -95,7 +95,7 @@
     }
   },
   "pickups": {
-    "_about": "Rooms with something on a stool, and the chance that a drawer holds one. Batteries are meant to be rare. keys: the five that open the way, each always in its own room; what they open are the doors of Stair B (B:floor), the grilles, the back door and the glasshouses. supply: the rooms with a battery in them; their keys lie in a room of one of the floors in from, another one each game.",
+    "_about": "Rooms with something on a stool, and the chance that a drawer holds one. Batteries are meant to be rare. keys: the five that open the way, each always in its own room; what they open are the lift (lift:4-5 between those two floors, lift:all everywhere), the grilles, the back door and the glasshouses. supply: the rooms with a battery in them; their keys lie in a room of one of the floors in from, another one each game.",
     "batteryRooms": ["Attendant", "Lamp room", "Workshop"],
     "matchRooms": ["Match store", "Main lounge", "Scullery", "Cigar store", "Kettle room"],
     "_candles": "Rooms with a stool that may have a candle or a candle holder on it. Each game draws anew which of them do: so many of them in all. The odds for candles and holders in drawers, wardrobes and under beds are drawn anew too.",
@@ -112,9 +112,9 @@
     "keys": [
       { "in": "1.5:Cloak room", "name": "Black iron key", "way": "stair C, 2 to 3", "look": "hooks", "opens": ["grille:C2"] },
       { "in": "2:Nursery", "name": "Red tin key", "way": "stair A, 3 to 4", "look": "tin", "opens": ["grille:A3"] },
-      { "in": "3:Key room", "name": "Old iron key", "way": "stair B, 4 to 5", "look": "iron", "opens": ["B:3"] },
+      { "in": "3:Key room", "name": "Old iron key", "way": "the lift, 4 to 5", "look": "iron", "opens": ["lift:4-5"] },
       { "in": "4:Vestry", "name": "Brass key with a cross", "way": "stair A, 5 to 6", "look": "cross", "opens": ["grille:A5"] },
-      { "in": "5:Music parlour", "name": "Silver key with a lyre", "way": "the way out", "look": "lyre", "opens": ["gate:B5", "gate:B4", "B:2", "B:1.5", "B:1", "back", "glass:Lback", "glass:Lfront", "glass:Rback", "glass:Rfront"] }
+      { "in": "5:Music parlour", "name": "Silver key with a lyre", "way": "the way out", "look": "lyre", "opens": ["lift:all", "back", "glass:Lback", "glass:Lfront", "glass:Rback", "glass:Rfront"] }
     ],
     "supply": [
       { "opens": "1:Wine store", "name": "Key to the wine store", "way": "Wine store, 1", "from": ["1"] },
@@ -330,6 +330,10 @@
   "nursery": {
     "_about": "Once in a while a child laughs behind the closed door of the nursery. hears: metres from the door. chance: how likely it is when somebody comes near; every: seconds until that is drawn again; after: how many seconds it then takes; gap: seconds of quiet after a laugh. muffled: what gets through the door, in Hz.",
     "room": "2:Nursery", "hears": 7, "chance": 0.3, "every": 45, "after": [1.5, 6], "gap": 240, "muffled": 560, "loud": 1.6
+  },
+  "lift": {
+    "_about": "The lift. start: seconds every ride takes, floor: and for each floor on the way. patience: how long its doors wait for whoever stands between them. shake: how much the car trembles.",
+    "start": 1.6, "floor": 1.9, "patience": 1.4, "shake": 0.035
   },
   "power": {
     "_about": "The electricity, once the lever in the electrical room is pulled. room: how many of the rooms have light when their switch is flipped; hall: the same for each lamp in the corridors, which come on by themselves. level: how bright, of what the lamps once gave. Which ones is drawn once per game. never: rooms and corridors where an anomaly has its place, which stay dark; dark: the Silhouette's corners in the other corridors, with nothing lit within keep metres.",
