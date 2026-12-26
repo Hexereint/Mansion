@@ -25,7 +25,7 @@ Desktop browser with keyboard, mouse and WebGL 2.
 | Left click | light it, or put it out |
 | Right click | the torch's second function. Rationalist: beam or lantern. Stranger: hold to wind it. Coward: a smack, which steadies the flicker for a while |
 | R | change batteries (Rationalist and Coward) |
-| Q | the left hand. Rationalist: the phone, up to the face or away. The others: the last note they found |
+| Q | the left hand. Rationalist: the phone, up to the face or away. The others: the last note they found. Every note that was taken is in the inventory |
 | Click, drag (phone up) | tap and swipe. A swipe up, or right click, goes back to the home screen. In the camera the mouse looks around, and a click takes the photo |
 | G | drop what is held |
 | Tab | inventory. The mouse (or the arrow keys and Enter) takes a thing in hand or puts it away, G drops it |
@@ -97,13 +97,15 @@ node tests/voice.mjs                   # every spoken line has its recording, an
 node tests/loading.mjs                 # the drive hides the loading: rooms ready in time, in small slices, nothing pops in
 node tests/peek.mjs                    # the lit window is hidden from most of the path and shows in a few places
 node tests/rooms.mjs                  # every room is furnished the same, whatever was furnished before it
-node tests/notes.mjs                  # the four notes: in place in every game, the exact words, and reading stops nothing
+node tests/notes.mjs                  # the seven notes: in place in every game, the exact words, and kept by whoever takes them
+node tests/marks.mjs                  # the writing on the lift, the lines of chalk (never where something lies), the jacket and the cross
+node tests/lift.mjs                   # the lift: its two keys, calls, rides, deaths and reloads at any moment, saves from when there were stairs
 node tests/outside.mjs                # pebbles and the hand at the windows
 node tests/screen.mjs                 # goals, hints, the dot, the front door that jams, the deep creaks
 node tests/reach.mjs                  # nothing is taken through a wall, a shut door or a floor
 node tests/wayout.mjs                 # the shut courtyard, the path to the road, the climb and The Deja Vu
 node tests/carry.mjs                   # controls, inventory, dropping, physics, wardrobes, crouching, the ending by car
-node tests/stairs.mjs                  # stairs A, B and C, every flight that can be used, up and down, and that the rest cannot be passed
+node tests/stairs.mjs                  # stairs A and C, every flight that can be used, up and down, and that the rest cannot be passed
 node tests/route.mjs                   # which floors can be reached with which keys, where the supply keys land over many games
 node tests/keys.mjs                    # taking and using every key, death, saves, old saves
 node tests/figures.mjs                 # who stands in the mirrors

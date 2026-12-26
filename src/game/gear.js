@@ -1,4 +1,5 @@
 // Everything the three characters carry: torches, matches, phone, and the hands that hold them.
+import { NOTES } from '../world/notes.js';
 import * as THREE from 'three';
 import { Geo } from '../gfx/geo.js';
 import { MAT, U } from '../gfx/material.js';
@@ -109,7 +110,7 @@ export class Gear {
   pockets() {
     const S = this.g.S, o = []; if (S.have.torch) o.push({ k: 'torch', n: 1 }); if (S.have.phone) o.push({ k: 'phone', n: 1 }); if (S.matches) o.push({ k: 'match', n: S.matches, t: this.full('match') }); for (const t of [...S.sticks].sort((a, b) => b - a)) o.push({ k: 'match', n: 1, t, used: 1 });
     if (S.candles) o.push({ k: 'candle', n: S.candles, t: this.full('candle') }); for (const t of [...S.stubs].sort((a, b) => b - a)) o.push({ k: 'candle', n: 1, t, used: 1 }); const spare = S.holders - [S.L, S.R].filter(q => q?.k === 'candle' && q.holder).length; if (spare > 0) o.push({ k: 'holder', n: spare });
-    if (S.spares) o.push({ k: 'battery', n: S.spares }); if (S.glow) o.push({ k: 'glow', n: S.glow }); if (S.letters) o.push({ k: 'letter', n: S.letters }); for (const name of S.keys) o.push({ k: 'key', n: 1, name }); return o;
+    if (S.spares) o.push({ k: 'battery', n: S.spares }); if (S.glow) o.push({ k: 'glow', n: S.glow }); if (S.letters) o.push({ k: 'letter', n: S.letters }); for (const name of S.keys) o.push({ k: 'key', n: 1, name }); for (const id of S.notes || []) o.push({ k: 'note', n: 1, id }); return o;
   }
   // take one of a sort out of the pocket
   pull(e) {
@@ -142,7 +143,7 @@ export class Gear {
   // a torch that was pocketed to make room for a flame comes back when the hand is free again
   again() { const S = this.g.S; if (!S.back || !S.have.torch || S.R) return; S.R = this.pull({ k: 'torch' }); S.back = 0; }
   // chosen in the inventory
-  pick(e) { const g = this.g; if (this.swap || this.cranking) return; if (e.k === 'phone') { g.bag.show(false); if (!this.phoneUp) this.leftHand(); return; } if (e.k === 'torch') g.S.back = 0; this.hold(this.pull(e)); g.audio.play('pick', null, .5); }
+  pick(e) { const g = this.g; if (this.swap || this.cranking) return; if (e.k === 'note') { g.bag.show(false); g.house.notes.read(NOTES.find(n => n.id === e.id)); return; } if (e.k === 'phone') { g.bag.show(false); if (!this.phoneUp) this.leftHand(); return; } if (e.k === 'torch') g.S.back = 0; this.hold(this.pull(e)); g.audio.play('pick', null, .5); }
   // left click: the light in the right hand
   click() { const S = this.g.S; if (S.R) this.useHeld(S.R, 'R'); }
   useHeld(it, s) {
@@ -166,7 +167,7 @@ export class Gear {
     const f = new THREE.Vector3(-Math.sin(P.yaw), 0, -Math.cos(P.yaw)), r = side === 'L' ? -.16 : .16, at = new THREE.Vector3(); let k = .42; for (; k > 0; k -= .07) { at.set(P.p.x + f.x * k - f.z * r, g.camera.position.y - .34, P.p.z + f.z * k + f.x * r); if (P.space ? !H.hits(at.x, at.z, P.p.y, .09) : !P.solid(at.x, at.z, P.p.y)) break; } if (k <= 0) at.set(P.p.x, g.camera.position.y - .34, P.p.z);
     this.again(); return H.loose.drop(it, at, f.multiplyScalar(k > .3 ? 1.1 : .1).add(P.vel).setY(.4));
   }
-  dropFrom(e) { if (e.k === 'match' && !e.used) { const S = this.g.S, n = Math.min(S.matches, this.g.bal.match.perBox); S.matches -= n; return this.drop(null, { k: 'matches', n }); } return this.drop(null, this.pull(e)); }
+  dropFrom(e) { if (e.k === 'note') return; /* those are kept */ if (e.k === 'match' && !e.used) { const S = this.g.S, n = Math.min(S.matches, this.g.bal.match.perBox); S.matches -= n; return this.drop(null, { k: 'matches', n }); } return this.drop(null, this.pull(e)); }
   // something that lay about: the torch goes to a hand, everything else to a pocket
   pickUp(it) {
     const S = this.g.S, k = it.k, q = { k }; for (const a of ['t', 'n', 'name']) if (it[a] !== undefined) q[a] = it[a]; if (k === 'match' || k === 'candle') q.lit = 0; if (it.holder && k === 'candle') S.holders++; this.g.audio.play(k === 'key' ? 'keys' : 'pick', null, .8);

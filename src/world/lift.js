@@ -32,7 +32,7 @@ export class Lift {
   // called for the door of the shaft on each floor, in place of the leaves of an ordinary door
   door(d, A, Z) {
     const H = this.H, w = d.wall, car = A.lift ? A : Z, room = car === A ? Z : A, f = d.f, y = LV[f]; d.lift = 1; d.locked = true; d.wd = d.b - d.a; this.D[f] = d; this.id[f] = car.id; const len = d.wd / 2;
-    d.leaves = [['a', 1], ['b', -1]].map(([e, dir]) => { const m = this.leaf(len).clone(); H.sided(m, w); m.position.set(d[e], y, w.at); m.rotation.y = dir > 0 ? 0 : Math.PI; m.userData = { x: d[e], dir, len }; m.visible = false; H.root.add(m); return m; });
+    d.leaves = [['a', 1], ['b', -1]].map(([e, dir]) => { const m = this.leaf(len).clone(); H.sided(m, w); m.position.set(d[e], y, w.at); m.rotation.y = dir > 0 ? 0 : Math.PI; m.userData = { x: d[e], dir, len }; m.visible = false; H.root.add(m); return m; }); H.scrawl.lift(d);
     // beside it the plate with the button and the keyhole, above it the hand that shows where the car is
     const b = H.geo(room, d.x, w.at + .2), z = w.at + T / 2, px = d.b + .145; b.push(px, y + 1.05, z); b.mat('brass', 0xb8a070); b.box(0, -.085, .002, .074, .17, .006, { b: .002 }); b.mat('castiron', 0x504c44); for (const v of [-.074, .074]) b.ball(0, v, .0055, .0042, 8, 1, .5);
     b.push(0, .034, .005, 0, Math.PI / 2); b.mat('brass', 0xe0cc98); b.lathe(0, 0, 0, [[.021, 0], [.021, .004], [.017, .006], [.016, .003]], 24); b.mat('plain', 0x1c1a18); b.lathe(0, 0, 0, [[.0155, .001], [.0150, .008], [.011, .0105], [0, .0115]], 20); b.pop(); this.hole(b, 0, -.036, .005); b.pop();

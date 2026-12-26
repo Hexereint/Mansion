@@ -32,7 +32,7 @@ export class Locks {
     e.span = span; e.d = d; e.w0 = w0; const P = (a, z) => back(s, a, z), [x0, z0] = P(u - .05, lane[0] - .05), [x1, z1] = P(u + .05, lane[1] + .05); e.solid = H.solidBox(Math.min(x0, x1), Math.min(z0, z1), Math.max(x0, x1), Math.max(z0, z1), y, y + h, () => e.k < .8);
     // what is folded up at the side stays solid
     const [f0, g0] = P(u - .04, w0), [f1, g1] = P(u + .04, w0 + d * .24); H.solidBox(Math.min(f0, f1), Math.min(g0, g1), Math.max(f0, f1), Math.max(g0, g1), y, y + h, () => e.k >= .8).thin = true;
-    const [px, pz] = P(u, w0 + d * (span - .08)); e.p = v3(px, y + 1.04, pz); this.entry(e, [id]); this.place(e);
+    const [px, pz] = P(u, w0 + d * (span - .08)); e.p = v3(px, y + 1.04, pz); this.entry(e, [id]); H.notes.gate(e, s, id); this.place(e);
   }
   // the end wall of a glasshouse has a doorway; its door runs on a rail inside
   glass(e) {
@@ -42,7 +42,7 @@ export class Locks {
   }
   place(e) {
     const k = smooth(0, 1, e.k); if (e.glass) { e.G.position.x = e.x0 + e.s * (e.w + .02) * k; e.G.updateMatrixWorld(true); return; }
-    const l = e.span * (1 - FOLD * k); e.bars.forEach((m, i) => { m.position.z = e.w0 + e.d * l * i / (BARS - 1); }); e.net.scale.z = 1 - FOLD * k; e.lock.position.z = e.w0 + e.d * (l - .02); e.net.parent.updateMatrixWorld(true);
+    const l = e.span * (1 - FOLD * k); e.bars.forEach((m, i) => { m.position.z = e.w0 + e.d * l * i / (BARS - 1); }); e.net.scale.z = 1 - FOLD * k; e.lock.position.z = e.w0 + e.d * (l - .02); if (e.note) e.note.z = e.lock.position.z - e.d * .07; e.net.parent.updateMatrixWorld(true);
   }
   update(dt) { for (const e of this.all) { if (e.k === e.t) continue; if (e.wait > 0) { e.wait -= dt; continue; } e.k = Math.min(1, e.k + dt * (e.glass ? .7 : .75)); this.place(e); this.g.lamps.dirty(); } }
   reset(S) { for (const e of this.all) { e.k = e.t = S.flags['open:' + e.id] ? 1 : 0; e.wait = 0; this.place(e); } }

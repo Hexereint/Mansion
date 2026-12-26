@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Writes the notes of data/notes.json, by hand: public/t/nt_*_c.webp      python3 tools/bake/notes.py     needs numpy, scipy, pillow
+"""Writes the notes of data/notes.json, by hand: public/t/nt_*_c.webp      python3 tools/bake/notes.py [id ...]     needs numpy, scipy, pillow
+Without ids all of them. Also the strokes of what is written on the lift's doors: data/scrawls.json
 Both handwritings are drawn stroke by stroke from the letters below. No font is used."""
-import json, os
+import json, os, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 from scipy import ndimage as nd
@@ -17,7 +18,7 @@ G = {
  'n': (1.0, [[(.12,1),(.13,.5),(.12,0)], [(.13,.55),(.5,1),(.8,.72),(.82,.22),(.98,0)]]), 'o': (.98, [[(.55,1),(.1,.6),(.42,0),(.88,.5),(.52,1),(.62,.92)]]), 'p': (1.0, [[(.14,1),(.12,0),(.08,-.9)], [(.14,.6),(.5,1),(.9,.6),(.55,.02),(.14,.25)]]),
  'r': (.72, [[(.14,1),(.14,.5),(.14,0)], [(.14,.5),(.4,.96),(.72,.88)]]), 's': (.8, [[(.72,.84),(.42,1),(.16,.76),(.64,.36),(.46,0),(.08,.14)]]), 't': (.74, [[(.34,1.75),(.32,.9),(.36,.15),(.66,.04)], ['L',(.04,1.08),(.68,1.14)]]),
  'u': (1.02, [[(.12,1),(.14,.3),(.44,0),(.8,.4),(.84,1),(.84,.25),(1.02,0)]]), 'v': (.86, [['L',(.06,1),(.42,0),(.82,1.04)]]), 'w': (1.2, [['L',(.05,1),(.32,0),(.6,.82),(.88,0),(1.16,1.04)]]), 'y': (.95, [[(.1,1),(.18,.42),(.5,.3),(.82,.7)], [(.88,1),(.76,-.1),(.4,-.82),(.02,-.66)]]),
- "'": (.3, [['L',(.18,2.05),(.1,1.62)]]), '.': (.38, ['.', (.14,.05)]), '2': (1.0, [[(.12,1.42),(.45,1.82),(.82,1.4),(.5,.7),(.08,.04)], ['L',(.08,.04),(.92,.08)]]),
+ "'": (.3, [['L',(.18,2.05),(.1,1.62)]]), '.': (.38, ['.', (.14,.05)]), ',': (.38, [[(.18,.12),(.2,-.05),(.06,-.38)]]), '2': (1.0, [[(.12,1.42),(.45,1.82),(.82,1.4),(.5,.7),(.08,.04)], ['L',(.08,.04),(.92,.08)]]),
  'K': (1.12, [['L',(.16,1.9),(.13,0)], ['L',(.94,1.92),(.2,.9),(1.0,-.02)]]), 'I': (.6, [['L',(.3,1.9),(.26,0)], ['L',(.06,1.9),(.54,1.92)], ['L',(.02,.0),(.5,.03)]]), 'D': (1.2, [['L',(.18,1.9),(.16,0)], [(-.02,1.88),(.7,1.76),(1.08,1.0),(.66,.12),(-.02,0)]]),
  'T': (1.05, [['L',(0,1.84),(1.12,1.92)], [(.56,1.88),(.52,.9),(.5,0)]]), 'G': (1.18, [[(1.0,1.6),(.58,1.92),(.1,1.05),(.5,0),(1.0,.4),(1.0,.9)], ['L',(.62,.88),(1.16,.92)]]),
 }
@@ -72,4 +73,23 @@ def write(N):
     ink = np.asarray(I.filter(ImageFilter.GaussianBlur(1.0 if kev else 1.6)), float) / 255; g = np.clip(1.0 + .10 * fbm(w, h, 60, r, 3), .55, 1.1) if kev else np.clip(.82 + .16 * fbm(w, h, 14, r, 3), .45, 1); col = np.array([24, 26, 48]) if kev else np.array([62, 38, 22]); k = np.clip(ink * g, 0, 1)[..., None] * (.96 if kev else .90)
     if kev: a *= 1 - .10 * nd.gaussian_filter(ink, 5)[..., None]
     a = a * (1 - k) + col * k; im = Image.fromarray(np.clip(a, 0, 255).astype('uint8')).resize((w // S, h // S), Image.LANCZOS); im.save(OUT + f"nt_{N['id']}_c.webp", quality=86, method=6); print(N['id'], im.size, os.path.getsize(OUT + f"nt_{N['id']}_c.webp") // 1024, 'KB')
-for N in json.load(open(os.path.join(HERE, '../../data/notes.json')))['notes']: assert ' '.join(N['rows']) == N['text'], N['id']; write(N)
+# large, with a thick marker, standing up: every stroke as a line of points in tenths of a millimetre, from the middle of the door and the floor
+def scrawl(N):
+    r = np.random.default_rng(sum(map(ord, N['text'])) * 7); u = N['u']; out = []; y0 = N['high']
+    for t in N['rows']:
+        w = u * sum(G[c][0] + .09 if c != ' ' else .62 for c in t); x0 = x = -w / 2 + r.normal(0, .3) * u; tilt = r.normal(.02, .02)
+        for c in t:
+            if c == ' ': x += u * (.62 + r.normal(0, .10)); continue
+            wd, ks = G[c]; k = u * (1 + r.normal(0, .085)); dy = r.normal(0, .10) * u; it = iter(ks)
+            for s in it:
+                q = np.array([next(it), ], float) if s == '.' else curve(s); j = r.normal(0, .062, (3, 2)); f = np.linspace(0, 1, len(q))[:, None]; q = q + (1 - f) * j[0] + f * j[1] + np.sin(f * np.pi) * j[2]; X = x + (q[:, 0] + q[:, 1] * .16) * k; Y = y0 + q[:, 1] * k + dy + (x - x0) * tilt
+                if len(X) > 1: d = np.r_[0, np.cumsum(np.hypot(np.diff(X), np.diff(Y)))]; n = max(2, round(d[-1] / .006)); e = np.linspace(0, d[-1], n + 1); X, Y = np.interp(e, d, X), np.interp(e, d, Y)
+                out.append([int(round(v * 1e4)) for p in zip(X, Y) for v in p])
+            x += k * (wd + .09 + r.normal(0, .05))
+        y0 -= u * 3.05
+    lo = min(min(l[::2]) for l in out); hi = max(max(l[::2]) for l in out); print('floor', N['floor'], 'from', lo / 1e4, 'to', hi / 1e4, 'metres', len(out), 'strokes'); return dict(floor=N['floor'], text=N['text'], pen=round(u * .21, 4), lines=out)
+D = json.load(open(os.path.join(HERE, '../../data/notes.json')))
+for N in D['notes'] + D['scrawls']: assert ' '.join(N['rows']) == N['text'], N['text']
+for N in D['notes']:
+    if len(sys.argv) < 2 or N['id'] in sys.argv[1:]: write(N)
+json.dump([scrawl(N) for N in D['scrawls']], open(os.path.join(HERE, '../../data/scrawls.json'), 'w'), separators=(',', ':'))

@@ -1,0 +1,20 @@
+// Two things the notes at the gates speak of, so that nobody who has read them can miss the key: Kev's jacket and the big cross.
+const TAU = Math.PI * 2;
+// A short jacket on one hook, by the loop in its collar: ochre cloth, knitted collar, cuffs and hem, a zip. y: the hook. It hangs flat
+// against the wall, from .02 to .20 before it, and its hem ends .66 lower
+export function jacket(b, x, y, z) {
+  const OUT = ['fabric', 0xc07c24], KNIT = ['fabric', 0x2a2622], ring = (cy, w, d, zc, wave = 0, n = 28) => Array.from({ length: n }, (_, i) => { const a = i / n * TAU, c = Math.cos(a), s = Math.sin(a), k = 1 + wave * Math.sin(a * 7 + cy * 9) * Math.max(0, s); return [Math.sign(c) * Math.abs(c) ** .82 * w, cy, zc + s * d * k]; });
+  b.push(x, y, z); b.mat('wood_dark', 0xa08a78); b.box(0, -.055, .012, .16, .11, .024, { b: .005 }); b.mat('brass', 0xb09860); b.path([[0, -.02, .02], [0, -.035, .06], [0, -.022, .092], [0, .012, .098]], .0055, 8); b.ball(0, .016, .098, .009, 12); b.mat(...KNIT); b.path([[-.024, -.085, .070], [-.012, -.040, .076], [0, -.028, .078], [.012, -.040, .076], [.024, -.085, .070]], .0028, 6);
+  // the body: shoulders that slope away from the hook, folds that grow downwards
+  b.mat(...OUT); b.loft([[-.085, .052, .030], [-.105, .085, .040], [-.135, .135, .050], [-.175, .180, .058], [-.235, .208, .064], [-.320, .212, .066], [-.420, .208, .068], [-.520, .206, .070], [-.590, .202, .066]].map(([v, w, d], i) => ring(v, w, d, .092, i > 3 ? .07 + i * .012 : .02)), {});
+  b.mat(...KNIT); b.loft([[-.580, .196, .062], [-.592, .192, .060], [-.640, .188, .058], [-.655, .184, .054]].map(([v, w, d]) => ring(v, w, d, .092, .05)), {}); b.loft([[-.110, .060, .040], [-.085, .070, .046], [-.055, .066, .042], [-.050, .056, .032], [-.080, .050, .028]].map(([v, w, d]) => ring(v, w, d, .092)), {});
+  // the sleeves hang straight down, a little before the body
+  for (const s of [-1, 1]) { const arm = L => L.map(([u, v, w, r]) => Array.from({ length: 14 }, (_, i) => { const a = i / 14 * TAU; return [s * u + Math.cos(a) * r, v, w + Math.sin(a) * r * (.86 + .10 * Math.sin(v * 60 + a))]; })); b.mat(...OUT); b.loft(arm([[.150, -.140, .098, .034], [.185, -.180, .104, .056], [.212, -.260, .112, .060], [.226, -.380, .118, .055], [.232, -.500, .124, .050], [.236, -.600, .126, .046], [.236, -.620, .126, .038]]), {}); b.mat(...KNIT); b.loft(arm([[.236, -.612, .126, .038], [.236, -.625, .126, .040], [.236, -.672, .126, .037], [.236, -.680, .126, .030]]), {}); }
+  // zip, pockets
+  const front = v => .092 + (v > -.2 ? .060 : v > -.5 ? .072 : .074); b.mat('metal', 0xa8a498); for (let i = 0; i < 44; i++) { const v = -.105 - i * .0122; b.box(((i & 1) * 2 - 1) * .0022, v, front(v) + .006 - (v > -.14 ? .012 : 0), .0052, .0058, .006, { b: .001 }); } b.box(0, -.215, front(-.2) + .012, .007, .026, .003, { b: .001 }); b.mat('fabric', 0x7a4c16); for (const s of [-1, 1]) { b.push(s * .105, -.455, .158, s * .28, 0, s * -.30); b.box(0, -.06, 0, .014, .12, .006, { b: .002 }); b.pop(); } b.pop();
+}
+// A cross of dark wood as tall as a child, with brass at its ends, a hand's breadth before the wall. y: its foot
+export function cross(b, x, y, z) {
+  b.push(x, y, z + .035); const H = 1.34, W = .84, A = .92, t = .115; b.mat('wood_dark', 0x8a7464); b.box(0, 0, 0, t, H, .055, { b: .008 }); b.box(0, A - t / 2, .002, W, t, .056, { b: .008 }); b.mat('wood_dark', 0x5c4c42); b.box(0, .06, .030, t * .46, H - .12, .010, { b: .003 }); b.box(0, A - t * .23, .031, W - .12, t * .46, .010, { b: .003 });
+  b.mat('brass', 0xc8b078); for (const [u, v, w, h] of [[0, -.012, t + .022, .060], [0, H - .048, t + .022, .060]]) b.box(u, v, 0, w, h, .072, { b: .006 }); for (const s of [-1, 1]) b.box(s * (W / 2 - .018), A - t / 2 - .011, .002, .060, t + .022, .073, { b: .006 }); b.push(0, A, .036, 0, Math.PI / 2); b.lathe(0, 0, 0, [[.078, 0], [.076, .010], [.060, .013], [.056, .006], [.030, .006], [.024, .014], [0, .018]], 32); b.pop(); for (let i = 0; i < 16; i++) { const a = i / 16 * TAU, r = i & 1 ? .125 : .155; b.tube([Math.cos(a) * .070, A + Math.sin(a) * .070, .040], [Math.cos(a) * r, A + Math.sin(a) * r, .040], .0042, .0012, 6); } b.pop();
+}

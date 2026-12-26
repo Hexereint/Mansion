@@ -11,22 +11,24 @@ const ICON = {
   battery: I('<rect x="9" y="14" width="12" height="25" rx="1.500"/><path d="M13 14v-3h4v3M9 21h12"/><rect x="27" y="14" width="12" height="25" rx="1.500"/><path d="M31 14v-3h4v3M27 21h12"/>'),
   glow: I('<rect x="20" y="13" width="8" height="28" rx="4" fill="#3f8f4c" fill-opacity=".55"/><path d="M20 19h8M24 13V9"/><circle cx="24" cy="7.500" r="2"/>'),
   letter: I('<path d="M7 13h34v23H7zM7 13l17 13 17-13"/>', '<circle cx="24" cy="26.500" r="3" fill="#8c2f2a"/>'),
+  note: I('<path d="M10 9l27-2 2 31-14 1-3-2-11 2zM15 17l17-1M15 23l18-1M16 29l11-1"/>'),
   key: I('<circle cx="14" cy="24" r="7"/><path d="M21 24h20M35 24v6M40 24v5"/>'),
 };
-const NAME = { torch: 'Torch', phone: 'Phone', match: 'Matches', candle: 'Candle', holder: 'Candle holder', battery: 'Batteries', glow: 'Glow stick', letter: 'Letter' };
+const NAME = { torch: 'Torch', phone: 'Phone', match: 'Matches', candle: 'Candle', holder: 'Candle holder', battery: 'Batteries', glow: 'Glow stick', letter: 'Letter', note: 'Note' };
 const mm = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+import { NOTES } from '../world/notes.js';
 export class Bag {
   constructor(g) { this.g = g; this.open = false; const e = this.el = document.createElement('div'); e.className = 'bag'; e.innerHTML = '<div class="hands"></div><div class="tiles"></div><p></p>'; g.ui.root.appendChild(e); [this.hands, this.tiles, this.foot] = e.children; this.cur = document.createElement('i'); this.cur.className = 'bagcur'; g.ui.root.appendChild(this.cur); this.x = this.y = 0; this.i = 0; this.sig = ''; }
   show(v) { if (this.open === v) return; this.open = v; this.el.classList.toggle('on', v); this.cur.classList.remove('on'); if (v) { if (this.g.gear.phoneUp) this.g.gear.stow('L'); this.sig = ''; this.fill(); const r = this.tiles.getBoundingClientRect(); this.x = r.left + 46; this.y = r.top + 46; this.i = 2; this.n0 = this.g.input.cn; this.free = false; this.mark(); this.g.ui.help('', 0); } }
   note(e) {
-    const g = this.g, S = g.S, T = g.C.torch, c = S.charge; if (e.k === 'torch') return T.kind === 'crank' ? c > .75 ? 'fully wound' : c > .4 ? 'half wound' : c > .1 ? 'running down' : 'nearly out' : c > .75 ? 'strong' : c > .4 ? 'good' : c > T.lowAt ? 'fading' : c > 0 ? 'nearly out' : 'dead'; if (e.k === 'phone') return `${S.photos.length} photo${S.photos.length === 1 ? '' : 's'}`; if (e.k === 'candle') return mm(e.t) + (e.holder ? ', in a holder' : ''); if (e.k === 'match' && e.t < g.bal.match.burn) return `${Math.ceil(e.t)} s left`; return ''; }
-  name(e) { return e.k === 'key' ? e.name : e.k === 'match' && e.t < this.g.bal.match.burn ? 'Used match' : NAME[e.k]; }
+    const g = this.g, S = g.S, T = g.C.torch, c = S.charge; if (e.k === 'torch') return T.kind === 'crank' ? c > .75 ? 'fully wound' : c > .4 ? 'half wound' : c > .1 ? 'running down' : 'nearly out' : c > .75 ? 'strong' : c > .4 ? 'good' : c > T.lowAt ? 'fading' : c > 0 ? 'nearly out' : 'dead'; if (e.k === 'phone') return `${S.photos.length} photo${S.photos.length === 1 ? '' : 's'}`; if (e.k === 'note') return NOTES.find(n => n.id === e.id).rows[0] + ' …'; if (e.k === 'candle') return mm(e.t) + (e.holder ? ', in a holder' : ''); if (e.k === 'match' && e.t < g.bal.match.burn) return `${Math.ceil(e.t)} s left`; return ''; }
+  name(e) { return e.k === 'key' ? e.name : e.k === 'note' && e.id === 'diary' ? 'Page' : e.k === 'match' && e.t < this.g.bal.match.burn ? 'Used match' : NAME[e.k]; }
   // what is shown, in order: right hand, left hand, then the pockets
   fill() {
     const G = this.g.gear, S = this.g.S, list = [{ hand: 'R', it: S.R }, { hand: 'L', it: S.L }, ...G.pockets().map(e => ({ e }))]; const html = q => { const e = q.it ?? q.e; return `<b class="${q.it?.lit || q.it?.k === 'torch' && S.torchOn ? 'lit' : ''}">${e ? ICON[e.k] : ''}${q.e?.n > 1 ? `<u>${q.e.n}</u>` : ''}</b><span>${e ? this.name(e) : 'Empty'}</span><small>${q.hand ? (q.hand === 'R' ? 'right hand' : 'left hand') : ''}${q.hand && e && this.note(e) ? ' · ' : ''}${e ? this.note(e) : ''}</small>`; };
     this.list = list; const h = list.map(html), sig = h.join('|'); if (sig === this.sig) return; this.sig = sig; this.hands.innerHTML = h.slice(0, 2).map(t => `<div class="it">${t}</div>`).join(''); this.tiles.innerHTML = h.slice(2).map(t => `<div class="it">${t}</div>`).join('') || '<em>Nothing in your pockets</em>'; this.cells = [...this.el.querySelectorAll('.it')]; this.i = Math.min(this.i, list.length - 1); this.mark(); this.boxes = null;
   }
-  mark() { this.cells?.forEach((c, i) => c.classList.toggle('sel', i === this.i)); const q = this.list?.[this.i], e = q?.it ?? q?.e; this.foot.textContent = !e ? 'Tab: close' : `${q.hand ? 'Click: put it away' : q.e?.k === 'phone' ? 'Click: look at it' : 'Click: take it in hand'} · G: drop it${q.e?.k === 'match' && !q.e.used ? ' (a box)' : ''} · Tab: close`; }
+  mark() { this.cells?.forEach((c, i) => c.classList.toggle('sel', i === this.i)); const q = this.list?.[this.i], e = q?.it ?? q?.e; this.foot.textContent = !e ? 'Tab: close' : `${q.hand ? 'Click: put it away' : q.e?.k === 'phone' ? 'Click: look at it' : q.e?.k === 'note' ? 'Click: read it' : 'Click: take it in hand'}${q.e?.k === 'note' ? '' : ' · G: drop it'}${q.e?.k === 'match' && !q.e.used ? ' (a box)' : ''} · Tab: close`; }
   // the pointer belongs to the game, so the inventory draws one of its own
   update(I) {
     if (I.pressed('Tab')) { this.show(!this.open); I.hit.delete('Tab'); } if (!this.open) return; this.fill(); const G = this.g.gear, W = this.g.vw, H = this.g.vh;
