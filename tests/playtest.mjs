@@ -11,6 +11,7 @@ try {
   await t.page.addScriptTag({ content: fs.readFileSync('tests/walker.js', 'utf8') });
   await J(id => { __game.begin(id); T.furnish(); T.wait(2); }, id); check('drive begins', await J(() => __game.mode === 'drive' && !__game.drive.stopped && __game.drive.far < .2));
   await leg('the drive plays by itself and gets them out', () => { let s = 0; while (__game.mode !== 'foot' && s < 90) { T.wait(1); s++; } if (__game.mode !== 'foot') throw Error('still ' + __game.mode); return s; });
+  if (process.env.LANTERN) await J(() => { __game.S.lantern = true; });
   await J(() => T.wait(2)); check('drizzle, no storm yet', await J(() => __game.wet > .2 && __game.wet < .6 && !__game.S.flags.storm)); if (process.env.SHOTS) await t.shot(`play-${id}-car`);
   await leg('walks the path to the house', () => T.walk(__game.trail.concat([[-3.6, 32], [-2, 25]])));
   await leg('front door to foyer', () => T.go(0, 15, 0)); await J(() => T.wait(6)); check('the storm has started', await J(() => __game.S.flags.storm === 1 && __game.wet > .8));
@@ -33,6 +34,7 @@ try {
   await leg('along the wall to the road', () => T.walk(__game.wayline.map(q => q.slice(0, 2)))); await J(() => __game.anomalies.by.dejavu.fetch()); await t.page.waitForFunction(() => __game.anomalies.by.dejavu.ghost, null, { timeout: 60000, polling: 500 });
   await leg('over the barrier', () => { const P = __game.player; P.yaw = Math.PI; P.pitch = -.4; T.wait(.2); T.hold('KeyE', .05); T.wait(4); if (!__game.S.flags.over || P.p.z < 124) throw Error('not over it, at ' + T.where()); return T.where(); });
   await leg('The Deja Vu comes and goes', () => { const D = __game.anomalies.by.dejavu; if (!D.on) throw Error('it is not there'); let s = 0; while (D.on && s < 45) { T.wait(1); s++; } if (D.on || !D.s.done) throw Error('it stays'); return [s, D.s.kind]; });
+  if (process.env.LANTERN) check('all of it by lantern', await J(() => __game.S.lantern === true));
   await leg('back to the car', () => T.walk([[26, 126], [20.6, 127.6]]));
   await leg('restarts it', () => { const g = __game, P = g.player; const c = g.car.group.position; const go = () => { const L = T.path(c.x - 1.7, c.z + .3) || T.path(c.x + .3, c.z - 1.7) || T.path(c.x, c.z + 1.8); if (L) T.walk(L); }; go(); for (let i = 0; i < 9 && g.mode === 'foot'; i++) { T.aim(g.carDoor().p); T.wait(.05); T.aim(g.carDoor().p); T.hold('KeyE', .05); T.wait(3); } if (g.mode === 'foot') throw Error('car did not start from ' + T.where() + ' tries ' + g.S.tries); return g.S.tries; }); await J(() => T.wait(14)); check('ends at the title', await J(() => __game.mode) === 'title');
 } catch (e) { if (!bad) check('ran to the end', false, e.message.slice(0, 200)); }

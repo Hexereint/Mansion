@@ -3,7 +3,7 @@ import * as THREE from 'three';
 export const NP = 7, NPS = 0;
 const v4 = n => Array.from({ length: n }, () => new THREE.Vector4());
 export const G = {}; for (const [k, v] of Object.entries({
-  uTP: new THREE.Vector3(), uTD: new THREE.Vector3(0, 0, -1), uTC: new THREE.Color(0, 0, 0), uTMax: 1, uTReach: 30, uMode: 0, uSNear: .1, uSFar: 40, uSTan: 1, uSM: Array.from({ length: 6 }, () => new THREE.Matrix4()), uTexel: 1 / 2048, tProf: null, tShadow: null, tGlass: null, tHead: null,
+  uTP: new THREE.Vector3(), uTD: new THREE.Vector3(0, 0, -1), uTC: new THREE.Color(0, 0, 0), uTMax: 1, uTReach: 30, uMode: 0, uSNear: .1, uSFar: 40, uSTan: 1, uSM: Array.from({ length: 6 }, () => new THREE.Matrix4()), uTexel: 1 / 2048, uGlass: 63, tProf: null, tShadow: null, tGlass: null, tHead: null,
   uDD: new THREE.Vector3(0, 1, 0), uDC: new THREE.Color(0, 0, 0), uDM: new THREE.Matrix4(), uDTexel: 1 / 2048, uDSoft: 1, uDOut: 1, tDir: null,
   uLQ: v4(NP), uLC: v4(NP), uQA: v4(NP * 2), uQB: v4(NP * 2), uBN: new THREE.Vector4(0, 1, 0, -1),
   tProbe: null, tRoom: null, uAmb: new THREE.Color(0, 0, 0), uHemS: new THREE.Color(0, 0, 0), uHemG: new THREE.Color(0, 0, 0), uFC: new THREE.Color(0, 0, 0), uFP: new THREE.Vector4(0, 0, 0, 5), uFogC: new THREE.Color(0, 0, 0), uFogD: 0,
@@ -11,7 +11,7 @@ export const G = {}; for (const [k, v] of Object.entries({
 })) G[k] = { value: v };
 export const LIGHT = `
 #define PI_ 3.14159265
-uniform vec3 uTP,uTD,uTC; uniform float uTMax,uTReach,uSNear,uSFar,uSTan,uMode,uTexel; uniform mat4 uSM[6]; uniform sampler2D tProf,tHead; uniform highp sampler2D tShadow; uniform sampler2D tGlass;
+uniform vec3 uTP,uTD,uTC; uniform float uTMax,uTReach,uSNear,uSFar,uSTan,uMode,uTexel; uniform mat4 uSM[6]; uniform int uGlass; uniform sampler2D tProf,tHead; uniform highp sampler2D tShadow; uniform sampler2D tGlass;
 uniform vec3 uDD,uDC; uniform mat4 uDM; uniform float uDTexel,uDSoft,uDOut; uniform highp sampler2D tDir;
 float ign_(vec2 p){ return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715)))); }
 // the beam uses one shadow picture; the lantern uses six, one per side, packed 3 x 2 in one texture
@@ -35,7 +35,7 @@ vec3 torchShadow(vec3 P,vec3 N,float ndl,vec2 fc){ int f=sface(P); vec3 c=sproj(
   for(int i=0;i<PCF;i++){ float r=sqrt((float(i)+.5)/float(PCF)),a=float(i)*2.39996; vec2 o=vec2(cos(a),sin(a))*r; o=vec2(o.x*cs-o.y*sn,o.x*sn+o.y*cs); s+=step(zr,sdepth(q.xy+o*pr,f)); } s/=float(PCF); s=mix(.30*exp(-(zr-zb)/.24),1.,s); }
   vec3 g=vec3(1.);
 #ifndef NOGLASS
-  { vec4 g0=texture(tGlass,satlas(q.xy,f)); float gd=g0.a<900.?max(zr-g0.a,0.):.1; float gr=clamp(rl*.6*gd/max(z-gd,.1)/(z*2.*uSTan),2.*uTexel,.02); g=vec3(0.); for(int i=0;i<8;i++){ float r=sqrt((float(i)+.5)/8.),a=float(i)*2.39996; vec2 o=vec2(cos(a),sin(a))*r; o=vec2(o.x*cs-o.y*sn,o.x*sn+o.y*cs); vec4 t=texture(tGlass,satlas(q.xy+o*gr,f)); g+=mix(vec3(1.),t.rgb,smoothstep(.004,.05,zr-t.a)); } g/=8.; }
+  if((uGlass>>f&1)==1){ vec4 g0=texture(tGlass,satlas(q.xy,f)); float gd=g0.a<900.?max(zr-g0.a,0.):.1; float gr=clamp(rl*.6*gd/max(z-gd,.1)/(z*2.*uSTan),2.*uTexel,.02); g=vec3(0.); for(int i=0;i<8;i++){ float r=sqrt((float(i)+.5)/8.),a=float(i)*2.39996; vec2 o=vec2(cos(a),sin(a))*r; o=vec2(o.x*cs-o.y*sn,o.x*sn+o.y*cs); vec4 t=texture(tGlass,satlas(q.xy+o*gr,f)); g+=mix(vec3(1.),t.rgb,smoothstep(.004,.05,zr-t.a)); } g/=8.; }
 #endif
   return s*g; }
 // the far light. beyond its picture it counts as open outdoors and shut indoors

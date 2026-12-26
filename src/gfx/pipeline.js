@@ -8,7 +8,7 @@ import { Bounce } from './bounce.js';
 const V = 'out vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }', H = 'precision highp float; precision highp sampler2D; in vec2 vUv; layout(location=0) out vec4 o;\n';
 const fs = (u, f, d = {}) => new FullScreenQuad(new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: Object.fromEntries(Object.entries(u).map(([k, v]) => [k, v?.value !== undefined && v.constructor === Object ? v : { value: v }])), defines: d, vertexShader: V, fragmentShader: H + f, depthTest: false, depthWrite: false }));
 export const QUALITY = { high: { shadow: 2048, dir: 2048, samples: [16, 40], msaa: 4, ao: 14, tex: 1, max: 1, air: 12, gi: 1 }, medium: { shadow: 1536, dir: 2048, samples: [10, 20], msaa: 2, ao: 9, tex: 1, max: 1, air: 10, gi: 1 }, low: { shadow: 1024, dir: 1024, samples: [6, 8], msaa: 0, ao: 6, tex: .5, max: .8, air: 6, gi: 2 } };
-const FACE = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]], S = new THREE.Vector3();
+const FACE = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]], S = new THREE.Vector3(), FR = new THREE.Frustum(), PV = new THREE.Matrix4();
 export class Pipeline {
   constructor(r, q) {
     this.r = r; this.q = q; this.scale = q.max; r.autoClear = true; r.setClearColor(0, 1); r.info.autoReset = false; this.bounce = new Bounce(r); this.plain = new Set(); this.fr = 0;
@@ -51,15 +51,26 @@ export class Pipeline {
   }
   // the far light covers a square round a point; steps of one texel keep its shadows from crawling
   sun(d, at, half) { const c = this.dcam; if (c.right !== half) { c.left = c.bottom = -half; c.right = c.top = half; c.updateProjectionMatrix(); } const st = half * 2 / this.q.dir * 8; S.set(Math.round(at.x / st) * st, Math.round(at.y / st) * st, Math.round(at.z / st) * st); c.position.copy(S).addScaledVector(d, 75); c.up.set(0, Math.abs(d.y) > .97 ? 0 : 1, Math.abs(d.y) > .97 ? 1 : 0); c.lookAt(S); c.updateMatrixWorld(); G.uDD.value.copy(d); G.uDM.value.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse); G.uDSoft.value = this.q.dir / 2048 * 26 / half * .5; }
+  // What can stand in the torch's light: one walk through the scene, and every side of the shadow picture is drawn from this list. Drawing
+  // from the scene itself walks all of it for every side, twelve times with the lantern, and that took longer than everything else together.
+  // A caster is listed without what hangs below it: three.js goes on from there by itself.
+  casters(scene, inside) {
+    const C = this.cams[0], at = C.position, far = C.far * (this.mode === 1 ? 1 : Math.sqrt(1 + 2 * G.uSTan.value ** 2)), solid = 8 | (inside ? 0 : 16), A = this.flat ??= [new THREE.Scene(), new THREE.Scene()]; for (const q of A) { q.matrixWorldAutoUpdate = q.matrixAutoUpdate = false; q.fog = scene.fog; q.environment = scene.environment; q.children.length = 0; }
+    const near = o => { if (!o.frustumCulled || !o.geometry) return true; let b; if (o.boundingSphere !== undefined) { if (!o.boundingSphere) o.computeBoundingSphere(); b = o.boundingSphere; } else { if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); b = o.geometry.boundingSphere; } S.copy(b.center).applyMatrix4(o.matrixWorld); const r = far + b.radius * o.matrixWorld.getMaxScaleOnAxis(); return S.distanceToSquared(at) < r * r; };
+    const walk = (o, a, b) => { if (!o.visible) return; const m = o.layers.mask; if (o.isMesh || o.isPoints || o.isLine) { if (a && m & solid && near(o)) { A[0].children.push(o); a = false; } if (b && m & 4 && near(o)) { A[1].children.push(o); b = false; } if (!a && !b) return; } for (const c of o.children) walk(c, a, b); }; walk(scene, true, true); return A;
+  }
   shadows(scene, inside) {
+    const L = this.casters(scene, inside); let sides = 0; // the sides with any glass in them: nowhere else is it looked up
+    for (let i = 0; i < (this.mode === 1 ? 6 : 1); i++) { const c = this.cams[i]; FR.setFromProjectionMatrix(PV.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse)); if (L[1].children.some(o => o.children.length || !o.frustumCulled || FR.intersectsObject(o))) sides |= 1 << i; } G.uGlass.value = sides;
     const r = this.r, gl = r.getContext(), omni = this.mode === 1, n = omni ? 6 : 1; for (const [rt, m, layer] of [[omni ? this.cube : this.shadow, null, 3], [omni ? this.cubeG : this.shadowG, this.glassM, 2]]) {
-      const w = rt.width / (n > 1 ? 3 : 1), h = rt.height / (n > 1 ? 2 : 1); r.autoClear = false; rt.viewport.set(0, 0, rt.width, rt.height); rt.scissorTest = false; r.setRenderTarget(rt); if (layer === 3) r.clear(); else { r.state.buffers.color.setMask(true); gl.clearBufferfv(gl.COLOR, 0, [1, 1, 1, 1000]); }
-      scene.overrideMaterial = m; for (let i = 0; i < n; i++) { rt.viewport.set(i % 3 * w, (i / 3 | 0) * h, w, h); rt.scissor.copy(rt.viewport); rt.scissorTest = n > 1; const c = this.cams[i]; c.layers.set(layer); if (layer === 3 && !inside) c.layers.enable(4); r.setRenderTarget(rt); r.render(scene, c); } r.autoClear = true;
-    } scene.overrideMaterial = null;
+      const from = L[layer === 3 ? 0 : 1];       const w = rt.width / (n > 1 ? 3 : 1), h = rt.height / (n > 1 ? 2 : 1); r.autoClear = false; rt.viewport.set(0, 0, rt.width, rt.height); rt.scissorTest = false; r.setRenderTarget(rt); if (layer === 3) r.clear(); else { r.state.buffers.color.setMask(true); gl.clearBufferfv(gl.COLOR, 0, [1, 1, 1, 1000]); }
+      from.overrideMaterial = m; if (from.children.length) for (let i = 0; i < n; i++) { rt.viewport.set(i % 3 * w, (i / 3 | 0) * h, w, h); rt.scissor.copy(rt.viewport); rt.scissorTest = n > 1; const c = this.cams[i]; c.layers.set(layer); if (layer === 3 && !inside) c.layers.enable(4); r.setRenderTarget(rt); r.render(from, c); } r.autoClear = true;
+    }
   }
   // o: inside, torch (is it lit), far (draw the far shadow again), bounce
   pi = new THREE.Matrix4();
-  render(scene, cam, o, dt) {
+  render(scene, cam, o, dt) { const was = scene.matrixWorldAutoUpdate; if (was) scene.updateMatrixWorld(); scene.matrixWorldAutoUpdate = false; /* once a picture is enough: nothing moves while it is drawn */ try { this.paint(scene, cam, o, dt); } finally { scene.matrixWorldAutoUpdate = was; } }
+  paint(scene, cam, o, dt) {
     const r = this.r; this.fr++; r.info.reset(); const pass = (q, t) => { r.setRenderTarget(t); q.render(r); }; const L = cam.layers.mask; this.bare(true); G.uRes.value.set(this.main.width, this.main.height);
     if (o.torch) this.shadows(scene, o.inside); if (o.far) { this.dcam.layers.set(3); if (!o.inside) this.dcam.layers.enable(4); o.wide?.(true); r.setRenderTarget(this.dir); r.clear(); r.render(scene, this.dcam); o.wide?.(false); }
     const far = cam.far; cam.far = 28; cam.updateProjectionMatrix(); cam.layers.set(1); r.setRenderTarget(this.pre); r.clear(); r.render(scene, cam); cam.layers.mask = L; // corner shading only matters close by

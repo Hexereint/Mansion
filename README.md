@@ -100,6 +100,7 @@ node tests/rooms.mjs                  # every room is furnished the same, whatev
 node tests/notes.mjs                  # the seven notes: in place in every game, the exact words, and kept by whoever takes them
 node tests/marks.mjs                  # the writing on the lift, the lines of chalk (never where something lies), the jacket and the cross
 node tests/lift.mjs                   # the lift: its two keys, calls, rides, deaths and reloads at any moment, saves from when there were stairs
+node tests/lantern.mjs               # the lantern: its shadows, drawn the quick way and the thorough way, are the same (LANTERN=1 node tests/playtest.mjs rationalist plays by it)
 node tests/outside.mjs                # pebbles and the hand at the windows
 node tests/screen.mjs                 # goals, hints, the dot, the front door that jams, the deep creaks
 node tests/reach.mjs                  # nothing is taken through a wall, a shut door or a floor
