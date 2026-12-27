@@ -60,12 +60,12 @@ All distances and times are in `data/balance.json` under `anomalies`.
 - From the debug menu the player stands in the car on 6 with the way down awake; press 1.
 - The Silhouette keeps 5.5 m away from the lift, so that the two are never taken for each other.
 
-## The notes, the writing beside the lift and the lines of chalk
+## The notes, the writing beside the lift and the floor plans
 
 - `data/notes.json` holds their words, places and torn outlines; `tools/bake/notes.py` writes them by hand (both hands are drawn stroke by stroke, no font). Run it after changing the words. `src/world/notes.js` lays them out and shows them.
 - They lie in the same places in every game; three are stuck in the grilles (`gate` in the file), on the side one is locked out on. Whoever takes one keeps it, through a death and a reload, and reads it again out of the inventory. Reading stops nothing. E, Escape, a click, two steps, or anything happening to the player puts the paper away.
-- What is written on the wall beside the lift on floors 4 and 6 is under `scrawls` in the same file; the same script turns it into strokes (`data/scrawls.json`). `src/world/scrawl.js` draws them, and the lines of chalk.
-- A line of chalk across a door means: searched, nothing there. The list `SEARCHED` in `scrawl.js` may only hold rooms with one door, no drawers and nothing to take; where a key to a supply room lies in one of them, that game has no line there. `node tests/marks.mjs` checks it.
+- What is written on the wall beside the lift on floors 4 and 6 is under `scrawls` in the same file; the same script turns it into strokes (`data/scrawls.json`). `src/world/scrawl.js` draws them.
+- An old floor plan is bolted to the wall at every way into a stairwell (`src/world/plans.js`), with a brass pin where one stands. It can be looked at from close by and not taken, and is in no save. `tools/bake/plans.py` draws them out of `data/layout.json`: run it after a change to the layout. The names of the rooms that always hold a key, of the supply rooms, the Electrical room and the Broken chamber are worn away.
 - `src/world/kev.js` makes the jacket over the key in the Cloak room and the cross over the key in the Vestry.
 - The other letters in the house have no words: they are only counted in the inventory.
 

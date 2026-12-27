@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { Geo } from '../gfx/geo.js';
 import { MAT } from '../gfx/material.js';
 import { LV, CH } from './plan.js';
+import { digit } from './lift.js';
 const TAU = Math.PI * 2, IRON = ['castiron', 0x5a5c5c], CAB = ['metal', 0x5c665e], CU = ['copper', 0xd8a080], WHITE = ['ceramic', 0xd8d4c8];
 const out = (b, x, y, z, f) => { b.push(x, y, z, 0, Math.PI / 2); f(); b.pop(); }; // what is turned then stands out from the wall
 // a cartridge fuse in its clips, lying along x
@@ -25,6 +26,16 @@ function box(b, R, w, h, y, rows, n, kind) {
 const meter = (b, x, y) => { b.mat('plain', 0x1c1a18); b.box(x, y, .055, .19, .25, .11, { b: .012 }); dial(b, x, y + .155, .108, .072); b.mat('plain', 0x14110f); b.box(x, y + .13, .1395, .065, .016, .0008, { b: 0 }); b.mat('metal', 0x8a8a84); b.box(x, y + .035, .113, .10, .022, .004, { b: .001 }); };
 // the insulator on top of the transformer
 const bush = (b, x, y, z) => { b.mat('ceramic', 0x6a4030); b.lathe(x, y, z, [[.05, 0], [.05, .02], [.028, .03], [.048, .06], [.026, .07], [.044, .10], [.024, .11], [.040, .14], [.018, .16], [0, .16]], 16); b.mat(...CU); b.cyl(x, y + .16, z, .010, .008, .05, 8); };
+// The light breakers, on the wall to the right of the board: one for each floor, big black handles that stand up when they are in and hang
+// down when they are out, with a red flag beneath each that is out
+function breakers(H, s, b, x1, y, z, P) {
+  const n = 6, U = .135, at = i => (i - (n - 1) / 2) * U, w = n * U + .12; b.push(x1, y + 1.44, z, -Math.PI / 2); b.mat(...CAB); b.box(0, -.30, .020, w, .60, .040, { b: .006 }); b.mat('metal', 0x3c443e); b.box(0, -.255, .044, w - .07, .51, .012, { b: .003 }); b.mat('brass', 0xb09868); for (const e of [-1, 1]) for (const v of [-.275, .275]) out(b, e * (w / 2 - .022), v, .040, () => b.lathe(0, 0, 0, [[.010, 0], [.009, .005], [0, .007]], 6));
+  b.mat('plain', 0xb8301f); b.box(0, .218, .0505, w - .16, .012, .001, { b: 0 }); for (let i = 0; i < n; i++) { const x = at(i); b.mat('plain', 0x100e0d); b.box(x, -.105, .058, .098, .225, .030, { b: .004 }); b.mat('plain', 0x060505); b.box(x, -.075, .0735, .030, .165, .001, { b: 0 }); b.mat('plain', 0xc8bc98); b.box(x, .150, .0508, .060, .050, .0015, { b: 0 }); b.mat('plain', 0x1a1612); b.push(x, .175, .0524, 0, 0, 0, .55); digit(b, i + 1, 0, -.055, 0); b.pop(); b.mat('plain', 0x2a2826); b.box(x, -.205, .052, .070, .050, .006, { b: .001 }); }
+  pipe(b, -.2, .30, CH(s.f) - 1.44, .03, .016); pipe(b, .2, .30, CH(s.f) - 1.44, .03, .016); b.pop(); H.solidBox(x1 - .13, z - w / 2, x1, z + w / 2, y + 1.1, y + 1.76);
+  const put = (g, v, d, i, o) => { const m = g.mesh(MAT.std, o); m.rotation.order = 'YXZ'; m.position.set(x1 - d, y + 1.44 + v, z + at(i)); m.rotation.y = -Math.PI / 2; m.updateMatrixWorld(true); s.g.add(m); return m; }, levers = [], flags = [];
+  for (let i = 0; i < n; i++) { const g = new Geo(s.id); g.mat('plain', 0x181513); g.box(0, -.010, .036, .022, .020, .072, { b: .003 }); g.mat('plain', 0xd8d0bc); g.box(0, -.014, .078, .052, .028, .020, { b: .005 }); levers.push(put(g, .008, .070, i, { dynamic: true })); const f = new Geo(s.id); f.mat('plain', 0xd03020); f.box(0, -.018, 0, .056, .036, .003, { b: 0 }); flags.push(put(f, -.180, .0605, i, { dynamic: true, cast: false })); }
+  const p = new THREE.Vector3(x1 - .10, y + 1.44, z); H.T.push({ sp: [s.id], p, r: 2.1, a: .80, breakers: 1, on: () => P.tripped && !P.mending, label: 'Reset the light breakers', act: () => P.mend() }); return { at: p, levers, flags };
+}
 export function* electric(H, s, R, c, q) {
   const y = LV[s.f], h = CH(s.f), [x0, z0, x1, z1] = q, cx = (x0 + x1) / 2, b = H.geo(s, cx, z0), at = (x, z, ry, f) => { b.push(x, y, z, ry); f(); b.pop(); };
   // -------------------------------------------------------------- the switchboard
@@ -43,8 +54,8 @@ export function* electric(H, s, R, c, q) {
   const L = new Geo(s.id); L.mat(...CU); for (const e of [-1, 1]) { L.box(e * .10, -.05, 0, .044, .58, .018, { b: .003 }); } L.mat(...IRON); L.tube([-.18, 0, 0], [.18, 0, 0], .016, .016, 10); L.box(0, .47, 0, .30, .065, .055, { b: .008 }); L.tube([0, .52, 0], [0, .62, 0], .022, .020, 12); L.mat('plain', 0x8a1c12); L.lathe(0, .60, 0, [[.020, 0], [.036, .012], [.030, .05], [.038, .12], [.037, .19], [.024, .235], [0, .245]], 20);
   const lever = L.mesh(MAT.std, { dynamic: true }); lever.position.set(cx, y + 1.175, z0 + Z + .075); lever.updateMatrixWorld(true); s.g.add(lever);
   const needles = [[-1.0, .125], [0, .145], [1.0, .125]].map(([x, r]) => { const n = new Geo(s.id); n.mat('plain', 0x14100c); n.box(0, -.012, 0, .0028, r * .78, .0012, { b: 0 }); n.ball(0, 0, 0, .006, 8); const m = n.mesh(MAT.std, { dynamic: true, cast: false }); m.position.set(cx + x, y + 2.02, z0 + Z + .034); m.rotation.z = .95; m.updateMatrixWorld(true); s.g.add(m); return m; });
-  const pilots = [[-.33, 0xff5030], [.33, 0x58ff80]].map(([x, col]) => { const g = new Geo(s.id), m = MAT.glow(); m.emissiveIntensity = 0; g.mat('plain', col); g.push(cx + x, y + 2.05, z0 + Z + .006); g.ball(0, 0, 0, .020, 12); g.pop(); const o = g.mesh(m, { cast: false, thin: 1 }); o.updateMatrixWorld(); s.g.add(o); return m; });
-  const p = new THREE.Vector3(cx, y + 1.25, z0 + .62), P = H.power; P.parts = { s, lever, needles, pilots, at: p }; H.T.push({ sp: [s.id], p, r: 2.3, a: .80, lever: 1, label: () => P.on ? 'Push the lever up' : 'Pull the lever', act: () => P.pull() }); H.emit.push({ k: 'fridge', p, s: s.id, v: .55, on: () => P.on }); yield;
+  const pilots = [[-.33, 0xff5030], [.33, 0x58ff80]].map(([x, col]) => { const g = new Geo(s.id), m = MAT.glow(); m.emissiveIntensity = 0; m.red = x < 0; g.mat('plain', col); g.push(cx + x, y + 2.05, z0 + Z + .006); g.ball(0, 0, 0, .020, 12); g.pop(); const o = g.mesh(m, { cast: false, thin: 1 }); o.updateMatrixWorld(); s.g.add(o); return m; });
+  const p = new THREE.Vector3(cx, y + 1.25, z0 + .62), P = H.power; P.parts = { s, lever, needles, pilots, at: p }; H.T.push({ sp: [s.id], p, r: 2.3, a: .80, lever: 1, label: () => P.on ? 'Push the lever up' : 'Pull the lever', act: () => P.pull() }); H.emit.push({ k: 'fridge', p, s: s.id, v: .55, on: () => P.live }); yield; P.parts.brk = breakers(H, s, b, x1, y, z0 + 1.42, P); yield;
   // -------------------------------------------------------------- fuse boxes and meters, on the corridor side
   const W = (z, f) => at(x0, z, Math.PI / 2, f); let k = 0;
   for (const [z, w, hh, v, rows, n, kind] of [[z0 + 1.35, .62, .80, 1.05, 4, 6, 'plug'], [z0 + 2.85, .78, .95, .95, 6, 5, ''], [z0 + 5.35, .62, .80, 1.05, 4, 6, 'plug']]) { W(z, () => { box(b, R, w, hh, v, rows, n, kind); for (const o of [-.18, 0, .18]) pipe(b, o * w / .62, v + hh, h, .05); if (k++ === 1) for (const o of [-.2, .2]) pipe(b, o, 0, v, .05); }); H.solidBox(x0, z - w / 2 - .06, x0 + .17, z + w / 2, y + v, y + v + hh); yield; }

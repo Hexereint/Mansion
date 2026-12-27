@@ -143,6 +143,8 @@ const FAMILY = 'hole1 hole2 hole3 hole4 ink1 ink2 ink3 lead1 lead2 lead3 kin1 ki
 def('stain', 1, .8, cv((g, r) => { fill(g, 0x1c2430); const C = [0x6a2018, 0x2c4a6a, 0x8a6a20, 0x2f5a3a, 0x5a3a6a]; for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) { g.fillStyle = css(r.pick(C)); g.beginPath(); const x = i * 32, y = j * 32; g.moveTo(x + 16, y + 2); g.lineTo(x + 30, y + 16); g.lineTo(x + 16, y + 30); g.lineTo(x + 2, y + 16); g.fill(); } }));
 // the notes, written by tools/bake/notes.py
 for (const [n, c] of [['kev1', 0xcfc8b2], ['kev2', 0xa8905e], ['kev3', 0xc8c2b2], ['diary', 0xc4b48e], ['jacket', 0xcfc8b2], ['baby', 0xa8905e], ['cross', 0xc8c2b2]]) def('nt_' + n, 1, .9, cv(g => fill(g, c)));
+// the floor plans on the walls, drawn by tools/bake/plans.py
+for (let f = 0; f < 6; f++) def('pl_' + f, 1, .9, cv(g => fill(g, 0xb8a47c)));
 defs.forEach((d, i) => LAYERS[i] = { name: d.name, tile: d.tile, rough: d.rough, grain: !!d.grain });
 
 // the drawn pictures at a larger size, for tools/bake

@@ -9,7 +9,7 @@ import { MAT } from '../gfx/material.js';
 import { LV } from './plan.js';
 export const NOTES = data.notes;
 export class Notes {
-  constructor(H) { this.H = H; this.g = H.g; this.done = new Set(); this.open = null; const e = this.el = document.createElement('div'); e.className = 'paper'; e.innerHTML = '<img alt=""><small></small>'; this.g.ui.root.appendChild(e); [this.img, this.foot] = e.children; }
+  constructor(H) { this.H = H; this.g = H.g; this.done = new Set(); this.open = null; const e = this.el = document.createElement('div'); e.className = 'paper'; e.innerHTML = '<img alt=""><small></small>'; this.g.ui.root.appendChild(e); [this.img, this.foot] = e.children; const p = this.wall = document.createElement('div'); p.className = 'paper bolted'; p.innerHTML = '<div><img alt=""><i></i></div>'; this.g.ui.root.appendChild(p); }
   built(s) { for (const n of NOTES) if (n.in && !this.done.has(n) && (s.hall ? 'hall' : s.name) === n.in.slice(2) && s.f === +n.in[0]) this.place(n, s); }
   place(n, s) {
     this.done.add(n); const [x, h, z] = n.at, y = LV[s.f] + h, b = new Geo(s.id); b.push(x, y, z, n.ry); this.sheet(b, n); b.pop(); const m = b.mesh(MAT.dbl); m.updateMatrixWorld(); s.g.add(m); this.entry(n, m, s.id, new THREE.Vector3(x, y + .02, z));
@@ -32,7 +32,9 @@ export class Notes {
   // the last one that was found, held up again. For those who have no phone it is what Q does
   again() { const S = this.g.S, id = S.lastNote ?? Object.keys(S.read || {}).at(-1), n = NOTES.find(n => n.id === id); if (n) this.read(n); return !!n; }
   read(n) { const g = this.g; if (this.open === n) return; const first = !Object.keys(g.S.read ??= {}).length; this.open = n; g.S.read[n.id] = 1; g.S.lastNote = n.id; this.img.src = `t/nt_${n.id}_c.webp`; this.img.alt = n.text; this.img.style.clipPath = `polygon(${n.out.map(([u, v]) => `${(u * 100).toFixed(1)}% ${(v * 100).toFixed(1)}%`).join()})`; this.foot.textContent = first ? 'E: put it away' : ''; this.el.classList.add('on'); this.at = g.player.p.clone(); g.audio.play('pick', null, .35); }
-  close(quiet) { if (!this.open) return; this.open = null; this.el.classList.remove('on'); if (!quiet) this.g.audio.play('pick', null, .2); }
+  // what hangs on a wall is only looked at from closer by: it goes into no inventory and no save
+  look(p) { if (this.open === p) return; this.close(true); this.open = p; const [i, o] = this.wall.firstChild.children; i.src = `t/pl_${p.f}_c.webp`; i.alt = `Floor plan, floor ${p.f + 1}`; for (const [k, v] of [['left', p.at[0]], ['top', p.at[1]]]) o.style[k] = `calc(14px + (100% - 28px) * ${v + .5})`; this.wall.classList.add('on'); this.at = this.g.player.p.clone(); }
+  close(quiet) { if (!this.open) return; const wall = this.open.stair; this.open = null; this.el.classList.remove('on'); this.wall.classList.remove('on'); if (wall) return; if (!quiet) this.g.audio.play('pick', null, .2); }
   // before the player's own keys are looked at. The key that puts it down does nothing else
   update(I) {
     if (!this.open) return; const g = this.g; if (g.mode !== 'foot' || g.anomalies.dying || g.climb || !g.house.active) return this.close(true);
