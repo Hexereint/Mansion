@@ -55,7 +55,7 @@ All distances and times are in `data/balance.json` under `anomalies`.
 
 ## Elevator Presence (22)
 
-- `src/anomalies/presence.js`. On the first ride from floor 6 down to 1 in every game the lamp of the car fails again and again (`burn`, `dark`: seconds between and of each failure). On floor 3 a shadow with red eyes stands a couple of steps from the gate (`away`) and watches the player go by; its head follows them. It does nothing else, and nobody is there for whoever goes back.
+- `src/anomalies/presence.js`. On the first ride from floor 6 down to 1 in every game the lamp of the car fails again and again (`burn`, `dark`: seconds between and of each failure). On floor 3 a shadow with red eyes stands a couple of steps from the gate (`away`) and watches the player go by; its head follows them. It has no surface: `src/anomalies/smoke.js` hangs a black fog round the bones of the figure, which streams up, is torn in strips and changes its shape many times a second, with an edge of static (`wild`: how far it strays, `grain`: how much static). Only the eyes keep still. It does nothing else, and nobody is there for whoever goes back.
 - No other ride has it. A ride that a death breaks off does not count, and it plays on the next one.
 - From the debug menu the player stands in the car on 6 with the way down awake; press 1.
 - The Silhouette keeps 5.5 m away from the lift, so that the two are never taken for each other.

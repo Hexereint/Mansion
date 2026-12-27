@@ -242,8 +242,8 @@
       "after": 1200, "steady": 9, "hold": 9, "from": 0.98, "to": 1.28, "core": 0.72, "wall": 0, "grey": 0.012, "cover": 0.86, "speed": 0.55, "nearest": 1.5, "time": 9, "every": [90, 240]
     },
     "presence": {
-      "_about": "away: how far from the gate of the lift it stands, in metres, aside: and how far to the right. turn: how fast its head follows. grey, cover: as with the peripheral. eye: where its eyes are, above and before the joint of the head. The lamp in the car: out: how likely it goes out altogether and does not only sink, burn and dark: for how many seconds it then burns and does not.",
-      "away": 1.75, "aside": 0.12, "turn": 9, "grey": 0.003, "cover": 0.97, "eye": [0.062, 0.146], "out": 0.55, "burn": [0.12, 0.75], "dark": [0.08, 0.42]
+      "_about": "away: how far from the gate of the lift it stands, in metres, aside: and how far to the right. turn: how fast its head follows. grey: how light its smoke is, 0 is black. cover: how much it hides. wild: how far the smoke strays from the figure. grain: how much of its edge is static. eye: where its eyes are, above and before the joint of the head. The lamp in the car: out: how likely it goes out altogether and does not only sink, burn and dark: for how many seconds it then burns and does not.",
+      "away": 1.75, "aside": 0.12, "turn": 9, "grey": 0.004, "cover": 0.98, "wild": 1, "grain": 1, "eye": [0.062, 0.146], "out": 0.55, "burn": [0.12, 0.75], "dark": [0.08, 0.42]
     },
     "rocking": {
       "_about": "swing: how far it tips, in radians, seen from beyond far metres. still: at this distance it has stopped. settle: how fast it runs down. period: seconds for once back and forth.",
