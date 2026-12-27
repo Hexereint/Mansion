@@ -160,7 +160,9 @@ export class Lift {
   // the lamp burns while the lift is wanted, moves or has just stopped, and while somebody stands in it. With a fault in it (Elevator
   // Presence) it does what it likes
   light(dt, P) { const l = this.lamp, used = this.phase === 'wait' ? this.t < .3 : !!this.phase; this.linger = used || this.holds(P, this.near) && this.runs(this.near) ? this.v.linger : Math.max(0, this.linger - dt); l.on = this.linger > 0; l.power = this.v.lamp * Math.max(.0005, this.fault?.k ?? 1); l.glowPower = 1.5 * (this.fault?.k ?? 1); }
-  update(dt, P) {
+  // before the torch and the player, or the torch would for one picture light the floor they have just left
+  first(dt, P) { if (this.H.active) { this.update(dt, P); this.moved = 1; } }
+  update(dt, P) { if (this.moved) { this.moved = 0; return; }
     const g = this.g, S = g.S, A = g.audio; this.light(dt, P); if (!this.phase) return this.hum(0, P); const from = this.here, d = this.D[from], p = v3(d.x, d.y + 1.2, d.z - 1);
     if (this.phase === 'wait') { if ((this.t -= dt) > 0) return; if (this.to === from) { this.phase = null; return this.open(from); } this.phase = 'shut'; this.t = 0; if (d.t) { d.t = 0; A.play('grille', p, .55); } return; }
     if (this.phase === 'shut') { // it does not shut on anybody

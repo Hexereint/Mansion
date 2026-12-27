@@ -156,7 +156,7 @@ export class Game {
     if (D.x < 340 && !D.dead) this.say('drive_mid', { once: true }); if (D.x < 145 && !D.dead) this.say('drive_straight', { once: true }); if (D.still > this.bal.drive.stay && (H.floorDone >= 1 || D.still > this.bal.drive.stay + 7) && !this.leaving || I.pressed('Space', 'Enter', 'KeyE') && !this.leaving) { this.leaving = 1; if (!D.stopped) { this.ui.clear(); this.hazard.on = true; } this.getOut(); }
   }
   footFrame(dt) { U.uLod.value = .72;
-    const I = this.input, P = this.player, S = this.S; S.t += dt; this.house?.notes?.update(I); this.bag.update(I, dt); const slow = this.gear.update(dt, I, P); if (this.climb) { this.climbFrame(dt); this.house?.update?.(dt, P); return this.body.update(dt, P); } if (this.lie > 0) { this.lie = Math.max(0, this.lie - dt * .55); const k = smooth(0, 1, this.lie); P.lift = k * (this.C.eye - .32); P.roll = k * .5; } else { P.lift = 0; P.roll = 0; } P.update(dt, I, slow * (1 - .7 * this.lie)); this.house?.update?.(dt, P); this.body.update(dt, P); this.use(I); this.fear(dt); this.story(dt);
+    const I = this.input, P = this.player, S = this.S; S.t += dt; this.house?.notes?.update(I); this.bag.update(I, dt); this.house?.lift?.first(dt, P); const slow = this.gear.update(dt, I, P); if (this.climb) { this.climbFrame(dt); this.house?.update?.(dt, P); return this.body.update(dt, P); } if (this.lie > 0) { this.lie = Math.max(0, this.lie - dt * .55); const k = smooth(0, 1, this.lie); P.lift = k * (this.C.eye - .32); P.roll = k * .5; } else { P.lift = 0; P.roll = 0; } P.update(dt, I, slow * (1 - .7 * this.lie)); this.house?.update?.(dt, P); this.body.update(dt, P); this.use(I); this.fear(dt); this.story(dt);
   }
   // what the player is looking at and could put a hand to, or nothing
   aim() {
