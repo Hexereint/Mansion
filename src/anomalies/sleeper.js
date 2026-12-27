@@ -23,7 +23,7 @@ export class Sleeper extends Anomaly {
   // something of the player's has hit something else (world/loose.js). l: how loud. One thing counts once until it lies still, however often it bounces
   thud(d, l) { if (l < this.v.faint || d.heardT > this.g.time - 1.6) return; const k = this.reach(d.p, d.space) * this.v.loud * clamp(l / .2, .4, 1); if (k > .05) { d.heardT = this.g.time; this.noise(k, 'thud', true); } }
   slammed(d) { const k = d.spaces.includes(this.r.id) ? 1 : this.reach(d); if (k) this.noise(k * this.v.loud, 'slam', true); }
-  listen(dt, P) { const v = this.v, k = this.reach(P.p, P.space); if (!k) return; if (P.running && P.speed > 1) this.noise(v.run * k * dt, 'run'); if (this.g.gear.cranking) this.noise(v.wind * k * dt, 'wind'); }
+  listen(dt, P) { const v = this.v, k = this.reach(P.p, P.space); if (!k) return; if (P.running && P.speed > 1) this.noise(v.run * k * dt, 'run'); if (this.g.gear.winding) this.noise(v.wind * k * dt, 'wind'); }
   breathe(dt) { // slow and even while she sleeps well; short, uneven and then held as she comes up
     const v = this.v, u = 1 - clamp(this.sleep), rate = 1 / (v.breath * (1 - .5 * u)), o = this.br; this.br += dt * rate; const f = this.br % 1, lift = f < .42 ? smooth(0, .42, f) : 1 - smooth(.42, .95, f); this.chest = damp(this.chest ?? 0, lift, 9, dt); if (Math.floor(o) !== Math.floor(this.br) && !(u > .82)) this.kit.play('sleepIn', this.head, .55 + u * .5, { r: 1 + u * .25, ref: 1 }); if (u > .82 && !this.held) { this.held = true; this.kit.play('halt', this.head, .9, { ref: 1, vary: 0 }); } else if (u < .7) this.held = false; // and then nothing
   }

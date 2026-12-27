@@ -44,8 +44,8 @@
       "torch": {
         "kind": "crank",
         "flicker": 0.03,
-        "charge": 45,
-        "refill": 15,
+        "charge": 210,
+        "refill": 30,
         "crankSpeed": 0.5,
         "lowAt": 0.15,
         "reach": 17,
