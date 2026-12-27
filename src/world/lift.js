@@ -23,7 +23,7 @@ const DG = [[[-1, 1], [1, 1], [1, -1], [-1, -1], [-1, 1]], [[-.4, .7], [.2, 1], 
 // a numeral in brass wire
 export const digit = (b, n, x, y, z) => b.path(DG[n].map(([u, v]) => [x + u * .018, y + .055 + v * .034, z]), .0045, 4);
 const small = (b, n, x, y, z, k) => { b.push(x, y, z, 0, 0, 0, k); digit(b, n, 0, -.055, 0); b.pop(); };
-const turnOf = at => lerp(Math.PI - .22, .22, at / 5), DIAL = .15, IRON = ['castiron', 0x1b1a19], BRASS = ['brass', 0xc0a870];
+const turnOf = at => lerp(Math.PI - .22, .22, at / 5), DIAL = .15, BACK = .020, IRON = ['castiron', 0x1b1a19], BRASS = ['brass', 0xc0a870], PLATE = ['brass', 0x54473a];
 // how far along it is after t seconds of a ride of `d` metres at `v` metres a second, that takes `a` seconds to get going and as long to stop
 const along = (t, d, v, a) => { const n = d / v + a; t = clamp(t, 0, n); return t < a ? v * t * t / (2 * a) : t > n - a ? d - v * (n - t) ** 2 / (2 * a) : v * (t - a / 2); };
 export class Lift {
@@ -83,7 +83,7 @@ export class Lift {
   hole(b, x, y, z) { b.push(x, y, z, 0, Math.PI / 2); b.mat('brass', 0xe0cc98); b.lathe(0, 0, 0, [[.015, 0], [.014, .003], [.010, .0036], [.0095, .001]], 20); b.pop(); b.mat('plain', 0x040303); b.push(x, y, z + .0022); b.box(0, -.001, 0, .0052, .0052, .001, { b: .0004 }); b.box(0, -.0072, 0, .0026, .0066, .001, { b: 0 }); b.pop(); }
   // half a clock face with the six floors on it
   dial(b, s, f, x, y, z, ry, to = s.g, live = false) {
-    const n = 18, arc = (r, k = 1) => Array.from({ length: n + 1 }, (_, i) => [Math.cos(i / n * Math.PI) * r, Math.sin(i / n * Math.PI) * r * k]); b.push(x, y, z, ry); b.mat('wood_dark', 0x8a7c70); b.prism([...arc(DIAL + .030), [-DIAL - .030, -.030], [DIAL + .030, -.030]], 0, .012); b.mat('linen', 0xd0c4a4); b.prism([...arc(DIAL + .008), [-DIAL - .008, -.012], [DIAL + .008, -.012]], .012, .014); b.mat('brass', 0xc0a870); b.path([...arc(DIAL + .010), [-DIAL - .010, -.014], [DIAL + .010, -.014], [DIAL + .010, 0]].map(([u, v]) => [u, v, .014]), .0045, 6);
+    const n = 18, arc = (r, k = 1) => Array.from({ length: n + 1 }, (_, i) => [Math.cos(i / n * Math.PI) * r, Math.sin(i / n * Math.PI) * r * k]); b.push(x, y, z, ry); b.mat(...(live ? IRON : ['wood_dark', 0x8a7c70])); b.prism([...arc(DIAL + .030), [-DIAL - .030, -.030], [DIAL + .030, -.030]], 0, .012); b.mat('linen', 0xd0c4a4); b.prism([...arc(DIAL + .008), [-DIAL - .008, -.012], [DIAL + .008, -.012]], .012, .014); b.mat('brass', 0xc0a870); b.path([...arc(DIAL + .010), [-DIAL - .010, -.014], [DIAL + .010, -.014], [DIAL + .010, 0]].map(([u, v]) => [u, v, .014]), .0045, 6);
     b.mat('plain', 0x17120e); for (let i = 0; i < 6; i++) { const a = turnOf(i), c = Math.cos(a), q = Math.sin(a); small(b, i + 1, c * (DIAL - .026), q * (DIAL - .026) + .004, .0155, .52); } b.pop();
     const q = new Geo(live ? -1 : s.id); q.mat('castiron', 0x2c2824); q.prism([[-.018, -.0040], [DIAL * .58, -.0014], [DIAL * .66, 0], [DIAL * .58, .0014], [-.018, .0040]], .018, .0205); q.push(0, 0, .014, 0, Math.PI / 2); q.mat('brass', 0xc0a870); q.lathe(0, 0, 0, [[.011, 0], [.010, .007], [.005, .0095], [0, .010]], 16); q.pop();
     const g = new THREE.Group(), m = live ? this.lit(this.part(q, { cast: false })) : q.mesh(MAT.std, { dynamic: true, cast: false }); g.position.set(x, y, z); g.rotation.y = ry; g.add(m); to.add(g); this.needles.push({ f, g, m, at: -1 });
@@ -92,7 +92,7 @@ export class Lift {
   *build(s) { yield; void s; }
   // The car, the shaft and what the car hangs on. Once, when the house stands
   make() {
-    const H = this.H, zm = (ZF + Z1) / 2, D = ZF - Z1, WD = ['wood_dark', 0xf0c8a8], IN = ['wood_dark', 0xc49478], iron = ['castiron', 0x35322e], b = new Geo(-1), px = X + HW - .012, pz = Z0 - .46;
+    const H = this.H, zm = (ZF + Z1) / 2, D = ZF - Z1, WD = ['wood_dark', 0xf0c8a8], IN = ['wood_dark', 0xc49478], iron = ['castiron', 0x35322e], b = new Geo(-1), px = X + HW - .012 - BACK, pz = ZF - D / 6;
     // its walls go up through the whole house, and so does the front of the shaft while somebody rides
     for (const q of [[X - SW, ZB, X - HW, SHAFT.z1 - .06], [X + HW, ZB, X + SW, SHAFT.z1 - .06], [X - HW, ZB, X + HW, Z1]]) H.solidBox(...q, -3, 25); H.solidBox(X - SW, ZF + .02, X + SW, SHAFT.z1 + .1, -3, 25, () => !!this.ride); for (const k of [-1, 1]) H.solidBox(k < 0 ? X - HW : X + GW - .2, ZF - .02, k < 0 ? X - GW : X + HW, SHAFT.z1, -3, 25);
     b.push(X, 0, 0);
@@ -110,10 +110,14 @@ export class Lift {
     // on its roof the beam it hangs from
     b.mat(...iron); b.box(0, H0 + .02, zm, HW * 2 + .2, .07, .12, { b: .004 }); b.box(0, H0 + .09, zm, .34, .05, .16, { b: .004 }); for (const k of [-1, 1]) { b.box(k * (HW + .085), -.09, zm, .03, H0 + .18, .10, { b: .003 }); b.box(k * (HW + .115), H0 - .05, zm, .07, .14, .07, { b: .004 }); b.box(k * (HW + .115), -.05, zm, .07, .14, .07, { b: .004 }); }
     // the plate with its buttons, on the right of whoever comes in
-    b.push(HW - .012, 0, pz, -Math.PI / 2); b.mat('brass', 0xb8a070); b.box(0, .86, 0, .150, .66, .008, { b: .003 }); b.mat('castiron', 0x504c44); for (const u of [-.064, .064]) for (const v of [.874, 1.506]) b.ball(u, v, .0045, .0045, 8, 1, .5);
+    // Both the buttons and the dial over them sit on one thick plate of bronze, screwed to the panel over its mouldings, with a round head for the dial
+    b.push(HW, 0, pz, -Math.PI / 2); { const w = .212, y0 = .795, yc = 1.625, c = .018, k = BACK + .012, n = 28, out = d => [[-w + d + c, y0 + d], [w - d - c, y0 + d], [w - d, y0 + d + c], ...Array.from({ length: n + 1 }, (_, i) => [Math.cos(i / n * Math.PI) * (w - d), yc + Math.sin(i / n * Math.PI) * (w - d)]), [-w + d, y0 + d + c]];
+      b.mat(...PLATE); b.prism(out(0), -.012, k - .003); b.prism(out(.003), k - .004, k); b.mat(...BRASS); const e = out(.012); b.path([...e, e[0]].map(([u, v]) => [u, v, k]), .0042, 6);
+      for (const [u, v] of [[-1, y0 + .034], [1, y0 + .034], [-1, 1.21], [1, 1.21], [-1, 1.56], [1, 1.56]]) { const x = u * (w - .034); b.mat('castiron', 0x8a8274); b.ball(x, v, k, .0085, 12, 1, .5); b.mat('plain', 0x0e0c0a); b.box(x, v - .0008, k + .0040, .012, .0016, .0012, { b: 0 }); } } b.pop();
+    b.push(HW - .012 - BACK, 0, pz, -Math.PI / 2); b.mat('brass', 0xb8a070); b.box(0, .86, 0, .150, .66, .008, { b: .003 }); b.mat('castiron', 0x504c44); for (const u of [-.064, .064]) for (const v of [.874, 1.506]) b.ball(u, v, .0045, .0045, 8, 1, .5);
     for (let i = 0; i < 6; i++) { const v = .925 + i * .088; b.push(.026, v, .004, 0, Math.PI / 2); b.mat('brass', 0xe0cc98); b.lathe(0, 0, 0, [[.023, 0], [.023, .004], [.019, .006], [.018, .003]], 24); b.mat('plain', 0x1c1a18); b.lathe(0, 0, 0, [[.0175, .001], [.017, .008], [.012, .0105], [0, .0115]], 20); b.pop(); b.mat('plain', 0x120e0a); small(b, i + 1, -.034, v, .006, .55); for (let f = 0; f < 6; f++) H.T.push({ sp: [this.id[f]], p: v3(px - .01, LV[f] + v, pz + .026), r: 1.7, a: .88, press: i, on: () => this.g.player.space === this.id[f] && this.near === f && !this.phase, label: 'Floor ' + (i + 1), act: () => this.press(f, i) }); }
     this.hole(b, 0, 1.468, .004); b.pop();
-    const car = this.car = new THREE.Group(); car.matrixAutoUpdate = false; car.position.set(X, this.y, 0); this.dial(b, null, null, HW - .012, 1.62, pz, -Math.PI / 2, car, true); const body = this.lit(this.part(b)); for (const m of body.children) m.position.x = 0; b.pop(); body.position.set(-X, 0, 0); car.add(body);
+    const car = this.car = new THREE.Group(); car.matrixAutoUpdate = false; car.position.set(X, this.y, 0); this.dial(b, null, null, HW - .012 - BACK, 1.62, pz, -Math.PI / 2, car, true); const body = this.lit(this.part(b)); for (const m of body.children) m.position.x = 0; b.pop(); body.position.set(-X, 0, 0); car.add(body);
     const q = this.gate2 = this.copy(this.gate(9, GH + .02, [[.30, .86], [1.12, 1.68]])); this.lit(q.m); q.m.position.set(0, 0, ZF - .024); car.add(q.m);
     const l = new Geo(-1), glow = MAT.glow(); l.mat('ceramic', 0xe8dcc0); l.push(0, H0, zm, 0, Math.PI); l.lathe(0, 0, 0, [[.172, .018], [.150, .046], [.095, .066], [0, .074]], 32); l.pop(); const bowl = this.lit(l.mesh(glow, { dynamic: true, door: 1 })); car.add(bowl);
     // the shaft: brick, from a pit under the ground floor to the wheel under the roof. Nothing on it says which floor it is: the dial in the car does
