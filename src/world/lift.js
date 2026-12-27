@@ -77,7 +77,7 @@ export class Lift {
     // on its left the plate with the button and the keyhole, above it the hand that shows where the car is
     const b = H.geo(room, X, w.at + .2), z = w.at + T / 2, px = X - (GW + 1.25) / 2, pz = w.at + .040; b.push(px, y + 1.32, pz); b.mat(...IRON); b.box(0, -.135, 0, .118, .27, .012, { b: .003 }); b.push(0, 0, .008); b.mat('brass', 0xd0b478); b.box(0, -.115, .002, .086, .23, .006, { b: .002 }); b.mat('castiron', 0x504c44); for (const v of [-.103, .103]) b.ball(0, v, .0055, .0042, 8, 1, .5);
     b.push(0, .046, .005, 0, Math.PI / 2); b.mat('brass', 0xe0cc98); b.lathe(0, 0, 0, [[.024, 0], [.024, .004], [.020, .006], [.019, .003]], 24); b.mat('plain', 0x1c1a18); b.lathe(0, 0, 0, [[.0185, .001], [.0180, .008], [.013, .0105], [0, .0115]], 20); b.pop(); this.hole(b, 0, -.046, .005); b.pop(); b.pop();
-    this.dial(b, room, f, X, y + ARCH + .055, z, 0); H.T.push({ sp: [room.id], p: v3(px, y + 1.33, z + .01), r: 1.9, a: .72, call: f, label: 'Call the lift', act: () => this.call(f) });
+    this.dial(b, room, f, X, y + ARCH + .055, z, 0); H.T.push({ sp: [room.id], p: v3(px, y + 1.33, z + .01), r: 1.9, a: .72, call: f, on: () => this.g.player.p.z > SHAFT.z1, label: 'Call the lift', act: () => this.call(f) });
     H.scrawl.lift(d, room);
   }
   hole(b, x, y, z) { b.push(x, y, z, 0, Math.PI / 2); b.mat('brass', 0xe0cc98); b.lathe(0, 0, 0, [[.015, 0], [.014, .003], [.010, .0036], [.0095, .001]], 20); b.pop(); b.mat('plain', 0x040303); b.push(x, y, z + .0022); b.box(0, -.001, 0, .0052, .0052, .001, { b: .0004 }); b.box(0, -.0072, 0, .0026, .0066, .001, { b: 0 }); b.pop(); }

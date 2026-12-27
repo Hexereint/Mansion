@@ -80,7 +80,7 @@ Debug mode: up, up, down, down, left, right, left, right on the arrow keys, then
 
 ## Where the plans needed a decision
 
-- The lift (`src/world/lift.js`) stands in one shaft through all six floors, where stair B used to be, with one double door on each. It has a supply of its own and needs nothing from the electrical room. It is dead until a key is turned in the plate beside its door: the Key room's key wakes it between floors 4 and 5, the lyre key on every floor. A call from any floor that is awake brings it, whoever wakes up in it finds its doors open, and a save from when there were stairs loads in front of it. How fast it goes is under `lift` in `data/balance.json`. `tools/route-layout.mjs` makes the changes to the floor plans that the route needs.
+- The lift (`src/world/lift.js`) stands in one shaft through all six floors, where stair B used to be, in an iron cage that is in plain view of the corridor on each, with a folding gate. It always works, and needs nothing from the electrical room; but every ride takes the electricity of the whole house (`trip` in `src/world/power.js`): all lamps and the television go out until the lever is pulled again. The lamp in the car burns while the lift is in use. It is dead until a key is turned in the plate on the cage: the Key room's key wakes it between floors 4 and 5, the lyre key on every floor. A call from any floor that is awake brings it, whoever wakes up in it finds its gate open, and a save from when there were stairs loads in front of it. How fast it goes, and how bright and how long its lamp burns, is under `lift` in `data/balance.json`. `tools/cage-layout.mjs` took away the rooms with a door that were before it on floors 3, 5 and 6. `tools/route-layout.mjs` makes the changes to the floor plans that the route needs.
 - The stairs at the front open through arches about 2 m wide on the lines the walls already had, a little to the side of where the drawing has them. The furniture beside stair C on floor 3 stands further left for the same reason.
 - Floor 3 has no small rooms at the front: the lounge takes their place, as on the drawing of the route. The TV stands at its front wall, in line with the middle hallway. `tools/lounge-layout.mjs` made the change in `data/layout.json`.
 - The dashed kitchen door is a real double door.
@@ -98,8 +98,10 @@ node tests/loading.mjs                 # the drive hides the loading: rooms read
 node tests/peek.mjs                    # the lit window is hidden from most of the path and shows in a few places
 node tests/rooms.mjs                  # every room is furnished the same, whatever was furnished before it
 node tests/notes.mjs                  # the seven notes: in place in every game, the exact words, and kept by whoever takes them
-node tests/marks.mjs                  # the writing on the lift, the lines of chalk (never where something lies), the jacket and the cross
-node tests/lift.mjs                   # the lift: its two keys, calls, rides, deaths and reloads at any moment, saves from when there were stairs
+node tests/marks.mjs                  # the writing beside the lift, the lines of chalk (never where something lies), the jacket and the cross
+node tests/lift.mjs                   # the lift: its two keys, calls, rides, its lamp, the power it takes, deaths and reloads at any moment, saves from when there were stairs
+node tests/winding.mjs                # the Stranger's torch: how long winding lasts, and hands that keep still
+node tests/anom-presence.mjs          # Elevator Presence
 node tests/lantern.mjs               # the lantern: its shadows, drawn the quick way and the thorough way, are the same (LANTERN=1 node tests/playtest.mjs rationalist plays by it)
 node tests/outside.mjs                # pebbles and the hand at the windows
 node tests/screen.mjs                 # goals, hints, the dot, the front door that jams, the deep creaks
