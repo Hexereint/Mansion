@@ -1,0 +1,6 @@
+// Nothing that hangs in a frame hangs over another frame, on any wall of the house; and the wall behind the television has one or two.   node tests/walls.mjs
+import { start } from './anom.mjs'; const g = await start(), { ev, check } = g;
+const r = await ev(() => { T.furnish(); const H = __game.house, F = H.frames, bad = [], tv = []; const spots = F.map(q => ({ ...q, u: q.at[0] * q.x[0] + q.at[2] * q.x[1], v: q.at[0] * -q.x[1] + q.at[2] * q.x[0], name: H.S(q.s)?.name ?? q.s }));
+  for (let i = 0; i < spots.length; i++) for (let j = 0; j < i; j++) { const a = spots[i], b = spots[j]; if (a.s !== b.s || a.x[0] * b.x[0] + a.x[1] * b.x[1] < .9 || Math.abs(a.v - b.v) > .12) continue; const x = (a.w + b.w) / 2 - Math.abs(a.u - b.u), y = (a.h + b.h) / 2 - Math.abs(a.at[1] - b.at[1]); if (x > .003 && y > .003) bad.push([a.name, a.at.map(v => +v.toFixed(2)), b.at.map(v => +v.toFixed(2)), +x.toFixed(3), +y.toFixed(3)]); }
+  for (const q of spots) if (Math.abs(q.at[1] - 6.5 - 1.7) < 1.2 && q.at[2] > 18.7 && Math.abs(q.at[0]) < 1.9) tv.push(q.at.map(v => +v.toFixed(2))); return { n: F.length, bad, tv }; });
+check('no two frames hang over each other', r.n > 200 && !r.bad.length, [r.n, r.bad.length, r.bad.slice(0, 30)]); check('one or two pictures behind the television', r.tv.length >= 1 && r.tv.length <= 2, r.tv); await g.end();
