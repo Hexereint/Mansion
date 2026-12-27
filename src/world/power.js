@@ -28,6 +28,12 @@ export class Power {
     const g = this.g, S = g.S, H = this.H; if (this.busy) return; this.busy = 1; const v = !this.on, p = this.parts.at; this.want = v ? 1 : 0; g.audio.play('drawerOpen', p, 1);
     g.after(.38, () => { this.busy = 0; if (v) S.flags.power = 1; else delete S.flags.power; this.all(); g.audio.play('thud', p, .9); g.audio.play('relay', p, 1); g.shake(.06); if (v) { for (const t of [.12, .3, .42, .75]) g.after(t, () => g.audio.play('relay', p, .7)); if (!S.flags['save:power']) { S.flags['save:power'] = 1; g.after(.6, () => { if (g.mode === 'foot') g.save(); }); } } H.stale = 1; });
   }
+  // The lift is setting off, and it takes everything: every lamp in the house goes out, and the lever falls back. The switches stay as they
+  // are, so that whoever pulls the lever again has the same rooms lit as before. p: where it is heard from, null for right here
+  trip(p) {
+    const g = this.g, S = g.S, H = this.H; let lit = this.on; for (const s of H.sp.values()) for (const l of s.lamps) if (l.manual) { l.manual = false; lit = true; } if (!lit) return false;
+    delete S.flags.power; this.all(); H.stale = 1; g.audio.play('relay', p, 1); g.audio.play('thud', p, .8); for (const t of [.1, .22]) g.after(t, () => g.audio.play('relay', p, .6)); this.trips = (this.trips || 0) + 1; return true;
+  }
   pose() { const P = this.parts; if (!P) return; P.lever.rotation.x = .42 + 2.05 * this.k; P.lever.updateMatrixWorld(true); }
   update(dt) {
     const P = this.parts; if (!P) return; const w = this.busy ? this.want : this.on ? 1 : 0; if (this.k !== w) { this.k = damp(this.k, w, 9, dt); if (Math.abs(this.k - w) < .004) this.k = w; this.pose(); }

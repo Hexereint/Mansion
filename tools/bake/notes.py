@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Writes the notes of data/notes.json, by hand: public/t/nt_*_c.webp      python3 tools/bake/notes.py [id ...]     needs numpy, scipy, pillow
-Without ids all of them. Also the strokes of what is written on the lift's doors: data/scrawls.json
+Without ids all of them. Also the strokes of what is written beside the lift: data/scrawls.json
 Both handwritings are drawn stroke by stroke from the letters below. No font is used."""
 import json, os, sys
 import numpy as np
@@ -87,7 +87,7 @@ def scrawl(N):
                 out.append([int(round(v * 1e4)) for p in zip(X, Y) for v in p])
             x += k * (wd + .09 + r.normal(0, .05))
         y0 -= u * 3.05
-    lo = min(min(l[::2]) for l in out); hi = max(max(l[::2]) for l in out); print('floor', N['floor'], 'from', lo / 1e4, 'to', hi / 1e4, 'metres', len(out), 'strokes'); return dict(floor=N['floor'], text=N['text'], pen=round(u * .21, 4), lines=out)
+    lo = min(min(l[::2]) for l in out); hi = max(max(l[::2]) for l in out); print('floor', N['floor'], 'from', lo / 1e4, 'to', hi / 1e4, 'metres', len(out), 'strokes'); return dict(floor=N['floor'], at=N['at'], text=N['text'], pen=round(u * .21, 4), lines=out)
 D = json.load(open(os.path.join(HERE, '../../data/notes.json')))
 for N in D['notes'] + D['scrawls']: assert ' '.join(N['rows']) == N['text'], N['text']
 for N in D['notes']:

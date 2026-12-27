@@ -3,7 +3,7 @@
 // between pale things, whose edges draw somebody. No figure is modelled anywhere here. They never move, never go away and make no sound.
 import { Anomaly } from './anomaly.js';
 import { v3 } from './kit.js';
-import { LV } from '../world/plan.js';
+import { LV, SHAFT } from '../world/plan.js';
 import { rng, lerp, clamp } from '../core/util.js';
 const TAU = Math.PI * 2, /* navy, bottle green, oxblood, dark walnut, aubergine, slate */ D = [0x0f1420, 0x1a2a21, 0x361b1c, 0x3a2a1e, 0x281f2c, 0x232a30], EYE = 1.62;
 const dark = (b, i = 0) => i === 3 ? b.mat('wood_dark', 0x6a5648) : b.mat('fabric', D[i]);
@@ -79,7 +79,7 @@ export class Silhouette extends Anomaly {
    
     for (let x = -18; x <= 18; x += .8) for (let z = -18; z <= 18; z += .8) if (hall(x, z, .45)) eyes.push([x, z]); yield;
     for (let x = -18.6; x <= 18.6; x += .3) for (let z = -18.6; z <= 18.6; z += .3) for (const [dx, dz, ry] of D) {
-      if (!hall(x, z, .30)) continue; let q = .30; while (q < .75 && !K.inside(x - dx * q, y + 1.2, z - dz * q)) q += .03; if (q >= .75) continue; const tx = -dz, tz = dx, wx = x - dx * (q - .03), wz = z - dz * (q - .03); if (![-.3, .3].every(o => K.inside(x + tx * o - dx * (q + .04), y + 1.2, z + tz * o - dz * (q + .04)) && !K.inside(wx + tx * o + dx * .05, y + .5, wz + tz * o + dz * .05))) continue;
+      if (!hall(x, z, .30) || Math.hypot(x - SHAFT.x, z - SHAFT.z1) < 5.5 /* the lift has a guest of its own */) continue; let q = .30; while (q < .75 && !K.inside(x - dx * q, y + 1.2, z - dz * q)) q += .03; if (q >= .75) continue; const tx = -dz, tz = dx, wx = x - dx * (q - .03), wz = z - dz * (q - .03); if (![-.3, .3].every(o => K.inside(x + tx * o - dx * (q + .04), y + 1.2, z + tz * o - dz * (q + .04)) && !K.inside(wx + tx * o + dx * .05, y + .5, wz + tz * o + dz * .05))) continue;
       if (![.95, 1.3, 1.6].every(k => hall(wx + dx * k, wz + dz * k, .28)) || H.doors.some(d => Math.abs(d.y - y) < 1 && Math.hypot(d.x - wx, d.z - wz) < 1.5) || K.inside(wx + dx * .06, y + 1.7, wz + dz * .06)) continue;
       const cx = wx + dx * .3, cz = wz + dz * .3; if ([-.46, .46].some(o => K.inside(cx + tx * o, y + .25, cz + tz * o))) continue; for (const [ex, ez] of eyes) { const d = Math.hypot(ex - cx, ez - cz); if (d < 3 || d > 7.5) continue; const nx = -(ez - cz) / d, nz = (ex - cx) / d, e = v3(ex, y + EYE, ez), see = (o, h = 1.4) => K.clear(e, v3(cx + nx * o, y + h, cz + nz * o), .05), wall = o => !K.clear(v3(ex, y + 2.3, ez), v3(cx + nx * o, y + 2.3, cz + nz * o), .05); if (!wall(0)) continue; const s = see(.20) ? 1 : see(-.20) ? -1 : 0; if (!s || !wall(-s * .1) || !see(s * .11) || !see(s * .17, 1.62) || !see(s * .14, .9)) continue; const v = 6 - Math.abs(d - 4.8) + (see(s * .04) ? 1 : 0) + (s < 0 ? 2.5 : 0) + (far(ex, ez, cx + nx * s * .15, cz + nz * s * .15) < 2.6 ? 3 : 0) + ((Math.sin(x * 12.9 + z * 78.2 + p.f) * 43758.5) % 1); if (!best || v > best.s) best = { x: wx, z: wz, y, ry, s: v, from: { x: ex, z: ez }, cx, cz, nx, nz, sg: s}; }
       if (++n % 2 === 0) yield;

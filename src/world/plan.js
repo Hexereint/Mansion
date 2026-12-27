@@ -8,9 +8,11 @@ for (const f of layout.floors) f.windows = f.windows.filter(w => !(w.axis === 'z
 export const FL = layout.floors; export const HALL = 60, KIT = 61, sid = (f, i) => 1 + f * 64 + i;
 const inPoly = (P, x, z) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [a, b] = P[i], [d, e] = P[j]; if (b > z !== e > z && x < (d - a) * (z - b) / (e - b) + a) c = !c; } return c; };
 export const KPOLY = FL[0].kitchen;
-export function spaceAt(x, z, f) { if (x < B.x0 || x > B.x1 || z < B.z0 || z > B.z1) return 0; const R = FL[f].rooms; for (let i = 0; i < R.length; i++) { const r = R[i]; if (x > r.x0 && x < r.x1 && z > r.z0 && z < r.z1) return sid(f, i); } if (f === 0 && inPoly(KPOLY, x, z)) return sid(0, KIT); for (const q of FL[f].solid || []) if (x > q[0] && x < q[2] && z > q[1] && z < q[3]) return 0; /* walled up, beside and behind the lift */ return sid(f, HALL); }
+export function spaceAt(x, z, f) { if (x < B.x0 || x > B.x1 || z < B.z0 || z > B.z1) return 0; const R = FL[f].rooms; for (let i = 0; i < R.length; i++) { const r = R[i]; if (!r.gone && x > r.x0 && x < r.x1 && z > r.z0 && z < r.z1) return sid(f, i); } if (f === 0 && inPoly(KPOLY, x, z)) return sid(0, KIT); for (const q of FL[f].solid || []) if (x > q[0] && x < q[2] && z > q[1] && z < q[3]) return 0; /* walled up, beside and behind the lift */ return sid(f, HALL); }
 // the shaft of the lift: the same on every floor, its door in the middle of z1's wall
 export const SHAFT = (({ x0, z0, x1, z1 }) => ({ x0, z0, x1, z1, x: -2.77 }))(FL[0].rooms.find(r => r.lift));
+// where there was a room with a door before the lift once, and now is an open bay of the corridor
+export const BAYS = FL.map(f => f.rooms.find(r => r.name === 'Landing' && r.gone) ?? null);
 export const floorOf = y => { let f = 0; while (f < 5 && y > LV[f + 1] - .6) f++; return f; };
 
 // Stairs: flights round an open well, filling their room from wall to wall. Only the part inside the door is floor.
@@ -42,7 +44,8 @@ export const grandY = (x, z) => { const g = GRAND; if (x < g.x0 || x > g.x1 || z
 // Walls: every room edge, with the space on either side and the openings in it.
 export function walls(f) {
   const L = new Map(); const add = (ax, at, a, b) => { let k = null; for (const q of L.keys()) if (q[0] === ax && (Math.abs(+q.slice(1) - at) < .001 || Math.abs(+q.slice(1) - at) < .07 && L.get(q).some(i => i[0] < Math.max(a, b) + 1 && i[1] > Math.min(a, b) - 1))) k = q; /* two lines a few centimetres apart are one wall, but only where they meet */ if (!k) L.set(k = ax + at, []); L.get(k).push([Math.min(a, b), Math.max(a, b)]); };
-  for (const r of [...FL[f].rooms.filter(r => !r.gone), B, ...(FL[f].solid || []).map(([x0, z0, x1, z1]) => ({ x0, z0, x1, z1 }))]) { add('x', r.z0, r.x0, r.x1); add('x', r.z1, r.x0, r.x1); add('z', r.x0, r.z0, r.z1); add('z', r.x1, r.z0, r.z1); }
+  const line = (ax, at) => { if (!L.has(ax + at)) L.set(ax + at, []); }; /* the walls of the rooms with a door that were before the lift keep their turn, so that every other room is furnished as it was */
+  for (const r of [...FL[f].rooms.filter(r => !r.gone || r === BAYS[f]), B, ...(FL[f].solid || []).map(([x0, z0, x1, z1]) => ({ x0, z0, x1, z1 }))]) { if (r.gone) { line('x', r.z0); line('x', r.z1); line('z', r.x0); line('z', r.x1); continue; } add('x', r.z0, r.x0, r.x1); add('x', r.z1, r.x0, r.x1); add('z', r.x0, r.z0, r.z1); add('z', r.x1, r.z0, r.z1); }
   if (f === 0) for (let i = 0; i < KPOLY.length; i++) { const [a, b] = KPOLY[i], [c, d] = KPOLY[(i + 1) % KPOLY.length]; if (Math.abs(b - d) < .01) add('x', b, a, c); else add('z', a, b, d); }
   const out = []; for (const [k, iv] of L) {
     const ax = k[0], at = +k.slice(1); const cuts = [...new Set([...iv.flat(), ...(FL[f].walled ?? []).filter(q => q.axis === ax && Math.abs(q.at - at) < .01).map(q => q.seam)].map(v => +v.toFixed(3)))].sort((a, b) => a - b); let cur = null;

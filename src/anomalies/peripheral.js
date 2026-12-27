@@ -5,9 +5,10 @@ import { Anomaly } from './anomaly.js';
 import { v3 } from './kit.js';
 import { clamp, lerp } from '../core/util.js';
 const DEG = Math.PI / 180;
-// Dark grey and nothing on him: he hides most of what is behind him, softly at the edges, and a little of the room shows through. He
+// Almost black, a dark grey at most, and nothing on him: he hides most of what is behind him, softly at the edges, and a little of the room shows through. He
 // keeps to where the torch's light has all but ended, so it takes that much grey to tell him from the dark
-const shadow = new THREE.ShaderMaterial({ transparent: true, depthWrite: true, uniforms: { k: { value: 0 }, grey: { value: 0 } }, vertexShader: '#include <common>\n#include <skinning_pars_vertex>\nvarying vec3 n,v; varying float h; void main(){ vec3 transformed=position, objectNormal=normal;\n#include <skinbase_vertex>\n#include <skinnormal_vertex>\n#include <skinning_vertex>\n vec4 p=modelViewMatrix*vec4(transformed,1.); n=normalize(normalMatrix*objectNormal); v=-p.xyz; h=(modelMatrix*vec4(transformed,1.)).y-modelMatrix[3].y; gl_Position=projectionMatrix*p; }', fragmentShader: 'uniform float k,grey; varying vec3 n,v; varying float h; void main(){ float c=max(0.,dot(normalize(n),normalize(v))); gl_FragColor=vec4(vec3(.94,.98,1.06)*grey*(.55+.45*c)*smoothstep(.0,1.3,h),k*smoothstep(.04,.62,c)*smoothstep(.10,.85,h)); }' });
+export const shade = () => new THREE.ShaderMaterial({ transparent: true, depthWrite: true, uniforms: { k: { value: 0 }, grey: { value: 0 }, foot: { value: new THREE.Vector2(.10, .85) } }, vertexShader: '#include <common>\n#include <skinning_pars_vertex>\nvarying vec3 n,v; varying float h; void main(){ vec3 transformed=position, objectNormal=normal;\n#include <skinbase_vertex>\n#include <skinnormal_vertex>\n#include <skinning_vertex>\n vec4 p=modelViewMatrix*vec4(transformed,1.); n=normalize(normalMatrix*objectNormal); v=-p.xyz; h=(modelMatrix*vec4(transformed,1.)).y-modelMatrix[3].y; gl_Position=projectionMatrix*p; }', fragmentShader: 'uniform float k,grey; uniform vec2 foot; varying vec3 n,v; varying float h; void main(){ float c=max(0.,dot(normalize(n),normalize(v))); gl_FragColor=vec4(vec3(.94,.98,1.06)*grey*(.55+.45*c)*smoothstep(.0,1.3,h),k*smoothstep(.04,.62,c)*smoothstep(foot.x,foot.y,h)); }' });
+const shadow = shade();
 export class Peripheral extends Anomaly {
   id = 'peripheral'; n = 16; name = 'Paranoia Peripheral'; where = 'Anywhere, after a long time inside'; figures = ['shade'];
   constructor(A) { super(A); this.dir = v3(); this.reset(); }

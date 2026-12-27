@@ -238,8 +238,12 @@
       "climbed": 0.8, "chance": 0.3, "time": 4.6, "from": 17, "every": [0.36, 0.17], "silence": 3.4, "hush": 0.12
     },
     "peripheral": {
-      "_about": "after: seconds inside the house before the first. steady: degrees the torch may drift and still count as held one way, for 'hold' seconds. from, to: how far out to the side he keeps, as parts of the half angle of the torch's light (1 is its edge). core: he is gone when the light nearer the middle than this touches him. wall: how much light must lie on what is behind him; 0 is none. grey: how light a grey he is. cover: how much of what is behind him he hides.",
-      "after": 1200, "steady": 9, "hold": 9, "from": 0.98, "to": 1.28, "core": 0.72, "wall": 0, "grey": 0.017, "cover": 0.8, "speed": 0.55, "nearest": 1.5, "time": 9, "every": [90, 240]
+      "_about": "after: seconds inside the house before the first. steady: degrees the torch may drift and still count as held one way, for 'hold' seconds. from, to: how far out to the side he keeps, as parts of the half angle of the torch's light (1 is its edge). core: he is gone when the light nearer the middle than this touches him. wall: how much light must lie on what is behind him; 0 is none. grey: how light a grey he is, almost black. cover: how much of what is behind him he hides.",
+      "after": 1200, "steady": 9, "hold": 9, "from": 0.98, "to": 1.28, "core": 0.72, "wall": 0, "grey": 0.012, "cover": 0.86, "speed": 0.55, "nearest": 1.5, "time": 9, "every": [90, 240]
+    },
+    "presence": {
+      "_about": "away: how far from the gate of the lift it stands, in metres, aside: and how far to the right. turn: how fast its head follows. grey, cover: as with the peripheral. eye: where its eyes are, above and before the joint of the head. The lamp in the car: out: how likely it goes out altogether and does not only sink, burn and dark: for how many seconds it then burns and does not.",
+      "away": 1.75, "aside": 0.12, "turn": 9, "grey": 0.003, "cover": 0.97, "eye": [0.062, 0.146], "out": 0.55, "burn": [0.12, 0.75], "dark": [0.08, 0.42]
     },
     "rocking": {
       "_about": "swing: how far it tips, in radians, seen from beyond far metres. still: at this distance it has stopped. settle: how fast it runs down. period: seconds for once back and forth.",
@@ -332,14 +336,14 @@
     "room": "2:Nursery", "hears": 7, "chance": 0.3, "every": 45, "after": [1.5, 6], "gap": 240, "muffled": 560, "loud": 1.6
   },
   "lift": {
-    "_about": "The lift. start: seconds every ride takes, floor: and for each floor on the way. patience: how long its doors wait for whoever stands between them. shake: how much the car trembles.",
-    "start": 1.6, "floor": 1.9, "patience": 1.4, "shake": 0.035
+    "_about": "The lift. floor: seconds from one floor to the next at full speed, start: and once per ride for getting going and stopping. From 6 down to 1 that is 5 times floor and once start. patience: how long its gate waits for whoever stands in it. shake: how much the car trembles. lamp: how bright the lamp in the car is while the lift is in use, linger: for how many seconds it still burns afterwards, spill: how much of its light gets out through the gate, of 1.",
+    "start": 2.6, "floor": 5.2, "patience": 1.4, "shake": 0.02, "lamp": 7, "linger": 4, "spill": 0.45
   },
   "power": {
     "_about": "The electricity, once the lever in the electrical room is pulled. room: how many of the rooms have light when their switch is flipped; hall: the same for each lamp in the corridors, which come on by themselves. level: how bright, of what the lamps once gave. Which ones is drawn once per game. never: rooms and corridors where an anomaly has its place, which stay dark; dark: the Silhouette's corners in the other corridors, with nothing lit within keep metres.",
     "room": 0.3, "hall": 0.4, "level": 0.046, "flicker": 0.8,
     "never": ["1.5:Breakfast room", "1.5:Linen room", "1.5:Record room", "1.5:Staff bedroom", "1.5:Study", "1:Breakfast room", "1:Central kitchen", "1:Conservatory", "2:Family room", "2:Guest room 1", "2:Guest room 3", "2:Guest room 4", "2:Guest room 5", "2:Guest room 6", "2:Guest room 7", "2:Sewing room", "2:Trunk room", "3:Clock room", "3:Gun room", "3:Hall", "3:Portrait room", "3:Trophy room", "4:Dust room", "4:Gallery", "4:Hall", "4:Office", "4:Records", "4:Tool store", "5:Broken chamber", "5:Lady's bath", "5:Lady's chamber", "5:Music parlour", "5:Private dining", "5:Private study"],
-    "dark": [["1.5:Hall", 8.6, 9.9], ["2:Hall", -15.3, 14.6], ["5:Hall", -2.6, 11.1]], "keep": 7
+    "dark": [["1.5:Hall", 8.6, 9.9], ["2:Hall", 19, 13.8], ["5:Hall", 2.1, -4.3]], "keep": 7
   },
   "phone": {"_about": "walk: how fast one goes with the phone before the face, as a part of walking. fps: how often its camera shows a new picture, in a second.", "walk": 0.45, "fps": 12},
   "glow": {

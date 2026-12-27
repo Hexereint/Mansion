@@ -30,7 +30,8 @@ import { Maid, Utensils } from './maid.js';
 import { DejaVu } from './dejavu.js';
 import { HandOutside } from './outside.js';
 import { MeadowDream } from './meadow.js';
-const ALL = [Sleeper, RedGirl, Footsteps, Peripheral, Rocking, Faces, Mannequin, Dinner, Bath, Telephone, NextDoor, Frame, Behind, Oil, Potter, Silhouette, RudeDoor, Maid, Utensils, DejaVu, HandOutside, MeadowDream];
+import { Presence } from './presence.js';
+const ALL = [Sleeper, RedGirl, Footsteps, Peripheral, Rocking, Faces, Mannequin, Dinner, Bath, Telephone, NextDoor, Frame, Behind, Oil, Potter, Silhouette, RudeDoor, Maid, Utensils, DejaVu, HandOutside, Presence, MeadowDream];
 const V = new THREE.Vector3();
 export class Anomalies {
   constructor(g) { this.g = g; this.kit = new Kit(g); this.all = ALL.map(C => new C(this)); this.by = Object.fromEntries(this.all.map(a => [a.id, a])); this.list = this.all.map(({ id, n, name, where }) => ({ id, n, name, where })); this.figures = [...new Set(this.all.flatMap(a => a.figures || []))]; this.last = -999; this.err = {}; this.heart = new Heart(this); }

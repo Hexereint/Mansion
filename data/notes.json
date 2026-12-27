@@ -1,5 +1,5 @@
 {
-  "_about": "What others have left behind. in: the room, as floor index and name (hall: the open floor). at: where its middle lies, y above the floor. size: metres. gate: instead of a place, the grille it is stuck in, at eye height, on the side it is locked from. rows: the same words as text, broken into the lines they are written in. out: the torn outline, from the top left corner. tools/bake/notes.py writes the pictures from this file: run it after any change to rows or size. scrawls: what is written across the doors of the lift, on the floor with that index: high is how far up the first line is, u how large a small letter. The same script writes their strokes to data/scrawls.json.",
+  "_about": "What others have left behind. in: the room, as floor index and name (hall: the open floor). at: where its middle lies, y above the floor. size: metres. gate: instead of a place, the grille it is stuck in, at eye height, on the side it is locked from. rows: the same words as text, broken into the lines they are written in. out: the torn outline, from the top left corner. tools/bake/notes.py writes the pictures from this file: run it after any change to rows or size. scrawls: what is written on the wall right beside the lift, on the floor with that index: at is where along the wall its middle is, high how far up the first line is, u how large a small letter. The same script writes their strokes to data/scrawls.json.",
   "notes": [
     { "id": "kev1", "in": "2:hall", "at": [-6.26, 0.747, 14.22], "ry": 0.35, "size": [0.17, 0.125], "hand": "kev", "paper": "ruled", "label": "Take the note", "text": "Kev I waited 2 hours. gone up to find a phone. I left your jacket downstairs", "rows": ["Kev I waited 2 hours.", "gone up to find a", "phone. I left your", "jacket downstairs"],
       "out": [[0.01, 0.03], [0.5, 0.0], [0.99, 0.02], [0.985, 0.4], [1, 0.97], [0.9, 0.95], [0.8, 0.985], [0.68, 0.955], [0.55, 0.99], [0.42, 0.96], [0.3, 0.985], [0.17, 0.95], [0.02, 0.98], [0.0, 0.5]] },
@@ -17,7 +17,7 @@
       "out": [[0.01, 0.03], [0.25, 0.0], [0.55, 0.03], [0.8, 0.0], [1, 0.025], [0.98, 0.4], [1, 0.7], [0.975, 0.97], [0.7, 1], [0.45, 0.965], [0.2, 0.995], [0.02, 0.96], [0.0, 0.5]] }
   ],
   "scrawls": [
-    { "floor": 3, "high": 1.66, "u": 0.050, "text": "lift still goes. put the key back with all the others so she wont know which", "rows": ["lift still goes.", "put the key back", "with all the others", "so she wont", "know which"] },
-    { "floor": 5, "high": 1.56, "u": 0.070, "text": "Kev is that you playing", "rows": ["Kev is that", "you playing"] }
+    { "floor": 3, "at": -4.52, "high": 1.66, "u": 0.050, "text": "lift still goes. put the key back with all the others so she wont know which", "rows": ["lift still goes.", "put the key back", "with all the others", "so she wont", "know which"] },
+    { "floor": 5, "at": -4.29, "high": 1.60, "u": 0.062, "text": "Kev is that you playing", "rows": ["Kev is", "that you", "playing"] }
   ]
 }

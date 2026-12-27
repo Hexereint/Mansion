@@ -81,7 +81,6 @@ Every room but the meadow room has one, and the lift has none. None of them does
 - `2:Guest room 7`
 - `2:Hall`
 - `2:Ironing room`
-- `2:Landing`
 - `2:Linen room`
 - `2:Linen store`
 - `2:Music nursery`
@@ -176,7 +175,6 @@ Every room but the meadow room has one, and the lift has none. None of them does
 - `4:Herbarium`
 - `4:Ink room`
 - `4:Lamp room`
-- `4:Landing`
 - `4:Ledger vault`
 - `4:Library`
 - `4:Locked study`
@@ -228,7 +226,6 @@ Every room but the meadow room has one, and the lift has none. None of them does
 - `5:Lace room`
 - `5:Lady's bath`
 - `5:Lady's chamber`
-- `5:Landing`
 - `5:Letter desk`
 - `5:Letter room`
 - `5:Linen press`
