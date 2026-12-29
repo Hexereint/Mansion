@@ -7,7 +7,7 @@ const d = await g.page.evaluate(async () => {
   const G = __game, H = G.house, O = G.out, R = G.r, eye = G.camera.position; G.post.render = () => { }; const cost = [], P = H.prepare; H.prepare = function (ms) { const t = performance.now(); P.call(this, ms); cost.push(performance.now() - t - ms); };
   const programs = R.info.programs.length; G.begin('rationalist'); const vis = new Map(); let n = 0, pop = 0, full = 0, ready = 0, all = 0, stop = 0;
   while (G.mode !== 'foot' && n++ < 3000) {
-    G.frame(1 / 30); if (n % 30 === 0) await new Promise(r => setTimeout(r, 0)); if (!ready && H.floorDone >= 1) ready = n / 30; if (!all && H.done) all = n / 30; if (!stop && n > 60 && G.drive.stopped) stop = n / 30; for (const N of O.near.values()) if (N.ms[0]) full = Math.max(full, N.ms[0].count / N.cap);
+    G.frame(1 / 30); if (n % 30 === 0) await new Promise(r => setTimeout(r, 0)); if (!ready && H.floorDone >= 1) ready = n / 30; if (!all && H.done) all = n / 30; if (!stop && n > 60 && G.drive.stopped) stop = n / 30; O.crowd.nearby(eye); for (const k of O.crowd.kinds) if (k.near) full = Math.max(full, k.hit.length / k.cap);
     if (n > 60 && G.mode === 'drive') for (const c of O.cells) { const v = c.m.visible, was = vis.get(c); vis.set(c, v); if (v && was === false && c.m.isInstancedMesh) { const M = c.m.instanceMatrix.array; let e = 1e9; for (let i = 0; i < c.m.count; i++) e = Math.min(e, Math.hypot(M[i * 16 + 12] - eye.x, M[i * 16 + 14] - eye.z)); if (e < c.r * .985) pop++; } }
   }
   cost.sort((a, b) => b - a); const foot = n / 30, end = [G.mode, n, G.drive.x | 0, G.drive.stopped]; let k = 0; while (!H.done && k++ < 4000) { G.frame(1 / 30); if (k % 30 === 0) await new Promise(r => setTimeout(r, 0)); }
