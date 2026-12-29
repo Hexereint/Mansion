@@ -154,7 +154,7 @@ export class Game {
   }
   titleFrame() { U.uLod.value = this.pipe.q.near ?? 1; const c = this.camera, t = this.time; c.position.set(22.8, roadY(20) + 1.62 + Math.sin(t * .5) * .008, 131.6); c.lookAt(V.set(16.4, roadY(12) + 1.75, 112)); c.rotation.z += (noise(t * .4, 3) - .5) * .006; }
   driveFrame(dt) {
-    const I = this.input, D = this.drive, H = this.house; U.uLod.value = 1.25 * (this.pipe.q.near ?? 1); D.update(dt); this.car.group.updateMatrixWorld(true); D.camera(this.camera, dt); this.camera.updateMatrixWorld(); { const c = V.set(-.38, .99, -.24).applyMatrix4(this.car.group.matrixWorld); Object.assign(this.dashL, { x: c.x, y: c.y, z: c.z, on: true, power: .05 + .16 * Math.min(1, this.car.gauges.emissiveIntensity) }); }
+    const I = this.input, D = this.drive, H = this.house; U.uLod.value = 1.25 * Math.max(.85, this.pipe.q.near ?? 1); D.update(dt); this.car.group.updateMatrixWorld(true); D.camera(this.camera, dt); this.camera.updateMatrixWorld(); { const c = V.set(-.38, .99, -.24).applyMatrix4(this.car.group.matrixWorld); Object.assign(this.dashL, { x: c.x, y: c.y, z: c.z, on: true, power: .05 + .16 * Math.min(1, this.car.gauges.emissiveIntensity) }); }
     if (D.x < 340 && !D.dead) this.say('drive_mid', { once: true }); if (D.x < 145 && !D.dead) this.say('drive_straight', { once: true }); if (D.still > this.bal.drive.stay && (H.floorDone >= 1 || D.still > this.bal.drive.stay + 7) && !this.leaving || I.pressed('Space', 'Enter', 'KeyE') && !this.leaving) { this.leaving = 1; if (!D.stopped) { this.ui.clear(); this.hazard.on = true; } this.getOut(); }
   }
   footFrame(dt) { U.uLod.value = .72 * (this.pipe.q.near ?? 1);
