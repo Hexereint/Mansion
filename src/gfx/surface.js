@@ -1,6 +1,6 @@
 // Realistic surfaces: one shader with a set of switches, one entry per kind of material.
 import * as THREE from 'three';
-import { G, LIGHT, LAMPS, PROBES, idx, HELD, DOORWAY } from './light.js';
+import { G, LIGHT, LITE, LAMPS, PROBES, idx, HELD, DOORWAY } from './light.js';
 import { LAYERS, PAINT_FACE } from './textures.js';
 import { fbm } from '../core/util.js';
 import { shade, HOLD } from './hold.js'; import { unpack } from '../core/pack.js';
@@ -229,7 +229,7 @@ export const SURF = {
   kinds() { const g = new THREE.Group(), seen = new Set(); for (const [k, d] of Object.entries(DEF)) { const id = JSON.stringify([d.M, !!d.tex, !!d.dbl]); if (seen.has(id)) continue; seen.add(id); const e = new THREE.BufferGeometry(), z = (n, s) => e.setAttribute(n, new THREE.BufferAttribute(new Float32Array(3 * s), s)); z('position', 3); z('normal', 4); z('uv', 2); z('tint', 4); z('aSp', 1); const m = new THREE.Mesh(e, this.mat(k, {}, 0, k === 'glass')); m.frustumCulled = false; g.add(m); } return g; },
   use(k, v, blank) { const o = this.load(k); if (o.t) v.value = o.t; else { v.value = blank; o.users.push(v); } },
   mat(name, extra = {}, em = 0, dbl = false) {
-    const own = typeof em === 'object', key = name + JSON.stringify(extra) + em + dbl; let m = own ? null : this.by.get(key); if (m) return m; const d = DEF[name], u = { ...G, tDetail: this.detail, tEnv: this.env, uEnvAvg: { value: .22 }, uDbg: this.dbg, uWet: this.wet }, img = d.tex?.[0] === '!', i = d.tex && !img ? this.info[d.tex] : null, def = {}; for (const x of d.M) def[x] = 1; for (const k in extra) def[k] = extra[k]; if (d.tex) def.MAPS = 1; if (d.pale) def.PALE = d.pale; def.BLK = this.q[0]; def.PCF = this.q[1];
+    const own = typeof em === 'object', key = name + JSON.stringify(extra) + em + dbl; let m = own ? null : this.by.get(key); if (m) return m; const d = DEF[name], u = { ...G, tDetail: this.detail, tEnv: this.env, uEnvAvg: { value: .22 }, uDbg: this.dbg, uWet: this.wet }, img = d.tex?.[0] === '!', i = d.tex && !img ? this.info[d.tex] : null, def = {}; for (const x of d.M) def[x] = 1; for (const k in extra) def[k] = extra[k]; if (d.tex) def.MAPS = 1; if (d.pale) def.PALE = d.pale; def.BLK = this.q[0]; def.PCF = this.q[1]; if (LITE.on) def.LITE = 1;
     const v = (k, x) => u[k] = { value: x }; v('tA', null); v('tB', null); if (d.tex) this.use(d.tex.replace('!', '') + '_c', u.tA, this.grey); if (d.tex && (!img || d.n)) this.use((d.n || d.tex) + '_n', u.tB, this.flat); else u.tB.value = this.flat;
     v('uSize', new THREE.Vector2(i?.w ?? 1, i?.h ?? 1)); v('uK', new THREE.Color(...(d.k || [1, 1, 1]))); v('uMetal', d.metal ?? 0); v('uRough', d.rough ?? .6); v('uDust', d.dust ?? 0); v('uNs', d.ns ?? 1); v('uF0', d.f0 ?? .04); v('uTint', d.tk ?? 1); v('uRk', d.rk ?? 1); v('uEm', own ? 0 : em); if (own) u.uEm = em;
     m = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: u, defines: def, vertexShader: VERT, fragmentShader: FRAG, side: dbl ? THREE.DoubleSide : THREE.FrontSide }); if (name === 'glass') { m.transparent = true; m.depthWrite = false; } m.name = name; m.userData.surface = 1; if (!own) this.by.set(key, m); return m;

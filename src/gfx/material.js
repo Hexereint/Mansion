@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { LAYERS } from './textures.js';
-import { G, LIGHT, LAMPS } from './light.js';
+import { G, LIGHT, LITE, LAMPS } from './light.js';
 import { glowing } from './surface.js';
 // Ground, plants and the meadow tree: the older painted materials, lit by the same torch, lamps and shadows as the house.
 export const U = {
@@ -31,7 +31,7 @@ export function depthOf(m) {
 // o.array: sample the shared texture array; o.sway: foliage motion; o.vert: extra vertex code on `transformed`
 export function lit(params = {}, o = {}) {
   const M = o.lambert ? THREE.MeshLambertMaterial : THREE.MeshStandardMaterial;
-  const m = new M({ vertexColors: true, ...(o.lambert ? {} : { roughness: 1, metalness: 0 }), ...params }); m.userData.o = o; m.userData.space = { value: o.space ?? -1 };
+  const m = new M({ vertexColors: true, ...(o.lambert ? {} : { roughness: 1, metalness: 0 }), ...params }); if (LITE.on) m.defines = { ...m.defines, LITE: 1 }; m.userData.o = o; m.userData.space = { value: o.space ?? -1 };
   const uni = o.uniforms || {};
   m.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, U, G, uni, { uSpace: m.userData.space });

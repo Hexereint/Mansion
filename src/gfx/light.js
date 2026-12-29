@@ -9,6 +9,7 @@ export const G = {}; for (const [k, v] of Object.entries({
   tProbe: null, tRoom: null, uAmb: new THREE.Color(0, 0, 0), uHemS: new THREE.Color(0, 0, 0), uHemG: new THREE.Color(0, 0, 0), uFC: new THREE.Color(0, 0, 0), uFP: new THREE.Vector4(0, 0, 0, 5), uFogC: new THREE.Color(0, 0, 0), uFogD: 0,
   uHeld: 0, uDoor: new THREE.Vector4(0, 0, 0, 0), tAO: null, uRes: new THREE.Vector2(1, 1), uAOn: 1, uHandK: 0, uHandC: new THREE.Color(1, 1, 1), uLanP: new THREE.Vector3(), uLanC: new THREE.Color(0, 0, 0), uGiK: 1,
 })) G[k] = { value: v };
+export const LITE = { on: false }; // set before the first material is made
 export const LIGHT = `
 #define PI_ 3.14159265
 uniform vec3 uTP,uTD,uTC; uniform float uTMax,uTReach,uSNear,uSFar,uSTan,uMode,uTexel; uniform mat4 uSM[6]; uniform int uGlass; uniform sampler2D tProf,tHead; uniform highp sampler2D tShadow; uniform sampler2D tGlass;
@@ -23,6 +24,17 @@ vec3 sproj(vec3 p,int f){ vec4 q=uSM[f]*vec4(p,1.); return vec3(q.xy/q.w*.5+.5,q
 vec3 torchAt(vec3 P,out vec3 L){ vec3 v=uTP-P; float d2=dot(v,v),d=sqrt(d2); L=v/d; if(uTC.r+uTC.g<=0.) return vec3(0.); float w=clamp(1.-pow(d/uTReach,4.),0.,1.);
   if(uMode>1.5){ vec3 q=sproj(P,0); if(q.z<=.1||q.x<=0.||q.y<=0.||q.x>=1.||q.y>=1.) return vec3(0.); return uTC*texture(tHead,q.xy).r*w*w/pow(max(d,1.),.95); }
   float pr=1.; if(uMode<.5){ float a=acos(clamp(dot(-L,uTD),-1.,1.))/uTMax; if(a>=1.) return vec3(0.); pr=texture(tProf,vec2(a,.5)).r; } return uTC*pr*w*w/(d2+1.5); }
+#ifdef LITE
+#undef BLK
+#undef PCF
+#define BLK 4
+#define PCF 5
+#define DCF 5
+#define GCF 4
+#else
+#define DCF 9
+#define GCF 8
+#endif
 #ifndef BLK
 #define BLK 8
 #define PCF 12
@@ -35,11 +47,11 @@ vec3 torchShadow(vec3 P,vec3 N,float ndl,vec2 fc){ int f=sface(P); vec3 c=sproj(
   for(int i=0;i<PCF;i++){ float r=sqrt((float(i)+.5)/float(PCF)),a=float(i)*2.39996; vec2 o=vec2(cos(a),sin(a))*r; o=vec2(o.x*cs-o.y*sn,o.x*sn+o.y*cs); s+=step(zr,sdepth(q.xy+o*pr,f)); } s/=float(PCF); s=mix(.30*exp(-(zr-zb)/.24),1.,s); }
   vec3 g=vec3(1.);
 #ifndef NOGLASS
-  if((uGlass>>f&1)==1){ vec4 g0=texture(tGlass,satlas(q.xy,f)); float gd=g0.a<900.?max(zr-g0.a,0.):.1; float gr=clamp(rl*.6*gd/max(z-gd,.1)/(z*2.*uSTan),2.*uTexel,.02); g=vec3(0.); for(int i=0;i<8;i++){ float r=sqrt((float(i)+.5)/8.),a=float(i)*2.39996; vec2 o=vec2(cos(a),sin(a))*r; o=vec2(o.x*cs-o.y*sn,o.x*sn+o.y*cs); vec4 t=texture(tGlass,satlas(q.xy+o*gr,f)); g+=mix(vec3(1.),t.rgb,smoothstep(.004,.05,zr-t.a)); } g/=8.; }
+  if((uGlass>>f&1)==1){ vec4 g0=texture(tGlass,satlas(q.xy,f)); float gd=g0.a<900.?max(zr-g0.a,0.):.1; float gr=clamp(rl*.6*gd/max(z-gd,.1)/(z*2.*uSTan),2.*uTexel,.02); g=vec3(0.); for(int i=0;i<GCF;i++){ float r=sqrt((float(i)+.5)/float(GCF)),a=float(i)*2.39996; vec2 o=vec2(cos(a),sin(a))*r; o=vec2(o.x*cs-o.y*sn,o.x*sn+o.y*cs); vec4 t=texture(tGlass,satlas(q.xy+o*gr,f)); g+=mix(vec3(1.),t.rgb,smoothstep(.004,.05,zr-t.a)); } g/=float(GCF); }
 #endif
   return s*g; }
 // the far light. beyond its picture it counts as open outdoors and shut indoors
-float dirShadow(vec3 P,vec3 N,vec2 fc,float open){ vec4 q=uDM*vec4(P+N*.03,1.); vec3 u=q.xyz*.5+.5; vec2 e=min(u.xy,1.-u.xy); if(min(e.x,e.y)<0.||u.z>1.) return open; float r0=ign_(fc)*6.2832,s=0.; for(int i=0;i<9;i++){ float r=sqrt((float(i)+.5)/9.)*uDSoft*2.2*uDTexel,a=float(i)*2.39996+r0; s+=step(u.z-.0002,texture(tDir,u.xy+vec2(cos(a),sin(a))*r).r); } s/=9.; if(open<.5) s=smoothstep(.3,1.,s); /* indoors: no sparks through the seams of the house */ return mix(open,s,smoothstep(0.,.04,min(e.x,e.y))); }
+float dirShadow(vec3 P,vec3 N,vec2 fc,float open){ vec4 q=uDM*vec4(P+N*.03,1.); vec3 u=q.xyz*.5+.5; vec2 e=min(u.xy,1.-u.xy); if(min(e.x,e.y)<0.||u.z>1.) return open; float r0=ign_(fc)*6.2832,s=0.; for(int i=0;i<DCF;i++){ float r=sqrt((float(i)+.5)/float(DCF))*uDSoft*2.2*uDTexel,a=float(i)*2.39996+r0; s+=step(u.z-.0002,texture(tDir,u.xy+vec2(cos(a),sin(a))*r).r); } s/=float(DCF); if(open<.5) s=smoothstep(.3,1.,s); /* indoors: no sparks through the seams of the house */ return mix(open,s,smoothstep(0.,.04,min(e.x,e.y))); }
 `;
 // small lamps: each lights its own room and reaches the next only through an open doorway
 export const LAMPS = `

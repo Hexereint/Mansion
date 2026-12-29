@@ -41,14 +41,15 @@ function join(R) {
     for (const q of R) { if (q.ax !== along || x < q.lo - .05 || x > q.hi + .05) continue; const qa = q.ax === 0 ? 1 : 0, o0 = qa === other ? q.a0 : q.b0, o1 = qa === other ? q.a1 : q.b1, n0 = qa === other ? q.b0 : q.a0, n1 = qa === other ? q.b1 : q.a1, l = Math.min(hi, o1) - Math.max(lo, o0); if (l < .3 || n0 > r.hi + .05 || n1 < r.lo - .05) continue; const w = (n1 > r.hi + .3 ? 1 : 0) | (n0 < r.lo - .3 ? 2 : 0); if (!w) continue; len += l; way |= w; }
     return len > .3 * (hi - lo) ? way : 0; }); }
 }
+const before = (r, { normal: n, constant: c }) => { const A = r.ax === 0 ? 1 : 0, B = r.ax === 2 ? 1 : 2, N = [n.x, n.y, n.z]; for (let k = 0; k < 8; k++) if (N[r.ax] * (k & 1 ? r.hi : r.lo) + N[A] * (k & 2 ? r.a1 : r.a0) + N[B] * (k & 4 ? r.b1 : r.b0) + c < .03) return false; return true; };
 const P = new Float64Array(12 * 4), Q = new Float64Array(12 * 4);
 // one eye: its picture of distances, w by h dots, and a coarse one of 8 by 8 dots each
 export class Eye {
   constructor(w, h) { this.w = w; this.h = h; this.z = new Float32Array(w * h); this.tw = w >> 3; this.th = h >> 3; this.t = new Float32Array(this.tw * this.th); this.m = new THREE.Matrix4(); this.e = [0, 0, 0]; this.n = 0; }
-  // sets: lists of faces
-  look(cam, sets) {
+  // sets: lists of faces. pl: a looking-glass, with only what stands before it to be seen in it
+  look(cam, sets, pl = null) {
     this.m.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); const M = this.m.elements, c = cam.matrixWorld.elements; this.e[0] = c[12]; this.e[1] = c[13]; this.e[2] = c[14]; this.z.fill(0); this.n = 0;
-    for (const s of sets) for (const r of s) this.face(r, M);
+    for (const s of sets) for (const r of s) if (!pl || before(r, pl)) this.face(r, M);
     const { w, tw, th, z, t } = this; for (let j = 0; j < th; j++) for (let i = 0; i < tw; i++) { let m = 1e9; for (let y = 0; y < 8 && m > 0; y++) { const o = (j * 8 + y) * w + i * 8; for (let x = 0; x < 8; x++) if (z[o + x] < m) m = z[o + x]; } t[j * tw + i] = m; }
   }
   face(r, M) {
