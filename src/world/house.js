@@ -28,6 +28,8 @@ import { Lift, digit } from './lift.js';
 import { keyFlat, keyModel, keyId } from './keys.js';
 import { Notes } from './notes.js';
 import { Scrawl } from './scrawl.js';
+import { Still } from './still.js';
+import { lay } from '../gfx/occlude.js';
 import { Plans } from './plans.js';
 import { deal } from '../game/deal.js';
 import { Meadow, meadowY } from './meadow.js';
@@ -61,11 +63,13 @@ export class House {
     await step('Furnishing the corridors', () => { this.furnish(this.S(sid(0, HALL))); this.furnish(this.S(sid(0, KIT))); });
     this.lift.make(); this.locks.build(); this.meadow = new Meadow(this.g, this); this.story = {}; this.root.visible = true;
   }
-  space(id, f, name, rect, hall = false) { const s = { id, f, name, rect, hall, g: new THREE.Group(), geo: new Map(), doors: [], open: [], lamps: [], things: [], built: false, stair: null }; s.g.visible = false; this.root.add(s.g); this.sp.set(id, s); return s; }
+  space(id, f, name, rect, hall = false) { const s = { id, f, name, rect, hall, g: new Still(), geo: new Map(), doors: [], open: [], lamps: [], things: [], built: false, stair: null }; s.g.visible = false; this.root.add(s.g); this.sp.set(id, s); return s; }
+  // the flat faces of every room on show, for telling what stands behind them (gfx/occlude.js)
+  walls() { const o = []; for (const id of this.vis) { const s = this.S(id); if (s?.g.visible && s.flat && !this.lift.cut?.has(s)) o.push(s.flat); } if (this.grounds?.g.visible && this.grounds.flat) o.push(this.grounds.flat); return o.length ? o : null; }
   // one buffer per 13 m tile in corridors, one per room otherwise
   geo(s, x, z) { const k = s.hall ? Math.floor((x + 40) / 13) + ',' + Math.floor((z + 40) / 13) : 'r'; let q = s.geo.get(k); if (!q) { s.geo.set(k, q = new Geo(s.id)); if (SCANNED.has(s.f) && s.name !== 'Broken chamber') { q.fine = true; if (!s.moved) q.swap = SHELL; } q.ctx = () => this.ctx(s); } return q; }
   flush(s) { finish(this.flushG(s)); this.g.lamps.dirty(); }
-  *flushG(s) { if (s.moved && !s.sw) { yield; yield* this.switches.put(s); yield; if (s.hall) yield* this.plans.put(s); } for (const [k, q] of [...s.geo]) { if (!q.empty) { const m = yield* splitG(q, { cast: true, tile: s.hall ? 6.5 : 0, lit: MAT.std }); m.updateMatrixWorld(); s.g.add(m); (s.raw ??= []).push(m); (s.parts ??= []).push(m); } s.geo.delete(k); } }
+  *flushG(s) { let fresh; if (s.moved && !s.sw) { yield; yield* this.switches.put(s); yield; if (s.hall) yield* this.plans.put(s); } for (const [k, q] of [...s.geo]) { if (!q.empty) { const m = yield* splitG(q, { cast: true, tile: s.hall ? 6.5 : 0, lit: MAT.std }); m.updateMatrixWorld(); s.g.add(m); (s.raw ??= []).push(m); (s.parts ??= []).push(m); (fresh ??= []).push(m); } s.geo.delete(k); } if (fresh) { yield; lay(s, fresh); } }
   recOf(s) { const r = this.rec0(s); return !SCANNED.has(s.f) || s.name === 'Broken chamber' || s.id === sid(0, KIT) || /^Kitchen/.test(s.name) || !FLOORS[r.floor[0]] ? r : { ...r, floor: [FLOORS[r.floor[0]], ...r.floor.slice(1)] }; }
   rec0(s) { const H = HALLS[s.f]; if (s.hall && s.id !== sid(0, KIT)) return { wp: H.wp, floor: H.floor, light: H.light[0], wall: [], mid: [], hung: [], loose: [] }; if (s.id === sid(0, KIT)) return { wp: ['tile_white'], floor: ['tile_check'], light: 'p', wall: [], mid: [], hung: [], loose: [] }; if (s.stair) return { wp: ['plaster', 'wood_paint'], floor: ['floor_dark'], light: 'b', wall: [], mid: [], hung: [], loose: [] }; return recipe(FL[s.f].id, s.name) || recipe(FL[s.f].id, 'Storage'); }
   floor(f) {

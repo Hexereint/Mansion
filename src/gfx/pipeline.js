@@ -5,10 +5,18 @@ import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
 import { G, LIGHT } from './light.js';
 import { depthOf } from './material.js';
 import { Bounce } from './bounce.js';
+import { WALK } from '../world/still.js';
+import { Eye, HIDE } from './occlude.js';
 const V = 'out vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }', H = 'precision highp float; precision highp sampler2D; in vec2 vUv; layout(location=0) out vec4 o;\n';
 const fs = (u, f, d = {}) => new FullScreenQuad(new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: Object.fromEntries(Object.entries(u).map(([k, v]) => [k, v?.value !== undefined && v.constructor === Object ? v : { value: v }])), defines: d, vertexShader: V, fragmentShader: H + f, depthTest: false, depthWrite: false }));
 export const QUALITY = { high: { shadow: 2048, dir: 2048, samples: [16, 40], msaa: 4, ao: 14, tex: 1, max: 1, air: 12, gi: 1 }, medium: { shadow: 1536, dir: 2048, samples: [10, 20], msaa: 2, ao: 9, tex: 1, max: 1, air: 10, gi: 1 }, low: { shadow: 1024, dir: 1024, samples: [6, 8], msaa: 0, ao: 6, tex: .5, max: .8, air: 6, gi: 2 } };
 const FACE = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]], S = new THREE.Vector3(), FR = new THREE.Frustum(), PV = new THREE.Matrix4();
+// a large piece of ground in squares, so that only those in view are drawn: they share its corners, and hang below it
+function cutUp(m, size) {
+  const g = m.geometry, p = g.attributes.position.array, ix = g.index.array, by = new Map(), out = []; m.userData.cut = 1; for (let i = 0; i < ix.length; i += 3) { const a = ix[i] * 3, k = Math.floor(p[a] / size) * 1000 + Math.floor(p[a + 2] / size); let q = by.get(k); if (!q) by.set(k, q = []); q.push(ix[i], ix[i + 1], ix[i + 2]); } if (by.size < 2) return out;
+  for (const q of by.values()) { const e = new THREE.BufferGeometry(); for (const k in g.attributes) e.setAttribute(k, g.attributes[k]); e.setIndex(new THREE.BufferAttribute(new ix.constructor(q), 1)); const b = e.boundingBox = new THREE.Box3(), v = new THREE.Vector3(); for (const i of q) b.expandByPoint(v.set(p[i * 3], p[i * 3 + 1], p[i * 3 + 2])); e.boundingSphere = b.getBoundingSphere(new THREE.Sphere()); const c = new THREE.Mesh(e, m.material); c.matrixAutoUpdate = false; c.castShadow = m.castShadow; c.receiveShadow = m.receiveShadow; c.renderOrder = m.renderOrder; c.layers.mask = m.layers.mask; c.userData.enr = c.userData.cut = 1; m.add(c); out.push(c); }
+  m.layers.mask = 0; return out;
+}
 export class Pipeline {
   constructor(r, q) {
     this.r = r; this.q = q; this.scale = q.max; r.autoClear = true; r.setClearColor(0, 1); r.info.autoReset = false; this.bounce = new Bounce(r); this.plain = new Set(); this.fr = 0;
@@ -38,7 +46,7 @@ export class Pipeline {
     this.u = Object.fromEntries(['uFade', 'uE', 'uOld', 'uOldE', 'uSat', 'uOldS', 'uGlitch', 'uTape'].map(k => [k, this.final.material.uniforms[k]])); this.dens = this.air.material.uniforms.uDens;
   }
   // outdoor things keep their own materials; they need a depth-only twin for shadows and corner shading
-  enrol(root) { root.traverse(m => { if (!m.isMesh || !m.material.userData?.o || m.userData.enr) return; m.userData.enr = 1; if (m.material.userData.o.out) return; m.layers.enable(1); if (m.castShadow) m.layers.enable(3); this.plain.add(m); }); }
+  enrol(root) { root.traverse(m => { if (!m.isMesh || !m.material.userData?.o || m.userData.enr) return; m.userData.enr = 1; if (m.material.userData.o.out) return; m.layers.enable(1); if (m.castShadow) m.layers.enable(3); this.plain.add(m); }); const big = []; root.traverse(m => { if (m.isMesh && !m.isInstancedMesh && !m.isSkinnedMesh && m.userData.enr && !m.userData.cut && !Array.isArray(m.material) && m.geometry.index?.count > 45000) big.push(m); }); for (const m of big) for (const c of cutUp(m, 12)) this.plain.add(c); }
   bare(on) { for (const m of this.plain) { if (on) { m.userData.mat = m.material; m.material = depthOf(m.material); } else m.material = m.userData.mat; } }
   size(w, h) {
     this.w = w; this.h = h; const s = this.scale, W = Math.max(64, Math.round(w * s)), H = Math.max(64, Math.round(h * s)); if (this.main && this.main.width === W && this.main.height === H) return; for (const k of ['main', 'pre', 'a1', 'a2', 'b1', 'b2', 'air1']) { this[k]?.depthTexture?.dispose(); this[k]?.dispose(); }
@@ -61,23 +69,26 @@ export class Pipeline {
   }
   shadows(scene, inside) {
     const L = this.casters(scene, inside); let sides = 0; // the sides with any glass in them: nowhere else is it looked up
-    for (let i = 0; i < (this.mode === 1 ? 6 : 1); i++) { const c = this.cams[i]; FR.setFromProjectionMatrix(PV.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse)); if (L[1].children.some(o => o.children.length || !o.frustumCulled || FR.intersectsObject(o))) sides |= 1 << i; } G.uGlass.value = sides;
+    for (let i = 0; i < (this.mode === 1 ? 6 : 1); i++) { const c = this.cams[i]; FR.setFromProjectionMatrix(PV.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse)); if (L[1].children.some(o => o.children.length || !o.frustumCulled || FR.intersectsObject(o))) sides |= 1 << i; } G.uGlass.value = sides; const F = this.slabs, E = this.eyes; for (let i = 0; i < (this.mode === 1 ? 6 : 1); i++) if (F) (this.mode === 1 ? E.six[i] : E.torch).look(this.cams[i], F);
     const r = this.r, gl = r.getContext(), omni = this.mode === 1, n = omni ? 6 : 1; for (const [rt, m, layer] of [[omni ? this.cube : this.shadow, null, 3], [omni ? this.cubeG : this.shadowG, this.glassM, 2]]) {
       const from = L[layer === 3 ? 0 : 1];       const w = rt.width / (n > 1 ? 3 : 1), h = rt.height / (n > 1 ? 2 : 1); r.autoClear = false; rt.viewport.set(0, 0, rt.width, rt.height); rt.scissorTest = false; r.setRenderTarget(rt); if (layer === 3) r.clear(); else { r.state.buffers.color.setMask(true); gl.clearBufferfv(gl.COLOR, 0, [1, 1, 1, 1000]); }
-      from.overrideMaterial = m; if (from.children.length) for (let i = 0; i < n; i++) { rt.viewport.set(i % 3 * w, (i / 3 | 0) * h, w, h); rt.scissor.copy(rt.viewport); rt.scissorTest = n > 1; const c = this.cams[i]; c.layers.set(layer); if (layer === 3 && !inside) c.layers.enable(4); r.setRenderTarget(rt); r.render(from, c); } r.autoClear = true;
+      from.overrideMaterial = m; if (from.children.length) for (let i = 0; i < n; i++) { rt.viewport.set(i % 3 * w, (i / 3 | 0) * h, w, h); rt.scissor.copy(rt.viewport); rt.scissorTest = n > 1; const c = this.cams[i]; c.layers.set(layer); if (layer === 3 && !inside) c.layers.enable(4); r.setRenderTarget(rt); HIDE.eye = F && (omni ? E.six[i] : E.torch); r.render(from, c); HIDE.eye = null; } r.autoClear = true;
     }
   }
   // o: inside, torch (is it lit), far (draw the far shadow again), bounce
-  pi = new THREE.Matrix4();
-  render(scene, cam, o, dt) { const was = scene.matrixWorldAutoUpdate; if (was) scene.updateMatrixWorld(); scene.matrixWorldAutoUpdate = false; /* once a picture is enough: nothing moves while it is drawn */ try { this.paint(scene, cam, o, dt); } finally { scene.matrixWorldAutoUpdate = was; } }
+  pi = new THREE.Matrix4(); hide = HIDE;
+  render(scene, cam, o, dt) { const was = scene.matrixWorldAutoUpdate; if (was) { WALK.on = true; WALK.n++; try { scene.updateMatrixWorld(); } finally { WALK.on = false; } } scene.matrixWorldAutoUpdate = false; /* once a picture is enough: nothing moves while it is drawn */ try { this.paint(scene, cam, o, dt); } finally { scene.matrixWorldAutoUpdate = was; } }
   paint(scene, cam, o, dt) {
     const r = this.r; this.fr++; r.info.reset(); const pass = (q, t) => { r.setRenderTarget(t); q.render(r); }; const L = cam.layers.mask; this.bare(true); G.uRes.value.set(this.main.width, this.main.height);
-    if (o.torch) this.shadows(scene, o.inside); if (o.far) { this.dcam.layers.set(3); if (!o.inside) this.dcam.layers.enable(4); o.wide?.(true); r.setRenderTarget(this.dir); r.clear(); r.render(scene, this.dcam); o.wide?.(false); }
-    const far = cam.far; cam.far = 28; cam.updateProjectionMatrix(); cam.layers.set(1); r.setRenderTarget(this.pre); r.clear(); r.render(scene, cam); cam.layers.mask = L; // corner shading only matters close by
+    const W = this.crowd?.g.parent.visible ? this.crowd : null; if (W) W.view(cam, this.mirrors?.pool.some(m => m.visible) || false);
+    const F_ = this.slabs = this.walls?.() ?? null, E_ = this.eyes ??= { main: new Eye(256, 144), torch: new Eye(128, 128), six: Array.from({ length: 6 }, () => new Eye(64, 64)) }; if (F_) E_.main.look(cam, F_);
+    if (o.torch) { if (W) { const omni = this.mode === 1, c = this.cams[0]; W.shade('torch', omni ? null : c, c.position, Math.min(c.far, G.uTReach.value)); W.torchG.visible = true; } this.shadows(scene, o.inside); if (W) W.torchG.visible = false; }
+    if (o.far) { if (W) { W.shade('sun', this.dcam); W.sunG.visible = true; } this.dcam.layers.set(3); if (!o.inside) this.dcam.layers.enable(4); o.wide?.(true); r.setRenderTarget(this.dir); r.clear(); r.render(scene, this.dcam); o.wide?.(false); if (W) W.sunG.visible = false; }
+    const far = cam.far; cam.far = 28; cam.updateProjectionMatrix(); cam.layers.set(1); W?.pre(true); r.setRenderTarget(this.pre); r.clear(); HIDE.eye = F_ && E_.main; r.render(scene, cam); HIDE.eye = null; W?.pre(false); cam.layers.mask = L; // corner shading only matters close by
     this.pi.copy(cam.projectionMatrixInverse); cam.far = far; cam.updateProjectionMatrix(); this.bare(false); this.depthCalls = r.info.render.calls;
     if (o.bounce && (o.quick || this.bounce.warm /* a floor just come to: at once */ || this.fr % this.q.gi === 0)) this.bounce.update();
     const u = this.ao.material.uniforms; u.tD.value = this.pre.depthTexture; u.uPI.value.copy(this.pi); u.uPr.value.set(cam.projectionMatrix.elements[0], cam.projectionMatrix.elements[5]); u.uPx.value.set(1 / this.pre.width, 1 / this.pre.height); pass(this.ao, this.a1); const b = this.blur.material.uniforms; b.t.value = this.a1.texture; b.d.value.set(1 / this.a1.width, 0); pass(this.blur, this.a2); b.t.value = this.a2.texture; b.d.value.set(0, 1 / this.a1.height); pass(this.blur, this.a1);
-    r.setRenderTarget(this.main); r.clear(); r.render(scene, cam); this.info = { tris: r.info.render.triangles, calls: r.info.render.calls };
+    r.setRenderTarget(this.main); r.clear(); HIDE.eye = F_ && E_.main; r.render(scene, cam); HIDE.eye = null; this.info = { tris: r.info.render.triangles, calls: r.info.render.calls };
     const A = this.air.material.uniforms, F = this.final.material.uniforms; if (o.torch && A.uDens.value > 0) { A.tZ.value = this.a1.texture; A.uCW.value.copy(cam.matrixWorld); A.uPr.value.copy(u.uPr.value); A.uTime.value += dt; pass(this.air, this.air1); const g = this.gauss.material.uniforms; g.t.value = this.air1.texture; g.d.value.set(.6 / this.b1.width, 0); pass(this.gauss, this.b2); g.t.value = this.b2.texture; g.d.value.set(0, .6 / this.b1.height); pass(this.gauss, this.air1); } else { r.setRenderTarget(this.air1); r.clear(); } F.tA.value = this.air1.texture;
     const D = this.down.material.uniforms; D.t.value = this.main.texture; D.p.value.set(1 / this.main.width, 1 / this.main.height); pass(this.down, this.b1); const g = this.gauss.material.uniforms; for (const k of [1, 2.6]) { g.t.value = this.b1.texture; g.d.value.set(k / this.b1.width, 0); pass(this.gauss, this.b2); g.t.value = this.b2.texture; g.d.value.set(0, k / this.b1.height); pass(this.gauss, this.b1); }
     F.t.value = this.main.texture; F.b.value = this.b1.texture; F.uPx.value.set(1 / this.main.width, 1 / this.main.height); F.uTime.value += dt; pass(this.final, null);
