@@ -48,19 +48,81 @@ export class Game {
   }
   resize() { const w = this.app.clientWidth || innerWidth, h = this.app.clientHeight || innerHeight; const s = Math.min(devicePixelRatio || 1, (this.pipe.q.screen ?? 1440) / h, 2560 / w); this.r.setSize(Math.round(w * s), Math.round(h * s), false); this.camera.aspect = w / h; { const T = d => Math.tan(d * Math.PI / 360), was = this.fov0 = w / h < 1 ? 80 : this.bal.look.fov, k = this.zoom = clamp(T(clamp(this.set.fov, 60, 120)) / T(93), .5, 2); this.camera.fov = Math.atan(T(was) * k) * 360 / Math.PI; } this.camera.updateProjectionMatrix(); this.pipe.size(Math.round(w * s), Math.round(h * s)); this.vw = w; this.vh = h; }
   async boot() {
-    const L = document.querySelector('.load'), b = L.querySelector('b'), bar = L.querySelector('s'); let n = 0; const total = 19; const step = async (t, f) => { b.textContent = t; bar.style.width = (n++ / total * 100) + '%'; await new Promise(r => setTimeout(r, 20)); return f(); };
+    const L = document.querySelector('.load'), b = L.querySelector('b'), bar = L.querySelector('s'); let n = 0; const roomWeight = 10, total = 20 + roomWeight; const step = async (t, f) => { b.textContent = t; bar.style.width = (n++ / total * 100) + '%'; await new Promise(r => setTimeout(r, 20)); return f(); };
     const q = QUALITY[this.set.quality]; await step('Mixing paint', () => initSurfaces(this.r, { samples: q.samples, half: q.tex < 1 })); initMaterials(await step('Mixing paint', () => buildTextureArray()));
     const S = this.scene; this.hemi = new THREE.HemisphereLight(0x8090b0, 0x30281c, 1); S.add(this.hemi);
     this.lamps = new Lamps(S); this.out = new Outdoors(S); await this.out.build(step); this.car = await step('Fuelling the car', () => buildCar()); S.add(this.car.group); this.hazard = this.lamps.add({ x: 0, y: 0, z: 0, color: 0xff8420, power: 9, range: 13, space: 0, on: false, prio: 2 });
     this.dashL = this.lamps.add({ x: 0, y: -99, z: 0, color: 0xffa860, power: .22, range: 2.2, space: 0, on: false, prio: 40, }); this.titleL = this.lamps.add({ x: 12.1, y: 0, z: 184.0, color: 0xcfdcec, power: 19, range: 11, haze: 0, space: 0, on: false, prio: 31, shadow: true }); this.titleR = this.lamps.add({ x: 8.7, y: 0, z: 177.0, color: 0xff8a3c, power: 34, range: 9, haze: 0, space: 0, on: false, prio: 30, shadow: true }); this.grid = new Map(); for (const k of this.out.colliders) this.collide(k);
     this.player = new Player(this); this.C = this.bal.characters.rationalist; this.gear = new Gear(this); this.body = new Body(this); this.drive = new Drive(this, this.car); this.rainInit(); this.S = this.fresh('rationalist');
     this.house = new House(this); await this.house.build(step); this.anomalies = new Anomalies(this);
-    this.gear.equip('rationalist'); this.pipe.enrol(S); this.pipe.crowd = this.out.crowd; this.pipe.mirrors = this.house.mirrors; this.pipe.walls = () => this.house.walls(); await step('Hanging the pictures', async () => { for (const t0 = performance.now(); SURF.pending && performance.now() - t0 < 2e4;) { while (SURF.fresh.length) this.r.initTexture(SURF.fresh.shift()); await new Promise(r => setTimeout(r, 15)); } }); await step('Polishing the brass', () => this.envMap()); this.pipe.bounce.load(0);
-    this.resize(); this.title(); let last = performance.now(); const tick = t => { requestAnimationFrame(tick); if (this.manual) return; const dt = Math.min(.05, (t - last) / 1000); last = t; this.pace(dt); this.frame(dt); }; await step('Lighting the lamps', () => { const kinds = SURF.kinds(); this.house.upload(kinds); this.r.setRenderTarget(this.pipe.main); this.r.compile(S, this.camera); this.r.setRenderTarget(null); this.frame(.016); }); bar.style.width = '100%'; requestAnimationFrame(tick); L.classList.add('off'); this.ready = true;
+    this.gear.equip('rationalist'); this.pipe.enrol(S); this.pipe.crowd = this.out.crowd; this.pipe.mirrors = this.house.mirrors; this.pipe.walls = () => this.house.walls();
+    // Respect the small bounce cache. Start both while rooms are built.
+    const lighting = Promise.all([0, 1].map(f => this.pipe.bounce.load(f)));
+    const kinds = SURF.kinds();
+    await step('Furnishing the mansion', () => this.preloadHouse((label, fraction) => {
+      b.textContent = label;
+      bar.style.width = ((n - 1 + roomWeight * fraction) / total * 100) + '%';
+    }));
+    n += roomWeight - 1;
+    await step('Hanging the pictures', () => this.house.upload(kinds));
+    await step('Polishing the brass', () => this.envMap());
+    await step('Lighting the lamps', async () => {
+      let timer;
+      try {
+        await Promise.race([lighting, new Promise(resolve => { timer = setTimeout(resolve, 5000); })]);
+      } finally { clearTimeout(timer); }
+    });
+    this.resize();
+    await step('Compiling shaders', async () => {
+      const target = this.r.getRenderTarget();
+      try {
+        this.r.setRenderTarget(this.pipe.main);
+        await this.r.compileAsync(S, this.camera);
+      } finally { this.r.setRenderTarget(target); }
+    });
+    await step('Preparing the first frame', () => {
+      this.title();
+      this.frame(.016);
+    });
+    bar.style.width = '100%';
+    let last = performance.now();
+    const tick = t => { requestAnimationFrame(tick); if (this.manual) return; const dt = Math.min(.05, (t - last) / 1000); last = t; this.pace(dt); this.frame(dt); };
+    requestAnimationFrame(tick); L.classList.add('off'); this.ready = true;
   }
-  // the mansion is loaded behind the title, the drive and the walk, a few thousandths of a second in each frame
+  async preloadHouse(progress) {
+    const H = this.house, count = H.sp.size;
+    let waitingSince = null;
+    while (!H.done || SURF.pending || SURF.fresh.length) {
+      // prepare limits uploads to one per call. Batch them but let the browser
+      // paint progress and run image decoders between slices.
+      const end = performance.now() + 14;
+      do {
+        if (H.done) {
+          if (!SURF.fresh.length) break;
+          this.r.initTexture(SURF.fresh.shift());
+        } else {
+          H.prepare(Math.max(1, end - performance.now()));
+        }
+        if (!H.todo?.length && !SURF.fresh.length && SURF.pending) break;
+      } while (performance.now() < end);
+      const left = H.todo?.length ?? 0;
+      const waiting = !left && !SURF.fresh.length && SURF.pending > 0;
+      if (waiting) {
+        waitingSince ??= performance.now();
+        // A stalled download must not lock the player out of the menu.
+        if (performance.now() - waitingSince >= 20000) break;
+      } else waitingSince = null;
+      if (left) progress('Furnishing rooms · ' + (count - left) + ' / ' + count, .85 * (1 - left / count));
+      else if (waiting) progress('Loading pictures · ' + SURF.pending + ' left', .85);
+      else progress('Uploading the mansion · ' + (H.raw?.length ?? 0) + ' left', .95);
+      await new Promise(resolve => setTimeout(resolve, waiting ? 15 : 0));
+    }
+    this.lamps.dirty();
+  }
+  // Finish late downloads if the startup wait expired.
   behind(dt) {
-    const H = this.house, m = this.mode, P = this.player; if (!H || H.done) return; const still = P.speed < .2, ms = this.fade > .98 ? 24 : m === 'title' || m === 'drive' ? clamp(dt * 300, 4, 10) : m === 'foot' ? (still ? 5 : P.space ? 2 : 3) : 0; if (ms) H.prepare(ms); if (H.floorDone >= 1) this.pipe.bounce.load(1);
+    if (this.house?.done && SURF.fresh.length) this.r.initTexture(SURF.fresh.shift());
+    const H = this.house, m = this.mode, P = this.player; if (!H || H.done) return; const still = P.speed < .2, ms = this.fade > .98 ? 24 : m === 'title' || m === 'drive' ? clamp(dt * 300, 4, 10) : m === 'foot' ? (still ? 5 : P.space ? 2 : 3) : 0; if (ms) H.prepare(ms);
   }
   // measure speed; lower the picture size in steps if the machine cannot hold about 50 a second, raise it again when it can
   pace(dt) { if (document.hidden || dt > .5 || this.paused || !['foot', 'drive'].includes(this.mode)) { this.pn = this.ps = 0; return; } this.pn = (this.pn || 0) + 1; this.ps = (this.ps || 0) + dt; if (this.ps < 1) return; const f = this.pn / this.ps; this.pn = this.ps = 0; const P = this.pipe, max = P.most, least = P.q.least ?? .42; if (this.fps) this.fps.textContent = this.set.fps ? `${Math.round(f)} frames a second · ${P.main.width} × ${P.main.height}` : ''; let s = P.scale; if (f < 47) { this.good = 0; if ((this.bad = (this.bad || 0) + 1) >= 2) { s *= f < 28 ? .75 : .88; this.bad = 0; this.cap = Math.max(least, s); } } else { this.bad = 0; if (f > 57 && s < max && (this.good = (this.good || 0) + 1) > 12 && s * 1.1 <= (this.cap ?? max) * 1.16) { s = Math.min(max, s * 1.1); this.good = 0; } } s = clamp(s, least, max); if (Math.abs(s - P.scale) > .01) { P.scale = s; P.size(P.w, P.h); } }
